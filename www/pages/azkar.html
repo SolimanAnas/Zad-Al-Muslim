@@ -1,0 +1,2276 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<!-- Page zoom stays off here: the zikr card has its own pinch-to-resize text
+     (and a font-size slider), and a page pinch that missed the card left the
+     whole screen zoomed and cropped. -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<script>
+// Theme and reading direction before the first paint: the theme was applied
+// in the load event (setTheme), so the page showed its default theme (and right-to-left) first,
+// then switched. Same rule as the page's own code below, which still runs.
+(function () {
+  var d = document.documentElement, t = null, l = null;
+  try { t = localStorage.getItem('themeMode'); l = localStorage.getItem('zad_lang'); } catch (e) { /* storage blocked */ }
+  t = t || 'dark';
+  d.setAttribute('data-theme', t);
+  if (l) { d.lang = l; d.dir = ['ar', 'ckb', 'ur'].indexOf(l) < 0 ? 'ltr' : 'rtl'; }
+})();
+</script>
+<style>html{touch-action:pan-x pan-y}</style>  <!-- no page pinch-zoom on touch screens (iOS ignores user-scalable=no); pinching the dhikr card resizes its text instead. Computers zoom with Ctrl/⌘ + / − as usual. -->
+<meta name="theme-color" content="#0F172A">
+<title>الأذكار — زاد المسلم | Adhkar & Supplications</title>
+  <link rel="stylesheet" href="../css/svg-theme.css">
+<meta name="description" content="أذكار الصباح والمساء وأذكار النوم والسفر والأكل من القرآن والسنة — بصوت وعداد تلقائي. Morning, evening, sleeping and travel adhkar from Quran and Sunnah with audio and counter.">
+<meta name="keywords" content="أذكار الصباح, أذكار المساء, أذكار النوم, أذكار السفر, أذكار الأكل, أذكار الصلاة, الأذكار اليومية, ذكر الله, أذكار من القرآن, أذكار من السنة, أدعية الصباح, أدعية المساء, أدعية النوم, أدعية السفر, الاستعاذة, البسملة, الحوقلة, التسبيح, التحميد, التكبير, الاستغفار, الصلاة على النبي, اللهم أنت ربي, آية الكرسي, المعوذتان, سورة الإخلاص, أذكار الاستيقاظ, ماذا يقول المسلم صباحاً, ماذا يقول المسلم مساءً, دعاء قبل النوم, دعاء الاستيقاظ, أحاديث الأذكار, فضل الذكر, Adhkar, morning adhkar, evening adhkar, sleeping adhkar, travel adhkar, daily adhkar, Islamic supplications, Muslim prayers, dhikr, Quran adhkar">
+<meta name="author" content="Anas Soliman">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://solimananas.github.io/Tasbee7/pages/azkar.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="الأذكار — زاد المسلم | Adhkar & Supplications">
+<meta property="og:description" content="أذكار الصباح والمساء وأذكار النوم والسفر من القرآن والسنة بصوت وعداد. Morning, evening and sleeping adhkar from Quran and Sunnah.">
+<meta property="og:url" content="https://solimananas.github.io/Tasbee7/pages/azkar.html">
+<meta property="og:image" content="https://solimananas.github.io/Tasbee7/og-image.png">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="زاد المسلم">
+<meta property="twitter:card" content="summary_large_image">
+<meta property="twitter:url" content="https://solimananas.github.io/Tasbee7/pages/azkar.html">
+<meta property="twitter:title" content="الأذكار — زاد المسلم | Adhkar & Supplications">
+<meta property="twitter:description" content="أذكار الصباح والمساء وأذكار النوم والسفر من القرآن والسنة بصوت وعداد.">
+<meta property="twitter:image" content="https://solimananas.github.io/Tasbee7/og-image.png">
+<!-- JSON-LD Structured Data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "الأذكار — زاد المسلم",
+  "description": "أذكار الصباح والمساء وأذكار النوم والسفر من القرآن والسنة النبوية، بصوت وعداد تلقائي.",
+  "url": "https://solimananas.github.io/Tasbee7/pages/azkar.html",
+  "applicationCategory": "LifestyleApplication",
+  "operatingSystem": "Web",
+  "inLanguage": "ar",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "Anas Soliman" },
+  "featureList": ["Morning adhkar", "Evening adhkar", "Sleeping adhkar", "Travel adhkar", "Auto counter", "Audio recitation"]
+}
+</script>
+<meta name="i18n-title" content="azkar_title">
+  <link rel="icon" href="../icons/icon-192.png">
+
+<link rel="stylesheet" href="../css/fonts.css">
+
+
+<style>
+/* --- THEME VARIABLES --- */
+:root {
+  /* Default Dark Theme */
+  --bg-main: #0F172A;
+  --bg-surface: #1E293B;
+  --bg-image: url('../images/Background-dark.webp');
+  --overlay: rgba(15, 23, 42, 0.5);
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --accent-main: #34D399;
+  --accent-muted: #334155;
+  --glass: rgba(30, 41, 59, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --ambient: rgba(52, 211, 153, 0.12);   /* soft glow tint for depth */
+  --zikr-size: 28px;
+}
+
+[data-theme="light"] {
+  /* Crisp Light Theme */
+  --bg-main: #F4F6F8;
+  --bg-surface: #FFFFFF;
+  --bg-image: url('../images/Background-light.webp');
+  --overlay: rgba(255, 255, 255, 0.2);
+  --text-primary: #1A1D20;
+  --text-secondary: #6C757D;
+  --accent-main: #198754;
+  --accent-muted: #D1E7DD;
+  --glass: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(0, 0, 0, 0.1);
+  --ambient: rgba(25, 135, 84, 0.08);
+}
+[data-theme="light"] body::before { opacity: .15; }
+
+[data-theme="warm"] {
+  /* Sepia / Reading Theme */
+  --bg-main: #F4ECD8;
+  --bg-surface: #FCF6E8;
+  --bg-image: url('../images/background-sepia.webp');
+  --overlay: rgba(244, 236, 216, 0.2);
+  --text-primary: #4A3B32;
+  --text-secondary: #8C7B6E;
+  --accent-main: #5C6B52;
+  --accent-muted: #E2D7C1;
+  --glass: rgba(252, 246, 232, 0.85);
+  --glass-border: rgba(74, 59, 50, 0.15);
+  --ambient: rgba(92, 107, 82, 0.12);
+}
+[data-theme="warm"] body::before { opacity: .2; }
+
+*{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+
+body{
+  margin:0;
+  font-family:'Tajawal',sans-serif;
+  background-color: var(--bg-main);
+  background-image: var(--bg-image);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  color:var(--text-primary);
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  position: relative;
+  transition: background 0.3s ease, color 0.3s ease;
+  /* App-like feel: no accidental text highlighting / long-press callout */
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Allow selecting/copying the translation text inside the modal */
+#englishText, #englishText * {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Overlay for text readability */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: var(--overlay);
+  z-index: -1;
+}
+
+/* --- Top Bar: cohesive header holding the upper icons --- */
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  /* four buttons + the counter must fit narrow phones (five overflowed below ~400px) */
+  gap: clamp(5px, 2vw, 10px);
+  /* below the status bar / notch / Dynamic Island (viewport-fit=cover draws under them) */
+  padding: max(16px, calc(env(safe-area-inset-top) + 8px)) max(clamp(10px, 4vw, 16px), env(safe-area-inset-right)) 10px max(clamp(10px, 4vw, 16px), env(safe-area-inset-left));
+  flex-shrink: 0;
+  position: relative;
+  z-index: 20;
+}
+
+.top-bar-group {
+  display: flex;
+  gap: clamp(5px, 2vw, 10px);
+  /* sized to its buttons (an equal share let the 3-button group spill into the counter) */
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.top-bar-group.end {
+  justify-content: flex-end;
+}
+
+/* Refined circular glass icon buttons (larger tap targets) */
+.icon-btn{
+  cursor:pointer;
+  user-select:none;
+  position: relative;
+  flex-shrink: 0;
+  width: clamp(36px, 10.5vw, 44px);
+  height: clamp(36px, 10.5vw, 44px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(17px, 4.8vw, 20px);
+  border-radius: clamp(12px, 3.4vw, 14px);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.icon-btn:active {
+  transform: scale(0.9);
+  background: var(--accent-muted);
+}
+
+/* Pulsing dot when audio is playing in background */
+.icon-btn.audio-playing::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent-main);
+  box-shadow: 0 0 6px var(--accent-main);
+  animation: pulseDot 1.6s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+/* The Counter Badge (1 من 20) */
+.zikr-index-counter {
+  font-size: clamp(13px, 3.6vw, 15px);
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 8px clamp(10px, 3.5vw, 18px);
+  border-radius: 22px;
+  text-align: center;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.10);
+}
+.zikr-index-counter:empty {
+  display: none;
+}
+
+/* --- Session progress bar (how far through the full set) --- */
+.session-progress {
+  position: relative;
+  z-index: 15;
+  width: 100%;
+  max-width: 700px;
+  height: 5px;
+  margin: 0 auto;
+  background: var(--accent-muted);
+  border-radius: 999px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.session-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg,
+              color-mix(in srgb, var(--accent-main) 65%, transparent),
+              var(--accent-main));
+  border-radius: 999px;
+  box-shadow: 0 0 10px -1px var(--accent-main);
+  transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Main Layout */
+.page-wrapper{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  gap:14px;
+  /* --stack-h: the fixed controls + player + bottom inset, measured in script */
+  padding: 4px 16px calc(var(--stack-h, calc(70px + env(safe-area-inset-bottom))) + 12px);
+  overflow-y:auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* --- Zikr Container --- */
+.zikr-container {
+  width: 100%;
+  max-width: 700px;
+  min-height: 300px;
+  flex: 1 1 auto;              /* fills everything between the top bar and the ring */
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 24px;
+  overflow: hidden;
+  padding: 15px 0;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  transition: .3s ease;
+  margin-top: 0;
+  box-shadow: 0 10px 30px -12px rgba(0,0,0,0.25);
+}
+
+.zikr-container.fade-out{
+  opacity:0;
+  transform:translateY(10px);
+}
+
+.zikr-container.fade-in{
+  opacity:1;
+  transform:translateY(0);
+}
+
+.zikr-scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.zikr-scroll-area::-webkit-scrollbar {
+  width: 6px;
+}
+
+.zikr-scroll-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.zikr-scroll-area::-webkit-scrollbar-thumb {
+  background-color: var(--accent-muted);
+  border-radius: 10px;
+}
+
+.zikr-text{
+  font-family:'Amiri',serif;
+  font-size:var(--zikr-size);
+  line-height:2.3;
+  white-space:pre-line;
+  color: var(--text-primary);
+  margin: auto 0;
+  width: 100%;
+}
+
+/* ===== فضل الذكر under the dhikr (tap to expand) ===== */
+.zikr-src{
+  margin:10px auto 4px; max-width:560px; width:100%; padding:8px 12px; border-radius:14px;
+  font-family:'Tajawal',sans-serif; font-size:.8rem; line-height:1.75; text-align:start; cursor:pointer;
+  background:var(--ambient); border:1px solid var(--glass-border); color:var(--text-secondary);
+}
+.zikr-src .zs-line{ display:flex; align-items:flex-start; gap:8px; }
+.zikr-src .zs-badge{ flex-shrink:0; padding:1px 9px; border-radius:999px; font-weight:800; font-size:.72rem;
+  background:var(--gold, var(--accent-main)); color:#1b1405; margin-top:2px; }
+.zikr-src .zs-text{ flex:1; min-width:0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.zikr-src .zs-chev{ width:14px; height:14px; flex-shrink:0; margin-top:5px; fill:none; stroke:currentColor; stroke-width:2.2; transition:transform .2s; }
+.zikr-src .zs-more{ display:none; margin-top:4px; font-size:.72rem; opacity:.8; }
+.zikr-src.open .zs-more{ display:block; }
+.zikr-src.open .zs-text{ display:block; }
+.zikr-src.open .zs-chev{ transform:rotate(180deg); }
+
+/* small see-through zoom buttons on the card (pinch still works) */
+.zoom-btns{ position:absolute; top:8px; inset-inline-end:10px; z-index:3; display:flex; gap:6px; }
+.zoom-btns button{ width:30px; height:30px; border-radius:50%; border:1px solid var(--glass-border);
+  background:color-mix(in srgb, var(--glass) 55%, transparent); color:var(--text-secondary);
+  font:700 13px/1 'Tajawal',sans-serif; cursor:pointer; opacity:.6; padding:0; }
+.zoom-btns button:active{ transform:scale(.9); opacity:1; }
+.zoom-btns button svg{ width:17px; height:17px; display:block; margin:auto; fill:none; stroke:currentColor;
+  stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+/* auto-fit on: the text is sized to the card for every dhikr */
+.zoom-btns button.on{ opacity:1; color:var(--bg-surface); background:var(--accent-main); border-color:transparent; }
+
+/* reset this dhikr's count (shown once it has been counted) */
+.count-reset{ position:absolute; bottom:2px; inset-inline-start:-30px; z-index:3; width:32px; height:32px; border-radius:50%;
+  border:1px solid var(--glass-border); background:color-mix(in srgb, var(--glass) 70%, transparent);
+  color:var(--text-secondary); display:grid; place-items:center; cursor:pointer; padding:0; }
+.count-reset svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.count-reset[hidden]{ display:none; }
+
+/* all adhkar of the list done: small banner with "reset all" */
+.done-toast{ position:fixed; top:150px; left:50%; transform:translateX(-50%); z-index:60; white-space:nowrap; display:flex; align-items:center; gap:10px; padding:8px 8px 8px 14px; border-radius:999px;
+  background:color-mix(in srgb, var(--glass) 90%, transparent); border:1px solid var(--glass-border);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); font-size:.85rem; font-weight:700;
+  box-shadow:0 8px 24px -10px rgba(0,0,0,.5); }
+.done-toast[hidden]{ display:none; }
+.done-toast button{ border:0; border-radius:999px; padding:6px 14px; font:700 .8rem 'Tajawal',sans-serif; cursor:pointer;
+  background:var(--accent-main); color:#fff; }
+.controls .btn:disabled{ opacity:.35; pointer-events:none; }
+
+/* ===== Circle styles ===== */
+.counter-anchor {
+  position: relative;
+  width: min(42vw, 182px);     /* reduced by 30% from min(60vw, 260px) */
+  height: min(42vw, 182px);
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+
+.progress-wrapper {
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  transition: transform 0.1s;
+  border-radius: 50%;
+  box-shadow: 0 0 60px -20px var(--accent-main);
+  position: relative;
+  z-index: 1;
+}
+
+.progress-wrapper:active {
+  transform: scale(0.97);
+}
+
+.progress-wrapper svg {
+  transform: rotate(-90deg);
+  width: 100%;
+  height: 100%;
+}
+
+.progress-wrapper circle {
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.3s ease, stroke 0.3s ease;
+}
+
+.bg-circle {
+  stroke: var(--accent-muted);
+}
+
+.fg-circle {
+  stroke: var(--accent-main);
+  filter: drop-shadow(0 0 4px var(--accent-main));
+}
+
+.counter-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.count-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 3px;
+}
+
+.count-total {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-top: -2px;
+}
+
+.count-number {
+  font-size: clamp(28px, 7vw, 40px);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+.progress-wrapper.glow {
+  animation: glowPulse 0.6s ease;
+}
+
+@keyframes glowPulse {
+  0% { filter: drop-shadow(0 0 0px var(--accent-main)); }
+  50% { filter: drop-shadow(0 0 25px var(--accent-main)); }
+  100% { filter: drop-shadow(0 0 0px var(--accent-main)); }
+}
+
+/* --- Bottom Stack (controls + mini player) --- */
+.bottom-stack {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px env(safe-area-inset-bottom);
+  pointer-events: none; /* let taps pass to background unless on a child */
+}
+
+.bottom-stack > * {
+  pointer-events: auto;
+}
+
+/* --- Buttons Controls (now flex-stacked at bottom) --- */
+.controls{
+  display:flex;
+  gap:12px;
+  justify-content:center;
+  flex-wrap:wrap;
+  margin-bottom: 14px;          /* gap from screen edge when player hidden */
+  transition: margin-bottom 0.3s ease;
+}
+
+[dir="ltr"] .controls { flex-direction: row-reverse; }
+
+body.player-active .controls {
+  margin-bottom: 0;             /* mini-player below provides the spacing */
+}
+
+.page-wrapper {
+  transition: padding-bottom 0.3s ease;
+}
+
+
+.btn{
+  padding:12px 20px;
+  border-radius:14px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255,255,255,0.05);
+  color: var(--text-primary);
+  cursor:pointer;
+  font-size:15px;
+  font-weight: 500;
+  flex:0 1 auto;
+  transition: all 0.2s ease;
+}
+.btn:hover {
+  background: rgba(255,255,255,0.08);
+  transform: translateY(-1px);
+}
+.btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn.primary{
+  background:var(--accent-main);
+  color: var(--bg-surface);
+  font-weight:600;
+  border: none;
+  box-shadow: 0 4px 16px rgba(52, 211, 153, 0.3);
+}
+.btn.primary:hover {
+  box-shadow: 0 6px 24px rgba(52, 211, 153, 0.4);
+}
+
+/* Modal */
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.6);
+  backdrop-filter:blur(10px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  opacity:0;
+  pointer-events:none;
+  transition:.3s ease;
+  z-index:1000;
+}
+
+.modal.active{
+  opacity:1;
+  pointer-events:all;
+}
+
+.modal-content{
+  width:92%;
+  max-width:420px;
+  background: var(--bg-surface);
+  border: 1px solid var(--glass-border);
+  color: var(--text-primary);
+  border-radius:28px;
+  padding:32px 28px;
+  transform:translateY(20px) scale(0.97);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.4), 0 0 0 1px var(--glass-border);
+}
+.modal-content::-webkit-scrollbar {
+  width: 4px;
+}
+.modal-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+.modal-content::-webkit-scrollbar-thumb {
+  background: var(--accent-main);
+  border-radius: 4px;
+}
+
+.modal.active .modal-content{
+  transform:translateY(0);
+}
+
+#englishText {
+  text-align: left;
+  direction: ltr;
+  font-family: 'Tajawal', sans-serif;
+  line-height: 1.8;
+}
+
+.close{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  background:var(--accent-muted);
+  cursor:pointer;
+  font-size:14px;
+  color: var(--text-primary);
+  transition: all 0.2s ease;
+  margin-bottom:20px;
+  margin-left:auto;
+}
+.close:hover {
+  background:var(--accent-main);
+  transform: rotate(90deg);
+}
+
+.settings-row {
+  margin-bottom: 28px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--glass-border);
+}
+.settings-row:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+.settings-row h3 {
+  color: var(--text-primary);
+  margin: 0 0 14px 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.theme-buttons {
+  display: flex;
+  gap: 10px;
+}
+.theme-buttons .btn {
+  flex: 1;
+  text-align: center;
+  padding: 14px 12px;
+  border-radius: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+.theme-buttons .btn:hover {
+  transform: translateY(-1px);
+}
+.theme-buttons .btn:active {
+  transform: translateY(0);
+}
+
+.settings-hint {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin: 10px 0 0;
+  line-height: 1.6;
+  padding: 10px 14px;
+  background: rgba(255,255,255,0.03);
+  border-radius: 10px;
+  border-right: 2px solid var(--accent-main);
+}
+
+/* --- Range slider --- */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: var(--accent-muted);
+  border-radius: 6px;
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  background: var(--accent-main);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(52, 211, 153, 0.4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 4px 16px rgba(52, 211, 153, 0.5);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  background: var(--accent-main);
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(52, 211, 153, 0.4);
+}
+
+/* --- Toggle switch --- */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.03);
+  border-radius: 14px;
+  transition: background 0.2s ease;
+}
+.toggle-row:hover {
+  background: rgba(255,255,255,0.05);
+}
+
+.switch {
+  position: relative;
+  width: 48px;
+  height: 26px;
+  flex-shrink: 0;
+  direction: ltr;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.switch .slider {
+  position: absolute;
+  inset: 0;
+  background: var(--accent-muted);
+  border-radius: 26px;
+  transition: background 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.switch .slider::before {
+  content: '';
+  position: absolute;
+  height: 20px;
+  width: 20px;
+  left: 3px;
+  top: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+}
+
+.switch input:checked + .slider {
+  background: var(--accent-main);
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.4);
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(22px);
+}
+
+/* --- Floating Mini Audio Player (now child of .bottom-stack) --- */
+.mini-player {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: 100px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.25);
+  direction: ltr;
+
+  /* Hidden by default — collapse animates max-height & opacity */
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  margin-bottom: 0;
+  opacity: 0;
+  border-width: 0;
+  overflow: hidden;
+  transform: translateY(10px);
+  transition: max-height 0.3s ease, padding 0.3s ease, margin 0.3s ease,
+              opacity 0.3s ease, transform 0.3s ease, border-width 0s linear 0.3s;
+}
+
+.mini-player.active {
+  max-height: 60px;
+  padding: 4px 6px;
+  margin-bottom: 14px;
+  border-width: 1px;
+  opacity: 1;
+  transform: translateY(0);
+  transition: max-height 0.3s ease, padding 0.3s ease, margin 0.3s ease,
+              opacity 0.3s ease, transform 0.3s ease, border-width 0s;
+}
+
+.mini-player-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.mini-player-btn:active {
+  background: var(--accent-muted);
+}
+
+.mini-player-progress {
+  flex: 1;
+  height: 3px;
+  background: var(--accent-muted);
+  border-radius: 2px;
+  position: relative;
+  cursor: pointer;
+}
+
+.mini-player-progress-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: var(--accent-main);
+  border-radius: 2px;
+  width: 0%;
+  transition: width 0.1s linear;
+}
+
+.mini-player-time {
+  font-size: 10px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  min-width: 28px;
+  text-align: center;
+  font-weight: 500;
+}
+
+/* --- Sound Options Popup --- */
+.sound-options {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  z-index: 500;
+}
+
+.sound-options.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sound-options-content {
+  background: var(--bg-surface);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 24px;
+  width: 88%;
+  max-width: 340px;
+  transform: scale(0.9) translateY(20px);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.4);
+}
+
+.sound-options.active .sound-options-content {
+  transform: scale(1) translateY(0);
+}
+
+.sound-options-title {
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-align: center;
+  margin-bottom: 8px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.sound-option-btn {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid transparent;
+  color: var(--text-primary);
+  padding: 14px 16px;
+  border-radius: 14px;
+  font-size: 15px;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: right;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.2s ease;
+}
+.sound-option-btn:hover {
+  background: rgba(255,255,255,0.06);
+  transform: translateX(-2px);
+}
+
+.sound-option-btn:active {
+  transform: scale(0.98);
+}
+
+.sound-option-btn.active-source {
+  background: rgba(52, 211, 153, 0.1);
+  border-color: var(--accent-main);
+  color: var(--accent-main);
+  font-weight: 600;
+}
+
+.sound-option-btn .check {
+  margin-right: auto;
+  color: var(--accent-main);
+  font-weight: bold;
+  opacity: 0;
+}
+
+.sound-option-btn.active-source .check {
+  opacity: 1;
+}
+
+/* ============================================================
+   <img src="../img/SVG/star.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> UI/UX UPLIFT — "serene dhikr sanctuary"
+   Additive polish: gradient counter ring, tactile per-tap feedback,
+   ornamented reading card, ambient depth, refined controls + load reveal.
+   All existing ids / classes / JS hooks preserved.
+   ============================================================ */
+
+/* Emerald→azure ring + soft azure accent per theme */
+:root            { --ring-a:#34D399; --ring-b:#38bdf8; --gold:#38bdf8; --gold-soft:rgba(56,189,248,.45); }
+[data-theme="light"] { --ring-a:#198754; --ring-b:#0284c7; --gold:#0284c7; --gold-soft:rgba(2,132,199,.35); }
+[data-theme="warm"]  { --ring-a:#5C6B52; --ring-b:#3a7ca5; --gold:#3a7ca5; --gold-soft:rgba(58,124,165,.38); }
+.ring-stop-1 { stop-color: var(--ring-a); }
+.ring-stop-2 { stop-color: var(--ring-b); }
+
+/* Ambient centred glow behind the ring for depth */
+body::after {
+  content:''; position:fixed; z-index:-1; left:50%; top:60%;
+  width:min(92vw,540px); aspect-ratio:1; transform:translate(-50%,-50%);
+  background:radial-gradient(circle, var(--ambient), transparent 66%);
+  pointer-events:none;
+}
+
+/* Staggered page-load reveal */
+@keyframes uiRise { from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:translateY(0);} }
+.top-bar         { animation:uiRise .5s cubic-bezier(.22,1,.36,1) both; }
+.session-progress{ animation:uiRise .5s .05s cubic-bezier(.22,1,.36,1) both; }
+/* backwards, not both: a transform left on the ring after the entrance made it a
+   separate layer, and Chrome cropped its glow into a visible square. */
+.counter-anchor  { animation:uiRise .55s .14s cubic-bezier(.22,1,.36,1) backwards; }
+.bottom-stack    { animation:uiRise .55s .2s cubic-bezier(.22,1,.36,1) both; }
+
+/* Counter badge → refined pill */
+.zikr-index-counter {
+  font-variant-numeric:tabular-nums;
+  background:linear-gradient(135deg, var(--glass), color-mix(in srgb, var(--accent-main) 9%, var(--glass)));
+  box-shadow:0 4px 16px rgba(0,0,0,.12), inset 0 0 0 1px rgba(255,255,255,.05);
+}
+
+/* Reading card → ornament + scroll fades + deeper float */
+.zikr-container {
+  border-radius:28px; position:relative;
+  box-shadow:0 20px 54px -26px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.zikr-container::before {
+  content:'\06DE'; position:absolute; top:9px; left:50%; transform:translateX(-50%);
+  font-family:'Amiri',serif; font-size:17px; line-height:1; color:var(--gold);
+  opacity:.55; z-index:2; pointer-events:none;
+}
+/* a strip at the top of the card holds the ornament and A-/A+; the text scrolls below it */
+.zikr-container { padding-top:44px; }
+.zikr-scroll-area {
+  padding-top:4px;
+  -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 24px), transparent 100%);
+          mask-image:linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 24px), transparent 100%);
+}
+.zikr-text { line-height:2.5; letter-spacing:.2px; max-width:42ch; margin-inline:auto; }
+:root .zikr-text { text-shadow:0 1px 18px rgba(0,0,0,.35); }
+[data-theme="light"] .zikr-text, [data-theme="warm"] .zikr-text { text-shadow:none; }
+
+/* Hero counter ring */
+.counter-anchor { width:min(32vw,132px); height:min(32vw,132px); }
+.count-number { font-size:clamp(24px, 6vw, 32px); }
+.bg-circle { stroke-width:9; opacity:.45; }
+.fg-circle { stroke:url(#ringGrad); stroke-width:9; filter:drop-shadow(0 0 7px var(--gold-soft)); }
+/* Ring glow: a radial gradient that fades to nothing inside its own circle,
+   instead of a wide blurred box-shadow (which rendered with a square edge). */
+.progress-wrapper { box-shadow:none; }
+.counter-anchor::before {
+  content:''; position:absolute; inset:-38%; border-radius:50%; pointer-events:none; z-index:0;
+  /* halo: clear in the middle, strongest at the ring (≈57% of this radius) */
+  background:radial-gradient(circle closest-side,
+    transparent 38%,
+    color-mix(in srgb, var(--gold) 22%, transparent) 57%,
+    color-mix(in srgb, var(--gold) 8%, transparent) 76%,
+    transparent 100%);
+}
+/* let the ring's own drop-shadow extend past the SVG box instead of being cut square */
+.progress-wrapper svg { overflow:visible; }
+.progress-wrapper::after {           /* per-tap ripple */
+  content:''; position:absolute; inset:5%; border-radius:50%;
+  border:2px solid var(--gold); opacity:0; pointer-events:none;
+}
+.progress-wrapper.tick::after { animation:tapRipple .45s ease-out; }
+@keyframes tapRipple { 0%{opacity:.55; transform:scale(.84);} 100%{opacity:0; transform:scale(1.14);} }
+.progress-wrapper.tick .count-number { animation:numPop .34s cubic-bezier(.34,1.56,.64,1); }
+@keyframes numPop { 0%{transform:scale(1);} 42%{transform:scale(1.16);} 100%{transform:scale(1);} }
+.count-label { text-transform:uppercase; letter-spacing:.16em; font-size:10px; opacity:.8; }
+.count-number {
+  background:linear-gradient(180deg, var(--text-primary), color-mix(in srgb, var(--accent-main) 55%, var(--text-primary)));
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+}
+.count-total { color:var(--gold); opacity:.92; }
+
+/* Refined control pills */
+.controls .btn {
+  border-radius:16px; padding:13px 22px; font-weight:600;
+  background:color-mix(in srgb, var(--glass) 82%, transparent);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  box-shadow:0 6px 18px -8px rgba(0,0,0,.45);
+}
+.controls .btn.primary { box-shadow:0 8px 24px -6px var(--gold-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  .top-bar, .session-progress, .counter-anchor, .bottom-stack,
+  .progress-wrapper.tick::after, .progress-wrapper.tick .count-number { animation:none; }
+}
+/* ===== Touch targets (P1-3) =====
+   Small controls get an invisible 44×44 px tap area from a pseudo-element:
+   nothing moves or changes size on screen. Taps on a pseudo-element go to its
+   element, so handlers see the same event target as before. A control that is
+   already 44 px or larger gets no extra area (the min() resolves to 0). */
+.icon-btn { position: relative; }
+.icon-btn::before { content: ""; position: absolute; top: min(0px, calc(50% - 22px)); bottom: min(0px, calc(50% - 22px)); left: min(0px, calc(50% - 22px)); right: min(0px, calc(50% - 22px)); }   /* ::after is the "audio playing" dot */
+.zoom-btns button { position: relative; }
+.zoom-btns button::after { content: ""; position: absolute; inset: -8px -4px; }   /* only 6 px between A− and A+ */
+
+/* ===== Dhikr picker: the «1 من 31» badge opens a list of the whole set ===== */
+button.zikr-index-counter {
+  font-family: inherit; line-height: 1.25; cursor: pointer; position: relative;
+  display: inline-flex; align-items: center; gap: 4px;
+  transition: transform .15s ease, background .2s ease;
+}
+button.zikr-index-counter[hidden] { display: none; }
+button.zikr-index-counter:active { transform: scale(.95); }
+button.zikr-index-counter::before {   /* 44 px tall tap area, nothing moves */
+  content: ""; position: absolute; left: 0; right: 0;
+  top: min(0px, calc(50% - 22px)); bottom: min(0px, calc(50% - 22px));
+}
+.zi-chev { width: 12px; height: 12px; flex: 0 0 auto; fill: none; stroke: var(--gold); stroke-width: 2.6;
+  stroke-linecap: round; stroke-linejoin: round; opacity: .9; margin-top: 1px; }
+
+.jump-sheet { padding: 20px 12px 8px; display: flex; flex-direction: column; overflow: hidden;
+  max-height: min(80vh, 720px); border-radius: 24px; }
+.jump-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding: 0 8px 4px; }
+.jump-head h2 { margin: 0; font-size: 19px; font-weight: 700; color: var(--text-primary); }
+.jump-sum { margin-top: 4px; font-size: 13px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.jump-head .close { margin: 0; border: none; padding: 0; flex: 0 0 auto; width: 40px; height: 40px; }
+.jump-meter { height: 4px; margin: 10px 8px 4px; border-radius: 999px; background: var(--accent-muted); overflow: hidden; }
+.jump-meter > div { height: 100%; width: 0; border-radius: inherit;
+  background: linear-gradient(90deg, var(--ring-a), var(--ring-b)); }
+.jump-list { list-style: none; margin: 0; padding: 8px 2px 8px; overflow-y: auto; overscroll-behavior: contain;
+  position: relative; display: flex; flex-direction: column; gap: 6px; }
+.jump-list::-webkit-scrollbar { width: 4px; }
+.jump-list::-webkit-scrollbar-thumb { background: var(--accent-main); border-radius: 4px; }
+.jump-row { width: 100%; min-height: 58px; display: flex; align-items: center; gap: 12px; padding: 9px 12px;
+  border-radius: 16px; border: 1px solid transparent; cursor: pointer; font: inherit; text-align: start;
+  color: var(--text-primary); background: color-mix(in srgb, var(--text-primary) 4%, transparent);
+  transition: background .15s ease, transform .1s ease; }
+.jump-row:active { transform: scale(.985); }
+.jump-row.is-current { border-color: color-mix(in srgb, var(--accent-main) 65%, transparent);
+  background: color-mix(in srgb, var(--accent-main) 13%, transparent); }
+.jr-num { flex: 0 0 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-secondary);
+  background: color-mix(in srgb, var(--text-primary) 9%, transparent); }
+.jr-num svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.8;
+  stroke-linecap: round; stroke-linejoin: round; }
+.is-done .jr-num { color: var(--accent-main); background: color-mix(in srgb, var(--accent-main) 18%, transparent); }
+.is-current .jr-num { color: var(--bg-surface); background: var(--accent-main); }
+.jr-text { flex: 1; min-width: 0; font-family: 'Amiri', serif; font-size: 16px; line-height: 2.2; text-align: right;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.is-done:not(.is-current) .jr-text { color: var(--text-secondary); }
+.jr-count { flex: 0 0 auto; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+  color: var(--text-secondary); padding: 3px 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent); }
+.jr-count:empty { display: none; }
+.jr-count.partial { color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, transparent); }
+.jr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .jump-row, button.zikr-index-counter { transition: none; } }
+
+</style>
+<link rel="stylesheet" href="../css/a11y.css">
+</head>
+
+<body>
+
+<div class="top-bar">
+  <div class="top-bar-group">
+    <div class="icon-btn" onclick="goHome()" title="الرئيسية" data-i18n-title="home"><img src="../img/SVG/home.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></div>
+    <div class="icon-btn" id="soundBtn" title="تشغيل الصوت" data-i18n-title="azkar_play_sound"><img src="../img/SVG/volume.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></div>
+  </div>
+
+  <button type="button" class="zikr-index-counter" id="zikrIndexBtn" hidden onclick="openJump()" aria-haspopup="dialog">
+    <span id="zikrIndexCounter"></span>
+    <svg class="zi-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+
+  <div class="top-bar-group end">
+    <div class="icon-btn" onclick="shareZikrCard()" title="مشاركة كصورة" data-i18n-title="sc_title"><img src="../img/SVG/share.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></div>
+    <div class="icon-btn" onclick="openSettings()" title="الإعدادات" data-i18n-title="settings"><img src="../img/SVG/settings.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></div>
+  </div>
+</div>
+
+<!-- Image Modal for salah type -->
+<div class="sound-options" id="imageModal" onclick="if(event.target===this) closeImageModal()">
+  <div class="sound-options-content" style="padding:8px;background:transparent;border:none;max-width:95%;">
+    <iframe id="posterFrame" src="" title="أذكار بعد الصلاة" style="width:100%;height:80vh;border:none;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,.5);" onclick="event.stopPropagation()"></iframe>
+    <button class="sound-option-btn" onclick="closeImageModal()" style="margin-top:12px;justify-content:center;color:var(--text-primary);">
+      <span><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span><span data-i18n="azkar_close">إغلاق</span>
+    </button>
+  </div>
+</div>
+
+<div class="page-wrapper">
+
+  <div class="session-progress" aria-hidden="true">
+    <div class="session-progress-fill" id="sessionProgressFill"></div>
+  </div>
+
+  <div class="zikr-container fade-in" onclick="increment()">
+    <div class="zoom-btns" onclick="event.stopPropagation()">
+      <button type="button" onclick="zoomStep(-2)" aria-label="تصغير الخط" data-i18n-aria="azkar_zoom_out">A-</button>
+      <button type="button" onclick="zoomStep(2)" aria-label="تكبير الخط" data-i18n-aria="azkar_zoom_in">A+</button>
+      <button type="button" id="autoFitBtn" onclick="setAutoFit(!autoFit, true)" aria-pressed="false"
+              aria-label="ملاءمة الخط تلقائياً" data-i18n-aria="azkar_autofit" title="ملاءمة الخط تلقائياً" data-i18n-title="azkar_autofit">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5h4M16 4h4v4M20 15v4h-4M8 20H4v-4"/><path d="M9.5 15.5 12 8.5l2.5 7M10.3 13.3h3.4"/></svg>
+      </button>
+    </div>
+    <div class="zikr-scroll-area">
+      <div class="zikr-text" id="arabicText"></div>
+      <!-- فضل الذكر; tapping it expands the text (and must not count) -->
+      <div class="zikr-src" id="zikrSrc" hidden onclick="event.stopPropagation(); if (this.classList.toggle('open')) this.scrollIntoView({ block: 'nearest', behavior: 'smooth' })"></div>
+    </div>
+  </div>
+
+  <div class="counter-anchor">
+    <button type="button" class="count-reset" id="countReset" hidden onclick="resetCurrent()" aria-label="إعادة العدّ" data-i18n-aria="azkar_reset" title="إعادة العدّ" data-i18n-title="azkar_reset">
+      <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+    </button>
+    <div class="progress-wrapper" onclick="increment()">
+      <svg viewBox="0 0 200 200">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop class="ring-stop-1" offset="0%"/>
+            <stop class="ring-stop-2" offset="100%"/>
+          </linearGradient>
+        </defs>
+        <circle class="bg-circle" cx="100" cy="100" r="90"/>
+        <circle class="fg-circle" id="progressCircle" cx="100" cy="100" r="90"/>
+      </svg>
+      <div class="counter-content">
+        <span class="count-label" data-i18n="azkar_remaining">المتبقي</span>
+        <span class="count-number" id="counter">0</span>
+        <span class="count-total"><span data-i18n="azkar_of">من</span> <span id="targetCount">0</span></span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+  <div class="done-toast" id="doneToast" hidden>
+    <span data-i18n="azkar_all_done">أتممت الأذكار، تقبّل الله</span>
+    <button type="button" onclick="resetAll()" data-i18n="azkar_reset_all">إعادة الكل</button>
+  </div>
+<div class="bottom-stack">
+  <div class="controls">
+    <button class="btn" id="nextBtn" onclick="next()" data-i18n="azkar_next">التالي</button>
+    <button class="btn" id="autoBtn" onclick="toggleAuto()" data-i18n="azkar_auto">تلقائي</button>
+    <button class="btn" id="prevBtn" onclick="prev()" data-i18n="azkar_prev">السابق</button>
+  </div>
+
+  <!-- Floating Mini Audio Player -->
+  <div class="mini-player" id="miniPlayer" role="region" aria-label="مشغل الصوت">
+    <button class="mini-player-btn" id="playPauseBtn" onclick="togglePlayPause()" aria-label="تشغيل/إيقاف"><img src="../img/SVG/play.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button>
+    <span class="mini-player-time" id="currentTime">0:00</span>
+    <div class="mini-player-progress" id="progressBar" onclick="seekAudio(event)">
+      <div class="mini-player-progress-fill" id="progressFill"></div>
+    </div>
+    <span class="mini-player-time" id="totalTime">0:00</span>
+    <button class="mini-player-btn" onclick="closeMiniPlayer()" aria-label="إغلاق المشغل"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button>
+  </div>
+</div>
+
+<div class="modal" id="translationModal" onclick="if(event.target===this) closeTranslation()">
+  <div class="modal-content">
+    <div class="close" onclick="closeTranslation()"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></div>
+    <div id="englishText"></div>
+  </div>
+</div>
+
+<!-- Dhikr picker: opened from the «1 من 31» badge -->
+<div class="modal" id="jumpModal" onclick="if(event.target===this) closeJump()">
+  <div class="modal-content jump-sheet" role="dialog" aria-modal="true" aria-labelledby="jumpTitle">
+    <div class="jump-head">
+      <div>
+        <h2 id="jumpTitle" data-i18n="azkar_pick_title">اختر الذكر</h2>
+        <div class="jump-sum" id="jumpSummary"></div>
+      </div>
+      <button type="button" class="close" onclick="closeJump()" aria-label="إغلاق" data-i18n-aria="azkar_close"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button>
+    </div>
+    <div class="jump-meter" aria-hidden="true"><div id="jumpMeterFill"></div></div>
+    <ol class="jump-list" id="jumpList"></ol>
+  </div>
+</div>
+
+<div class="modal" id="settingsModal" onclick="if(event.target===this) closeSettings()">
+  <div class="modal-content">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <h2 style="margin:0;font-size:20px;font-weight:700;color:var(--text-primary);" data-i18n="settings">الإعدادات</h2>
+      <div class="close" style="margin:0" onclick="closeSettings()"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></div>
+    </div>
+
+    <div class="settings-row">
+      <h3 data-i18n="azkar_translation">الترجمة</h3>
+      <button type="button" class="btn" id="translationBtn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;" onclick="openTranslationFromSettings()">
+        <span aria-hidden="true" style="width:22px;height:22px;flex:0 0 auto;background:currentColor;-webkit-mask:url('../img/translate.svg') no-repeat center/contain;mask:url('../img/translate.svg') no-repeat center/contain;"></span>
+        <span data-i18n="azkar_translation_show">عرض ترجمة الذكر</span>
+      </button>
+    </div>
+
+    <div class="settings-row">
+      <h3 data-i18n="azkar_font_size">حجم الخط</h3>
+      <input type="range" min="16" max="40" value="28" id="fontSizeSlider" aria-label="حجم الخط" data-i18n-aria="a11y_font_size"
+             oninput="changeFontSize(this.value)">
+      <label class="toggle-row" style="margin-top:14px;">
+        <span data-i18n="azkar_autofit_label">ملاءمة حجم الخط تلقائياً ليظهر الذكر كاملاً في البطاقة</span>
+        <span class="switch">
+          <input type="checkbox" id="autoFitToggle" onchange="setAutoFit(this.checked, true)">
+          <span class="slider"></span>
+        </span>
+      </label>
+      <p class="settings-hint" data-i18n="azkar_autofit_hint">تغيير الحجم يدوياً (⁦A- / A+⁩ أو الشريط أو التكبير بإصبعين) يوقف الملاءمة التلقائية.</p>
+    </div>
+
+    <div class="settings-row">
+      <h3 data-i18n="azkar_theme">المظهر</h3>
+      <div class="theme-buttons">
+        <button class="btn" onclick="setTheme('dark')"><span data-i18n="azkar_dark">داكن</span></button>
+        <button class="btn" onclick="setTheme('warm')"><span data-i18n="azkar_warm">دافئ</span></button>
+        <button class="btn" onclick="setTheme('light')"><span data-i18n="azkar_light">فاتح</span></button>
+      </div>
+    </div>
+
+    <div class="settings-row">
+      <h3 data-i18n="azkar_navigation">التنقل بين الأذكار</h3>
+      <label class="toggle-row">
+        <span data-i18n="azkar_swipe_nav">السحب يميناً/يساراً على البطاقة للتنقل</span>
+        <span class="switch">
+          <input type="checkbox" id="swipeNavToggle" onchange="toggleSwipeNav(this.checked)">
+          <span class="slider"></span>
+        </span>
+      </label>
+      <p class="settings-hint" data-i18n="azkar_swipe_hint">معطّل افتراضياً لتجنّب تغيير الذِّكر بالخطأ أثناء تكبير النص. أزرار «التالي / السابق» في الأسفل تعمل دائماً.</p>
+    </div>
+
+    <div class="settings-row">
+      <h3 data-i18n="azkar_sound">الصوت</h3>
+      <div class="theme-buttons">
+        <button class="btn" id="settMorning" onclick="setAudioSource('morning')"><img src="../img/SVG/sun.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="azkar_morning">الصباح</span></button>
+        <button class="btn" id="settNight" onclick="setAudioSource('night')"><img src="../img/SVG/moon.svg" class="option-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="azkar_evening">المساء</span></button>
+        <button class="btn" id="settRuqia" onclick="setAudioSource('ruqia')"><img src="../img/SVG/azkar.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="azkar_ruqyah">الرقية</span></button>
+      </div>
+      <button class="btn" style="width:100%;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;" onclick="hidePlayerFromOptions(); closeSettings();">
+        <span></span>
+        <span data-i18n-html="azkar_hide_player">إخفاء المشغل (يستمر التشغيل)</span>
+      </button>
+    </div>
+
+    <div class="settings-row" id="sleepingLinkRow" style="display:none;">
+      <h3 data-i18n="azkar_sleeping">أذكار النوم</h3>
+      <button class="btn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;" onclick="window.location.href='sleeping.html'">
+        <span><img src="../img/SVG/moon.svg" class="option-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
+        <span data-i18n="azkar_open_sleeping">فتح أذكار النوم</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Sound Options Popup -->
+<div class="sound-options" id="soundOptions" onclick="if(event.target===this) closeSoundOptions()">
+  <div class="sound-options-content">
+    <div class="sound-options-title" data-i18n="azkar_sound_options">خيارات الصوت</div>
+    <button class="sound-option-btn" id="optMorning" onclick="setAudioSource('morning')">
+      <span><img src="../img/SVG/sun.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span><span data-i18n="card_morning">أذكار الصباح</span><span class="check"><img src="../img/SVG/check.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
+    </button>
+    <button class="sound-option-btn" id="optNight" onclick="setAudioSource('night')">
+      <span><img src="../img/SVG/moon.svg" class="option-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span><span data-i18n="card_evening">أذكار المساء</span><span class="check"><img src="../img/SVG/check.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
+    </button>
+    <button class="sound-option-btn" id="optRuqia" onclick="setAudioSource('ruqia')">
+      <span><img src="../img/SVG/azkar.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span><span data-i18n="card_ruqyah">الرقية الشرعية</span><span class="check"><img src="../img/SVG/check.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
+    </button>
+    <button class="sound-option-btn" onclick="hidePlayerFromOptions()">
+      <span><img src="../img/SVG/info.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span><span data-i18n="azkar_hide_player_short">إخفاء المشغل</span>
+    </button>
+  </div>
+</div>
+
+<script src="../js/i18n.js"></script>
+<script>if (window.I18n) I18n.init();</script>
+<script src="../js/back-close.js"></script>
+<script src="../js/share-card.js"></script>
+<script src="../js/dhikr-stats.js"></script>
+<script>
+let currentIndex = 0;
+let currentCount = 0;
+let autoNextTimer = 0;   // the move to the next dhikr after the last tap
+let autoMode = false;
+let touchStartX = 0;
+let touchEndX = 0;
+const fullCircle = 565.48;
+
+/* Swipe-to-navigate on the card — OFF by default (prevents accidental
+   next/previous while pinch-zooming). Toggle in Settings to enable. */
+let swipeNavEnabled = localStorage.getItem("zikrSwipeNav") === "true";
+
+const type = new URLSearchParams(window.location.search).get("type") || "morning";
+const isSalah = type === "salah";
+const isSleeping = type === "sleeping";
+const isPoster = isSalah || isSleeping;
+
+const dataFile = isSalah ? "../assets/salah.json" : isSleeping ? "../assets/sleeping-zikr.json" : "../assets/azkar.json";
+
+function loadAzkarData() {
+  fetch(dataFile)
+  .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+  .then(data => {
+    azkarData = isPoster ? data : data[type];
+    loadZikr();
+  })
+  .catch(err => {
+    console.error('Failed to load azkar data:', err);
+    const el = document.getElementById('arabicText');
+    if (el) el.innerHTML = `<span style="cursor:pointer;text-decoration:underline;opacity:.85" onclick="loadAzkarData()">${t('azkar_load_error')}</span>`;
+  });
+}
+loadAzkarData();
+
+/* --- فضل الذكر of the current zikr (assets/azkar.json: fadl, source) --- */
+function renderZikrSource(z) {
+  const el = document.getElementById('zikrSrc');
+  if (!el) return;
+  if (!z || !z.fadl) { el.hidden = true; return; }
+  const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  el.className = 'zikr-src';
+  el.innerHTML = `<span class="zs-line"><span class="zs-badge">${esc(t('azkar_fadl'))}</span><span class="zs-text">${esc(z.fadl)}</span>` +
+    `<svg class="zs-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>` +
+    (z.source ? `<span class="zs-more">${esc(z.source)}</span>` : '');
+  el.hidden = false;
+}
+
+/* --- Counts are kept for the rest of the day, per list (morning / night / …) --- */
+const COUNTS_KEY = 'azkar_counts_' + type;
+let savedCounts = {};
+try {
+  const c = JSON.parse(localStorage.getItem(COUNTS_KEY) || 'null');
+  if (c && c.date === new Date().toDateString()) savedCounts = c.counts || {};
+} catch (e) { /* private mode */ }
+function saveCounts() {
+  const today = new Date().toDateString();
+  try { localStorage.setItem(COUNTS_KEY, JSON.stringify({ date: today, counts: savedCounts })); } catch (e) { /* ignore */ }
+}
+function allDone() {
+  return !!azkarData && azkarData.every((z, i) => (savedCounts[i] || 0) >= z.count);
+}
+function syncCountUi() {
+  const r = document.getElementById('countReset');
+  if (r) r.hidden = !(currentCount > 0);
+  const dt = document.getElementById('doneToast');
+  if (dt) dt.hidden = !allDone();
+  const pb = document.getElementById('prevBtn'), nb = document.getElementById('nextBtn');
+  if (pb) pb.disabled = currentIndex <= 0;
+  if (nb) nb.disabled = !azkarData || currentIndex >= azkarData.length - 1;
+}
+function resetCurrent() {
+  currentCount = 0; delete savedCounts[currentIndex]; saveCounts();
+  updateProgress(); syncCountUi();
+}
+function resetAll() {
+  savedCounts = {}; saveCounts();
+  currentIndex = 0; loadZikr();
+}
+function zoomStep(d) {
+  const cur = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--zikr-size')) || 28;
+  const size = Math.max(FONT_MIN, Math.min(FONT_MAX, cur + d));
+  changeFontSize(size);
+  const slider = document.getElementById('fontSizeSlider');
+  if (slider) slider.value = size;
+}
+
+/* --- Share the current zikr as an image card --- */
+const CARD_TITLE_KEYS = { morning: 'card_morning', night: 'card_evening', sleeping: 'card_sleeping', salah: 'card_post_prayer', ruqia: 'sc_ruqia' };
+function shareZikrCard() {
+  const z = azkarData && azkarData[currentIndex];
+  if (!z || !window.ShareCard) return;
+  const key = CARD_TITLE_KEYS[type];
+  ShareCard.open({ text: z.arabic, translation: z.english, title: key ? t(key) : '', source: z.source ? z.source.split(' — ')[0] : '', repeat: z.count });
+}
+
+/* --- Image Modal for salah type --- */
+function openImageModal() {
+  document.getElementById('posterFrame').src = `../pages/salah.html`;
+  document.getElementById('imageModal').classList.add('active');
+  if (window.BackClose) BackClose.opened(closeImageModal);
+}
+function closeImageModal() {
+  if (window.BackClose) BackClose.closed();
+  document.getElementById('posterFrame').src = '';
+  document.getElementById('imageModal').classList.remove('active');
+}
+
+/* --- Daily Tracking Function for Stats --- */
+function checkDailyResetAzkar() {
+    const today = new Date().toDateString();
+    const lastDate = localStorage.getItem("azkar_last_date");
+
+    if (lastDate !== today) {
+        // يوم جديد: تصفير عداد "أذكار اليوم"
+        localStorage.setItem("azkar_today", "0");
+        localStorage.setItem("azkar_last_date", today);
+    }
+}
+
+/* Swipe + Pinch-to-zoom on zikr card */
+const swipeArea = document.querySelector(".zikr-container");
+let pinchInitialDistance = 0;
+let pinchInitialSize = 28;
+let isPinching = false;
+let multiTouchOccurred = false; // true if the current gesture ever used 2+ fingers
+const FONT_MIN = 16;
+const FONT_MAX = 40;
+
+function getDistance(t1, t2) {
+  const dx = t1.clientX - t2.clientX;
+  const dy = t1.clientY - t2.clientY;
+  return Math.hypot(dx, dy);
+}
+
+swipeArea.addEventListener("touchstart", e => {
+  if (e.touches.length === 2) {
+    isPinching = true;
+    multiTouchOccurred = true; // mark gesture as multi-touch (zoom)
+    pinchInitialDistance = getDistance(e.touches[0], e.touches[1]);
+    const currentSize = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--zikr-size'));
+    pinchInitialSize = isNaN(currentSize) ? 28 : currentSize;
+  } else if (e.touches.length === 1) {
+    multiTouchOccurred = false; // fresh single-finger gesture
+    touchStartX = e.changedTouches[0].screenX;
+  }
+}, { passive: true });
+
+swipeArea.addEventListener("touchmove", e => {
+  if (isPinching && e.touches.length === 2) {
+    if (autoFit) setAutoFit(false, false);
+    const dist = getDistance(e.touches[0], e.touches[1]);
+    if (pinchInitialDistance > 0) {
+      const scale = dist / pinchInitialDistance;
+      let newSize = Math.round(pinchInitialSize * scale);
+      newSize = Math.max(FONT_MIN, Math.min(FONT_MAX, newSize));
+      document.documentElement.style.setProperty('--zikr-size', newSize + 'px');
+      const slider = document.getElementById('fontSizeSlider');
+      if (slider) slider.value = newSize;
+      localStorage.setItem("zikrFontSize", newSize);
+    }
+    if (e.cancelable) e.preventDefault();
+  }
+}, { passive: false });
+
+swipeArea.addEventListener("touchend", e => {
+  if (isPinching) {
+    if (e.touches.length === 0) {
+      // Delay clearing flag so any synthetic click event is suppressed
+      setTimeout(() => { isPinching = false; }, 250);
+    }
+    return;
+  }
+  touchEndX = e.changedTouches[0].screenX;
+  handleSwipe();
+});
+
+swipeArea.addEventListener("touchcancel", () => {
+  isPinching = false;
+});
+
+function handleSwipe() {
+  if (!swipeNavEnabled) return;     // disabled by default
+  if (multiTouchOccurred) return;   // never navigate from a pinch/zoom gesture
+  const diff = touchStartX - touchEndX;
+  if (Math.abs(diff) < 50) return;
+  diff > 0 ? prev() : next();
+}
+
+/* Settings: enable/disable swipe navigation */
+function toggleSwipeNav(enabled) {
+  swipeNavEnabled = enabled;
+  localStorage.setItem("zikrSwipeNav", enabled ? "true" : "false");
+}
+
+/* Load Zikr with fade */
+function loadZikr() {
+  const container = document.querySelector(".zikr-container");
+  container.classList.remove("fade-in");
+  container.classList.add("fade-out");
+
+  setTimeout(() => {
+    currentCount = Math.min(savedCounts[currentIndex] || 0, azkarData && azkarData[currentIndex] ? azkarData[currentIndex].count : 0);
+    if(azkarData && azkarData[currentIndex]){
+        document.getElementById("arabicText").innerText = azkarData[currentIndex].arabic;
+        renderZikrSource(azkarData[currentIndex]);
+        fitZikrText();
+        document.getElementById("englishText").innerText = azkarData[currentIndex].english;
+
+        const currentNum = currentIndex + 1;
+        const totalNum = azkarData.length;
+        const indexText = t('azkar_index_counter', { current: currentNum, total: totalNum });
+        document.getElementById("zikrIndexCounter").innerText = indexText;
+        const indexBtn = document.getElementById("zikrIndexBtn");
+        indexBtn.hidden = false;
+        indexBtn.setAttribute('aria-label', indexText + ' — ' + t('azkar_pick_open'));
+        indexBtn.title = t('azkar_pick_open');
+        updateSessionProgress();
+    }
+    updateProgress();
+    syncCountUi();
+
+    // --- السطر الجديد لإعادة التمرير إلى الأعلى ---
+    document.querySelector(".zikr-scroll-area").scrollTop = 0;
+
+    container.classList.remove("fade-out");
+    container.classList.add("fade-in");
+  }, 200);
+}
+
+
+function updateProgress() {
+  if(!azkarData) return;
+  const target = azkarData[currentIndex].count;
+  const remaining = target - currentCount;
+
+  // السطر الجديد لتحديث الرقم الإجمالي
+  document.getElementById("targetCount").innerText = target;
+
+  document.getElementById("counter").innerText = remaining;
+  const percent = currentCount / target;
+  const offset = fullCircle - (fullCircle * percent);
+  document.getElementById("progressCircle").style.strokeDashoffset = offset;
+}
+
+/* Session progress: position within the full set (fills as you advance) */
+function updateSessionProgress() {
+  if (!azkarData || !azkarData.length) return;
+  const pct = ((currentIndex + 1) / azkarData.length) * 100;
+  const fill = document.getElementById('sessionProgressFill');
+  if (fill) fill.style.width = pct + '%';
+}
+
+
+function increment() {
+  if(!azkarData) return;
+  if (isPinching) return; // suppress accidental tap after pinch
+  const target = azkarData[currentIndex].count;
+  if (currentCount < target) {
+    currentCount++;
+    savedCounts[currentIndex] = currentCount; saveCounts();
+    syncCountUi();
+
+    // --- تحديث إحصائيات الأذكار لتعمل مع الصفحة الرئيسية ---
+    checkDailyResetAzkar();
+    let todayAzkar = parseInt(localStorage.getItem("azkar_today") || "0");
+    localStorage.setItem("azkar_today", todayAzkar + 1);
+    if (window.DhikrStats) DhikrStats.sync();   // dated history for the weekly stats card
+
+    let totalAzkar = parseInt(localStorage.getItem("total_azkar") || "0");
+    localStorage.setItem("total_azkar", totalAzkar + 1);
+    // ---------------------------------------------------------
+
+    updateProgress();
+    pulseTick();
+    if (currentCount === target) {
+      if (navigator.vibrate) {
+        navigator.vibrate([30, 40, 60]);
+      }
+      triggerGlow();
+      if (currentIndex < azkarData.length - 1) autoNextTimer = setTimeout(next, 600);
+    }
+  }
+}
+
+// Subtle per-tap feedback: ripple + number pop (re-triggers each tap via reflow)
+function pulseTick() {
+  const wrapper = document.querySelector(".progress-wrapper");
+  if (!wrapper) return;
+  wrapper.classList.remove("tick");
+  void wrapper.offsetWidth;
+  wrapper.classList.add("tick");
+  setTimeout(() => wrapper.classList.remove("tick"), 460);
+}
+
+function triggerGlow() {
+  const wrapper = document.querySelector(".progress-wrapper");
+  wrapper.classList.add("glow");
+  setTimeout(() => wrapper.classList.remove("glow"), 600);
+}
+
+function next() {
+  if (currentIndex < azkarData.length - 1) {
+    currentIndex++;
+    loadZikr();
+  }
+}
+
+function prev() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    loadZikr();
+  }
+}
+
+/* --- Dhikr picker: every dhikr of the set with how far it is counted --- */
+const CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function renderJumpList() {
+  const list = document.getElementById('jumpList');
+  const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let done = 0;
+  list.innerHTML = azkarData.map((z, i) => {
+    const target = z.count || 1;
+    const n = Math.min(savedCounts[i] || 0, target);
+    const isDone = n >= target;
+    if (isDone) done++;
+    const cls = 'jump-row' + (i === currentIndex ? ' is-current' : '') + (isDone ? ' is-done' : '');
+    const count = isDone ? '' : n > 0 ? `<span class="jr-count partial" dir="ltr">${n}/${target}</span>`
+      : target > 1 ? `<span class="jr-count" dir="ltr">×${target}</span>` : '';
+    const preview = String(z.arabic || '').replace(/\s+/g, ' ').trim();
+    return `<li><button type="button" class="${cls}" data-i="${i}"${i === currentIndex ? ' aria-current="true"' : ''}>` +
+      `<span class="jr-num">${isDone ? CHECK_SVG + `<span class="jr-sr">${i + 1} ${esc(t('azkar_pick_done'))}</span>` : i + 1}</span>` +
+      `<span class="jr-text" dir="rtl" lang="ar">${esc(preview)}</span>${count}</button></li>`;
+  }).join('');
+  document.getElementById('jumpSummary').textContent = t('azkar_pick_summary', { done, total: azkarData.length });
+  document.getElementById('jumpMeterFill').style.width = (done / azkarData.length * 100) + '%';
+}
+function openJump() {
+  if (!azkarData || !azkarData.length) return;
+  renderJumpList();
+  document.getElementById('jumpModal').classList.add('active');
+  if (window.BackClose) BackClose.opened(closeJump);
+  const list = document.getElementById('jumpList');
+  const row = list.querySelector('.is-current');
+  if (row) {
+    list.scrollTop = row.offsetTop - (list.clientHeight - row.offsetHeight) / 2;
+    row.focus({ preventScroll: true });
+  }
+}
+function closeJump() {
+  const modal = document.getElementById('jumpModal');
+  if (!modal.classList.contains('active')) return;
+  if (window.BackClose) BackClose.closed();
+  modal.classList.remove('active');
+  const btn = document.getElementById('zikrIndexBtn');
+  if (btn) btn.focus({ preventScroll: true });
+}
+function jumpTo(i) {
+  closeJump();
+  if (!azkarData || !azkarData[i]) return;
+  clearTimeout(autoNextTimer);
+  if (i === currentIndex) return;
+  currentIndex = i;
+  loadZikr();
+}
+document.getElementById('jumpList').addEventListener('click', e => {
+  const row = e.target.closest('.jump-row');
+  if (row) jumpTo(+row.dataset.i);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('jumpModal').classList.contains('active')) closeJump();
+});
+
+function toggleAuto() {
+  autoMode = !autoMode;
+  const autoBtn = document.getElementById("autoBtn");
+
+  if (autoMode) {
+    autoBtn.classList.add("primary");
+    autoLoop();
+  } else {
+    autoBtn.classList.remove("primary");
+  }
+}
+
+function autoLoop() {
+  if (!autoMode) return;
+  increment();
+  setTimeout(autoLoop, 3000);
+}
+
+/* Translation Modal */
+// From Settings: the translation takes over its back-button entry (closed()+opened()
+// in one tick would strip the page's own history entry).
+function openTranslationFromSettings() {
+  document.getElementById("settingsModal").classList.remove("active");
+  document.getElementById("translationModal").classList.add("active");
+  if (window.BackClose) BackClose.swap(closeTranslation);
+}
+
+function closeTranslation() {
+  if (window.BackClose) BackClose.closed();
+  document.getElementById("translationModal").classList.remove("active");
+}
+
+/* Settings Modal */
+function openSettings() {
+  document.getElementById("settingsModal").classList.add("active");
+  if (window.BackClose) BackClose.opened(closeSettings);
+  const savedSize = localStorage.getItem("zikrFontSize") || 28;
+  document.getElementById("fontSizeSlider").value = savedSize;
+  document.getElementById("swipeNavToggle").checked = swipeNavEnabled;
+  syncAutoFitUi();
+  if (autoFit) document.getElementById("fontSizeSlider").value = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--zikr-size'), 10) || savedSize;
+  updateAudioSourceUI();
+}
+
+function updateAudioSourceUI() {
+  // Sound options popup (long-press)
+  const optM = document.getElementById('optMorning');
+  const optN = document.getElementById('optNight');
+  const optR = document.getElementById('optRuqia');
+  if (optM) optM.classList.toggle('active-source', audioSource === 'morning');
+  if (optN) optN.classList.toggle('active-source', audioSource === 'night');
+  if (optR) optR.classList.toggle('active-source', audioSource === 'ruqia');
+  // Settings modal
+  const settM = document.getElementById('settMorning');
+  const settN = document.getElementById('settNight');
+  const settR = document.getElementById('settRuqia');
+  if (settM) settM.classList.toggle('primary', audioSource === 'morning');
+  if (settN) settN.classList.toggle('primary', audioSource === 'night');
+  if (settR) settR.classList.toggle('primary', audioSource === 'ruqia');
+}
+
+function closeSettings() {
+  if (window.BackClose) BackClose.closed();
+  document.getElementById("settingsModal").classList.remove("active");
+}
+
+function changeFontSize(size) {
+  if (autoFit) setAutoFit(false, false);   // sized by hand: auto-fit off, keep going from here
+  document.documentElement.style.setProperty('--zikr-size', size + 'px');
+  localStorage.setItem("zikrFontSize", size);
+}
+
+/* --- Auto-fit: the largest text size at which the whole dhikr (and its
+   collapsed «فضل الذكر») fits the card without scrolling. Short adhkar
+   grow up to FONT_MAX, long ones shrink down to FONT_MIN and scroll only
+   if they still don't fit there. The size chosen by hand stays saved in
+   zikrFontSize and comes back when auto-fit is turned off. --- */
+let autoFit = false;
+try { autoFit = localStorage.getItem('zikrAutoFit') === '1'; } catch (e) { /* private mode */ }
+let lastFitBox = '';
+function syncAutoFitUi() {
+  const b = document.getElementById('autoFitBtn');
+  if (b) { b.classList.toggle('on', autoFit); b.setAttribute('aria-pressed', autoFit ? 'true' : 'false'); }
+  const tg = document.getElementById('autoFitToggle');
+  if (tg) tg.checked = autoFit;
+}
+function setAutoFit(on, restore) {
+  autoFit = !!on;
+  try { localStorage.setItem('zikrAutoFit', autoFit ? '1' : '0'); } catch (e) { /* ignore */ }
+  syncAutoFitUi();
+  if (autoFit) { lastFitBox = ''; fitZikrText(); }
+  else if (restore) {
+    let size = 28;
+    try { size = parseInt(localStorage.getItem('zikrFontSize'), 10) || 28; } catch (e) { /* ignore */ }
+    document.documentElement.style.setProperty('--zikr-size', size + 'px');
+    const slider = document.getElementById('fontSizeSlider');
+    if (slider) slider.value = size;
+  }
+}
+function fitZikrText() {
+  if (!autoFit) return;
+  const area = document.querySelector('.zikr-scroll-area');
+  const text = document.getElementById('arabicText');
+  const src = document.getElementById('zikrSrc');
+  if (!area || !text || !text.textContent.trim() || !area.clientHeight) return;
+  const root = document.documentElement;
+  const wasOpen = src && src.classList.contains('open');
+  if (wasOpen) src.classList.remove('open');                 // fit with «فضل الذكر» folded
+  const acs = getComputedStyle(area);
+  // keep clear of the scroll area's faded top and bottom edges
+  const avail = area.clientHeight - parseFloat(acs.paddingTop) - parseFloat(acs.paddingBottom) - 24;
+  let srcH = 0;
+  if (src && !src.hidden) { const c = getComputedStyle(src); srcH = src.offsetHeight + parseFloat(c.marginTop) + parseFloat(c.marginBottom); }
+  const fits = px => {
+    root.style.setProperty('--zikr-size', px + 'px');
+    return text.offsetHeight + srcH <= avail && text.scrollWidth <= text.clientWidth + 1;
+  };
+  let best;
+  if (fits(FONT_MAX)) best = FONT_MAX;
+  else if (!fits(FONT_MIN)) best = FONT_MIN;
+  else {
+    let lo = FONT_MIN, hi = FONT_MAX;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (fits(mid)) lo = mid; else hi = mid; }
+    best = lo;
+  }
+  root.style.setProperty('--zikr-size', best + 'px');
+  if (wasOpen) src.classList.add('open');
+  const slider = document.getElementById('fontSizeSlider');
+  if (slider) slider.value = best;
+  lastFitBox = area.clientWidth + 'x' + area.clientHeight;
+}
+// refit when the card changes size (rotation, the audio player opening) and once Amiri has loaded
+(function () {
+  const area = document.querySelector('.zikr-scroll-area');
+  if (area && window.ResizeObserver) {
+    new ResizeObserver(() => {
+      if (autoFit && area.clientWidth + 'x' + area.clientHeight !== lastFitBox) requestAnimationFrame(fitZikrText);
+    }).observe(area);
+  }
+  if (document.fonts) {
+    if (document.fonts.ready) document.fonts.ready.then(() => { lastFitBox = ''; fitZikrText(); });
+    if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { lastFitBox = ''; fitZikrText(); });
+  }
+})();
+
+/* Theme Logic */
+function setTheme(mode) {
+  document.documentElement.setAttribute('data-theme', mode);
+  localStorage.setItem("themeMode", mode);
+
+  const metaThemeColor = document.querySelector("meta[name=theme-color]");
+  if(mode === 'light') metaThemeColor.setAttribute("content", "#F4F6F8");
+  else if(mode === 'warm') metaThemeColor.setAttribute("content", "#F4ECD8");
+  else metaThemeColor.setAttribute("content", "#0F172A");
+}
+
+/* Home */
+function goHome() {
+  window.location.href = "../index.html";
+}
+
+/* --- Audio Mini Player --- */
+let audio = null;
+let audioSource = type; // 'morning', 'night', or 'ruqia' — defaults to URL type
+const SOURCES = {
+  morning: '../assets/media/Azkar-morning.mp3',
+  night:   '../assets/media/Azkar-night.mp3',
+  ruqia:   '../assets/media/rokia06.mp3'
+};
+
+function initAudio() {
+  if (audio) return audio;
+  audio = new Audio(SOURCES[audioSource] || SOURCES.morning);
+  audio.preload = 'metadata';
+
+  audio.addEventListener('play', () => {
+    document.getElementById('playPauseBtn').innerHTML = '<img src="../img/SVG/pause.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;">';
+    document.getElementById('soundBtn').classList.add('audio-playing');
+  });
+  audio.addEventListener('pause', () => {
+    document.getElementById('playPauseBtn').innerHTML = '<img src="../img/SVG/play.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;">';
+    document.getElementById('soundBtn').classList.remove('audio-playing');
+  });
+  audio.addEventListener('timeupdate', () => {
+    if (audio.duration) {
+      const progress = (audio.currentTime / audio.duration) * 100;
+      document.getElementById('progressFill').style.width = progress + '%';
+      document.getElementById('currentTime').innerText = formatTime(audio.currentTime);
+    }
+  });
+  audio.addEventListener('loadedmetadata', () => {
+    document.getElementById('totalTime').innerText = formatTime(audio.duration);
+  });
+  audio.addEventListener('ended', () => {
+    document.getElementById('progressFill').style.width = '0%';
+    audio.currentTime = 0;
+    document.getElementById('playPauseBtn').innerHTML = '<img src="../img/SVG/play.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;">';
+    document.getElementById('soundBtn').classList.remove('audio-playing');
+  });
+
+  return audio;
+}
+
+function showMiniPlayer() {
+  document.getElementById('miniPlayer').classList.add('active');
+  document.body.classList.add('player-active');
+}
+
+function hideMiniPlayer() {
+  document.getElementById('miniPlayer').classList.remove('active');
+  document.body.classList.remove('player-active');
+}
+
+/* --- Sleeping Zikr Audio (plays each zikr's audio in sequence) --- */
+let sleepAudio = null;
+let sleepPlaying = false;
+
+function toggleSleepAudio() {
+  if (!azkarData || !azkarData[currentIndex]) return;
+
+  if (sleepPlaying && sleepAudio) {
+    sleepAudio.pause();
+    sleepPlaying = false;
+    document.getElementById('soundBtn').classList.remove('audio-playing');
+    hideMiniPlayer();
+    return;
+  }
+
+  playSleepZikr(currentIndex);
+}
+
+function playSleepZikr(index) {
+  if (!azkarData || !azkarData[index]) return;
+
+  const audioSrc = azkarData[index].audio;
+  if (!audioSrc) return;
+
+  if (sleepAudio) {
+    sleepAudio.pause();
+    sleepAudio.src = '';
+  }
+
+  sleepAudio = new Audio(audioSrc);
+  sleepAudio.preload = 'metadata';
+
+  sleepAudio.addEventListener('play', () => {
+    sleepPlaying = true;
+    document.getElementById('playPauseBtn').innerHTML = '<img src="../img/SVG/pause.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;">';
+    document.getElementById('soundBtn').classList.add('audio-playing');
+    showMiniPlayer();
+    document.getElementById('currentTime').innerText = '0:00';
+  });
+
+  sleepAudio.addEventListener('pause', () => {
+    document.getElementById('playPauseBtn').innerHTML = '<img src="../img/SVG/play.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;">';
+    document.getElementById('soundBtn').classList.remove('audio-playing');
+  });
+
+  sleepAudio.addEventListener('timeupdate', () => {
+    if (sleepAudio.duration) {
+      const progress = (sleepAudio.currentTime / sleepAudio.duration) * 100;
+      document.getElementById('progressFill').style.width = progress + '%';
+      document.getElementById('currentTime').innerText = formatTime(sleepAudio.currentTime);
+      document.getElementById('totalTime').innerText = formatTime(sleepAudio.duration);
+    }
+  });
+
+  sleepAudio.addEventListener('ended', () => {
+    sleepPlaying = false;
+    document.getElementById('progressFill').style.width = '0%';
+    document.getElementById('playPauseBtn').innerHTML = '<img src="../img/SVG/play.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;">';
+    document.getElementById('soundBtn').classList.remove('audio-playing');
+    // Auto-advance to next zikr if available
+    if (currentIndex < azkarData.length - 1) {
+      currentIndex++;
+      loadZikr();
+      setTimeout(() => playSleepZikr(currentIndex), 300);
+    }
+  });
+
+  sleepAudio.play().catch(err => console.warn('Sleep audio play failed:', err));
+}
+
+/* Override togglePlayPause for sleeping mode */
+const originalTogglePlayPause = togglePlayPause;
+togglePlayPause = function() {
+  if (isSleeping) {
+    toggleSleepAudio();
+  } else {
+    originalTogglePlayPause();
+  }
+};
+
+/* Override closeMiniPlayer for sleeping mode */
+const originalCloseMiniPlayer = closeMiniPlayer;
+closeMiniPlayer = function() {
+  if (isSleeping && sleepAudio) {
+    sleepAudio.pause();
+    sleepAudio.src = '';
+    sleepPlaying = false;
+  }
+  originalCloseMiniPlayer();
+};
+
+/* Override seekAudio for sleeping mode */
+const originalSeekAudio = seekAudio;
+seekAudio = function(e) {
+  if (isSleeping && sleepAudio && sleepAudio.duration) {
+    const bar = document.getElementById('progressBar');
+    const rect = bar.getBoundingClientRect();
+    let percent = (e.clientX - rect.left) / rect.width;
+    percent = Math.max(0, Math.min(1, percent));
+    sleepAudio.currentTime = sleepAudio.duration * percent;
+    return;
+  }
+  originalSeekAudio(e);
+};
+
+function toggleAudio() {
+  const a = initAudio();
+  const playerVisible = document.getElementById('miniPlayer').classList.contains('active');
+
+  // If player is hidden and audio is playing in background, just bring the player back
+  if (!playerVisible && !a.paused) {
+    showMiniPlayer();
+    return;
+  }
+
+  showMiniPlayer();
+  if (a.paused) {
+    a.play().catch(err => console.warn('Audio play failed:', err));
+  } else {
+    a.pause();
+  }
+}
+
+function togglePlayPause() {
+  const a = initAudio();
+  if (a.paused) {
+    a.play().catch(err => console.warn('Audio play failed:', err));
+  } else {
+    a.pause();
+  }
+}
+
+function closeMiniPlayer() {
+  if (audio) {
+    audio.pause();
+    audio.currentTime = 0;
+  }
+  hideMiniPlayer();
+}
+
+function seekAudio(e) {
+  if (!audio || !audio.duration) return;
+  const bar = document.getElementById('progressBar');
+  const rect = bar.getBoundingClientRect();
+  let percent = (e.clientX - rect.left) / rect.width;
+  percent = Math.max(0, Math.min(1, percent));
+  audio.currentTime = audio.duration * percent;
+}
+
+function formatTime(seconds) {
+  if (isNaN(seconds) || !seconds) return '0:00';
+  const min = Math.floor(seconds / 60);
+  const sec = Math.floor(seconds % 60);
+  return `${min}:${sec.toString().padStart(2, '0')}`;
+}
+
+/* --- Sound Options (long-press) --- */
+function openSoundOptions() {
+  if (navigator.vibrate) navigator.vibrate(30);
+  updateAudioSourceUI();
+  document.getElementById('soundOptions').classList.add('active');
+  if (window.BackClose) BackClose.opened(closeSoundOptions);
+}
+
+function closeSoundOptions() {
+  const el = document.getElementById('soundOptions');
+  if (el.classList.contains('active') && window.BackClose) BackClose.closed();
+  el.classList.remove('active');
+}
+
+function setAudioSource(src) {
+  if (audioSource === src && audio) {
+    updateAudioSourceUI();
+    closeSoundOptions();
+    return;
+  }
+  audioSource = src;
+  // Reset audio with new source
+  const wasPlaying = audio && !audio.paused;
+  if (audio) {
+    audio.pause();
+    audio.src = SOURCES[src];
+    audio.load();
+  } else {
+    initAudio();
+  }
+  document.getElementById('currentTime').innerText = '0:00';
+  document.getElementById('totalTime').innerText = '0:00';
+  document.getElementById('progressFill').style.width = '0%';
+  showMiniPlayer();
+  if (wasPlaying) {
+    audio.play().catch(err => console.warn('Audio play failed:', err));
+  }
+  updateAudioSourceUI();
+  closeSoundOptions();
+}
+
+function hidePlayerFromOptions() {
+  hideMiniPlayer(); // hide UI but keep audio playing in background
+  closeSoundOptions();
+}
+
+/* --- Long-press handler on <img src="../img/SVG/volume.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> icon --- */
+(function setupSoundBtn() {
+  const soundBtn = document.getElementById('soundBtn');
+
+  if (isSalah) {
+    soundBtn.innerHTML = '<img src="../img/SVG/image.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;">';
+    soundBtn.title = t('azkar_post_prayer');
+    soundBtn.addEventListener('click', openImageModal);
+    return;
+  }
+
+  if (isSleeping) {
+    soundBtn.innerHTML = '<img src="../img/SVG/volume.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;">';
+    soundBtn.title = t('azkar_sleeping');
+    soundBtn.addEventListener('click', toggleSleepAudio);
+    return;
+  }
+
+  let pressTimer = null;
+  let longPressFired = false;
+  let pressActive = false;
+  const LONG_PRESS_MS = 500;
+
+  function startPress(e) {
+    if (pressActive) return;
+    pressActive = true;
+    longPressFired = false;
+    pressTimer = setTimeout(() => {
+      longPressFired = true;
+      openSoundOptions();
+    }, LONG_PRESS_MS);
+  }
+
+  function endPress(e) {
+    if (!pressActive) return;
+    pressActive = false;
+    clearTimeout(pressTimer);
+    if (!longPressFired) {
+      toggleAudio();
+    }
+  }
+
+  function cancelPress() {
+    pressActive = false;
+    clearTimeout(pressTimer);
+  }
+
+  // Use pointer events to unify mouse + touch
+  if ('PointerEvent' in window) {
+    soundBtn.addEventListener('pointerdown', startPress);
+    soundBtn.addEventListener('pointerup', endPress);
+    soundBtn.addEventListener('pointerleave', cancelPress);
+    soundBtn.addEventListener('pointercancel', cancelPress);
+  } else {
+    soundBtn.addEventListener('touchstart', startPress, { passive: true });
+    soundBtn.addEventListener('touchend', endPress);
+    soundBtn.addEventListener('touchcancel', cancelPress);
+    soundBtn.addEventListener('mousedown', startPress);
+    soundBtn.addEventListener('mouseup', endPress);
+    soundBtn.addEventListener('mouseleave', cancelPress);
+  }
+  // Prevent context menu on long-press
+  soundBtn.addEventListener('contextmenu', e => e.preventDefault());
+})();
+
+/* --- Swipe left/right on mini player to HIDE (audio keeps playing in background) --- */
+(function setupPlayerSwipe() {
+  const player = document.getElementById('miniPlayer');
+  let pStartX = 0, pStartY = 0;
+  const SWIPE_THRESHOLD = 60;
+
+  player.addEventListener('touchstart', e => {
+    pStartX = e.changedTouches[0].screenX;
+    pStartY = e.changedTouches[0].screenY;
+  }, { passive: true });
+
+  player.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].screenX - pStartX;
+    const dy = e.changedTouches[0].screenY - pStartY;
+    if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      hideMiniPlayer(); // hide UI but DON'T stop audio
+    }
+  });
+})();
+
+/* Load saved preferences & Init */
+window.addEventListener("load", () => {
+  checkDailyResetAzkar(); // التأكد من التصفير اليومي عند فتح الصفحة
+
+  if (isSalah) {
+    document.getElementById('miniPlayer').style.display = 'none';
+    document.getElementById('soundOptions').style.display = 'none';
+  }
+
+  // Show sleeping page link in settings
+  if (isSleeping) {
+    document.getElementById('sleepingLinkRow').style.display = '';
+  }
+
+  const savedSize = localStorage.getItem("zikrFontSize");
+  if (savedSize) {
+    document.documentElement.style.setProperty('--zikr-size', savedSize + 'px');
+    document.getElementById("fontSizeSlider").value = savedSize;
+  }
+
+  const savedTheme = localStorage.getItem("themeMode") || 'dark';
+  setTheme(savedTheme);
+
+  // reflect saved swipe-nav preference in the settings toggle
+  document.getElementById("swipeNavToggle").checked = swipeNavEnabled;
+  syncAutoFitUi();
+});
+</script>
+
+  <script src="../js/svg-injector.js"></script>
+  <script>
+    // Register the SW here too — this page is a manifest shortcut target, so
+    // it can be the very first page a user opens (no prior index.html visit
+    // to have registered it), which would otherwise mean no offline layer.
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('../sw.js').catch(console.warn);
+    }
+  </script>
+  <script src="../js/sw-update.js"></script>
+<script src="../js/net-status.js"></script>
+<script>
+  // Keep the page's content clear of the fixed controls: their real height
+  // (buttons, mini player, bottom safe area) becomes --stack-h.
+  (function () {
+    const stack = document.querySelector('.bottom-stack');
+    if (!stack) return;
+    const set = () => document.documentElement.style.setProperty('--stack-h', Math.ceil(stack.getBoundingClientRect().height) + 'px');
+    set();
+    if (window.ResizeObserver) new ResizeObserver(set).observe(stack);
+    window.addEventListener('resize', set);
+  })();
+</script>
+<script src="../js/tap-a11y.js"></script>
+</body>
+</html>

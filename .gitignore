@@ -24,6 +24,7 @@ android/app/src/main/res/xml/config.xml
 
 # Large ONNX model (exceeds GitHub's 100 MB limit)
 www/models/fastconformer_ar_ctc_q8.onnx
+www/**/*.onnx
 
 # OS
 .DS_Store

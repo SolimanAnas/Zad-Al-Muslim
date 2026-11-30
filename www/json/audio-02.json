@@ -4,6 +4,7 @@
       "id": "abu-al-ainin-shisha",
       "name": "أبو العينين شعيشع",
       "englishName": "Abu Al Ainin Shisha",
+      "photo": "images/reciters/abu-al-ainin-shisha.webp",
       "type": "custom",
       "items": [
         {
@@ -37,6 +38,7 @@
       "id": "abu-al-khyr-abdalltyf-bary",
       "name": "أبو الخير عبداللطيف باري",
       "englishName": "Abu Al-Khyr Abdalltyf Bary",
+      "photo": "images/reciters/abu-al-khyr-abdalltyf-bary.webp",
       "type": "custom",
       "items": [
         {
@@ -435,6 +437,7 @@
       "id": "abu-asem-al-barakati-al-masry",
       "name": "أبو عاصم البركاتي المصري",
       "englishName": "Abu Asem Al Barakati Al Masry",
+      "photo": "images/reciters/abu-asem-al-barakati-al-masry.webp",
       "type": "custom",
       "items": [
         {
@@ -693,6 +696,7 @@
       "id": "abu-bakr-al-hajjaji",
       "name": "أبو بكر الحجاجي",
       "englishName": "Abu Bakr Al Hajjaji",
+      "photo": "images/reciters/abu-bakr-al-hajjaji.webp",
       "type": "surah",
       "baseUrl": "https://media.way2quran.com/abu-bakr-al-hajjaji/hafs-an-asim/"
     },
@@ -700,6 +704,7 @@
       "id": "abu-bakr-al-shatri",
       "name": "أبو بكر الشاطري",
       "englishName": "Abu Bakr Al Shatri",
+      "photo": "images/reciters/abu-bakr-al-shatri.webp",
       "type": "surah",
       "baseUrl": "https://media.way2quran.com/abu-bakr-al-shatri/hafs-an-asim/"
     },
@@ -707,6 +712,7 @@
       "id": "abu-bakr-al-zabi-al-yemeni",
       "name": "أبو بكر الظبي اليمني",
       "englishName": "Abu Bakr al-Zabi al Yemeni",
+      "photo": "images/reciters/abu-bakr-al-zabi-al-yemeni.webp",
       "type": "surah",
       "baseUrl": "https://media.way2quran.com/abu-bakr-al-zabi-al-yemeni/hafs-an-asim/"
     },
@@ -714,6 +720,7 @@
       "id": "abu-bakr-attia-abdel-motaal",
       "name": "أبو بكر عطية عبد المتعال",
       "englishName": "Abu Bakr Attia Abdel Motaal",
+      "photo": "images/reciters/abu-bakr-attia-abdel-motaal.webp",
       "type": "surah",
       "baseUrl": "https://media.way2quran.com/abu-bakr-attia-abdel-motaal/hafs-an-asim/"
     },
@@ -874,6 +881,7 @@
       "id": "abu-ishaq-al-huwayni",
       "name": "أبو إسحاق الحويني",
       "englishName": "Abu Ishaq Al Huwayni",
+      "photo": "images/reciters/abu-ishaq-al-huwayni.webp",
       "type": "custom",
       "items": [
         {
@@ -1518,6 +1526,7 @@
       "id": "ahmed-abu-al-maati",
       "name": "أحمد أبو المعاطي",
       "englishName": "Ahmed Abu Al Maati",
+      "photo": "images/reciters/ahmed-abu-al-maati.webp",
       "type": "custom",
       "items": [
         {
@@ -1566,6 +1575,7 @@
       "id": "ahmed-abu-bakr-nafid",
       "name": "أحمد أبو بكر نافد",
       "englishName": "Ahmed Abu Bakr Nafid",
+      "photo": "images/reciters/ahmed-abu-bakr-nafid.webp",
       "type": "custom",
       "items": [
         {
@@ -1639,6 +1649,7 @@
       "id": "ahmed-abu-zeid",
       "name": "أحمد أبو زيد",
       "englishName": "Ahmed Abu Zeid",
+      "photo": "images/reciters/ahmed-abu-zeid.webp",
       "type": "surah",
       "baseUrl": "https://media.way2quran.com/ahmed-abu-zeid/hafs-an-asim/"
     },
@@ -1646,6 +1657,7 @@
       "id": "ahmed-al-amiri",
       "name": "أحمد البراء الأميري",
       "englishName": "Ahmed Al Amiri",
+      "photo": "images/reciters/ahmed-al-amiri.webp",
       "type": "custom",
       "items": [
         {
@@ -1969,6 +1981,7 @@
       "id": "ahmed-al-arabi",
       "name": "أحمد العربي",
       "englishName": "Ahmed Al Arabi",
+      "photo": "images/reciters/ahmed-al-arabi.webp",
       "type": "custom",
       "items": [
         {
@@ -2217,6 +2230,7 @@
       "id": "ahmed-al-bishr",
       "name": "أحمد البشر",
       "englishName": "Ahmed AL Bishr",
+      "photo": "images/reciters/ahmed-al-bishr.webp",
       "type": "surah",
       "baseUrl": "https://media.way2quran.com/ahmed-al-bishr/hafs-an-asim/"
     },
@@ -2224,6 +2238,7 @@
       "id": "ahmed-al-haddad",
       "name": "أحمد الحداد",
       "englishName": "Ahmed Al Haddad",
+      "photo": "images/reciters/ahmed-al-haddad.webp",
       "type": "surah",
       "baseUrl": "https://media.way2quran.com/ahmed-al-haddad/hafs-an-asim/"
     },
@@ -2231,6 +2246,7 @@
       "id": "ahmed-al-halabiyya",
       "name": "أحمد الحلبية",
       "englishName": "Ahmed Al Halabiyya",
+      "photo": "images/reciters/ahmed-al-halabiyya.webp",
       "type": "custom",
       "items": [
         {
@@ -2314,6 +2330,7 @@
       "id": "ahmed-al-hawashi",
       "name": "أحمد الحواشي",
       "englishName": "Ahmed Al Hawashi",
+      "photo": "images/reciters/ahmed-al-hawashi.webp",
       "type": "surah",
       "baseUrl": "https://media.way2quran.com/ahmed-al-hawashi/hafs-an-asim/"
     },
@@ -2328,6 +2345,7 @@
       "id": "ahmed-al-karasi",
       "name": "أحمد الكراسي",
       "englishName": "Ahmed Al Karasi",
+      "photo": "images/reciters/ahmed-al-karasi.webp",
       "type": "surah",
       "baseUrl": "https://media.way2quran.com/ahmed-al-karasi/hafs-an-asim/"
     },
@@ -2335,6 +2353,7 @@
       "id": "ahmed-al-lahdan-al-dosari",
       "name": "أحمد اللحدان الدوسري",
       "englishName": "Ahmed Al Lahdan Al Dosari",
+      "photo": "images/reciters/ahmed-al-lahdan-al-dosari.webp",
       "type": "surah",
       "baseUrl": "https://media.way2quran.com/ahmed-al-lahdan-al-dosari/hafs-an-asim/"
     },
@@ -2342,6 +2361,7 @@
       "id": "ahmed-al-marshoud",
       "name": "أحمد المرشود",
       "englishName": "Ahmed Al Marshoud",
+      "photo": "images/reciters/ahmed-al-marshoud.webp",
       "type": "surah",
       "baseUrl": "https://media.way2quran.com/ahmed-al-marshoud/hafs-an-asim/"
     },
@@ -2349,6 +2369,7 @@
       "id": "ahmed-al-mesbahi",
       "name": "أحمد المصباحي",
       "englishName": "Ahmed Al Mesbahi",
+      "photo": "images/reciters/ahmed-al-mesbahi.webp",
       "type": "custom",
       "items": [
         {
@@ -2847,6 +2868,7 @@
       "id": "ahmed-al-nafis",
       "name": "أحمد النفيس",
       "englishName": "Ahmed Al Nafis",
+      "photo": "images/reciters/ahmed-al-nafis.webp",
       "type": "surah",
       "baseUrl": "https://media.way2quran.com/ahmed-al-nafis/hafs-an-asim/"
     },
@@ -2854,6 +2876,7 @@
       "id": "ahmed-al-rubai",
       "name": "أحمد الرباعي",
       "englishName": "Ahmed Al Rubai",
+      "photo": "images/reciters/ahmed-al-rubai.webp",
       "type": "custom",
       "items": [
         {
@@ -3327,6 +3350,7 @@
       "id": "ahmed-al-ruzaiqi",
       "name": "أحمد الرزيقي",
       "englishName": "Ahmed Al-Ruzaiqi",
+      "photo": "images/reciters/ahmed-al-ruzaiqi.webp",
       "type": "custom",
       "items": [
         {
@@ -3900,6 +3924,7 @@
       "id": "ahmed-al-saeed-mandour",
       "name": "أحمد السعيد مندور",
       "englishName": "Ahmed Al Saeed Mandour",
+      "photo": "images/reciters/ahmed-al-saeed-mandour.webp",
       "type": "custom",
       "items": [
         {
@@ -4188,6 +4213,7 @@
       "id": "ahmed-al-shafi'i",
       "name": "أحمد الشافعي",
       "englishName": "Ahmed Al Shafi’i",
+      "photo": "images/reciters/ahmed-al-shafi'i.webp",
       "type": "custom",
       "items": [
         {
@@ -4501,6 +4527,7 @@
       "id": "ahmed-al-shawi",
       "name": "أحمد الشاوي",
       "englishName": "Ahmed Al Shawi",
+      "photo": "images/reciters/ahmed-al-shawi.webp",
       "type": "custom",
       "items": [
         {
@@ -4814,6 +4841,7 @@
       "id": "ahmed-bin-hussein-al-majarshi",
       "name": "أحمد بن حسين المجرشي",
       "englishName": "Ahmed bin Hussein Al Majarshi",
+      "photo": "images/reciters/ahmed-bin-hussein-al-majarshi.webp",
       "type": "custom",
       "items": [
         {
@@ -5387,13 +5415,18 @@
       "id": "ahmed-bin-talib-hamid",
       "name": "أحمد بن طالب حميد",
       "englishName": "Ahmed bin Talib Hamid",
+      "photo": "images/reciters/ahmed-bin-talib-hamid.webp",
       "type": "surah",
-      "baseUrl": "https://media.way2quran.com/ahmed-bin-talib-hamid/hafs-an-asim/"
+      "baseUrl": "https://media.way2quran.com/ahmed-bin-talib-hamid/hafs-an-asim/",
+      "missing": [
+        23
+      ]
     },
     {
       "id": "ahmed-el-batal",
       "name": "أحمد البطل",
       "englishName": "Ahmed El Batal",
+      "photo": "images/reciters/ahmed-el-batal.webp",
       "type": "surah",
       "baseUrl": "https://media.way2quran.com/ahmed-el-batal/hafs-an-asim/"
     },
@@ -5614,6 +5647,7 @@
       "id": "ahmed-ibrahim-gohar",
       "name": "أحمد إبراهيم جوهر",
       "englishName": "Ahmed Ibrahim Gohar",
+      "photo": "images/reciters/ahmed-ibrahim-gohar.webp",
       "type": "custom",
       "items": [
         {
@@ -6137,6 +6171,7 @@
       "id": "ahmed-ismail",
       "name": "أحمد إسماعيل",
       "englishName": "Ahmed Ismail",
+      "photo": "images/reciters/ahmed-ismail.webp",
       "type": "custom",
       "items": [
         {
@@ -6302,6 +6337,346 @@
       ]
     },
     {
+      "id": "ahmed-nasr",
+      "name": "أحمد عبد الرازق نصر",
+      "englishName": "Ahmed Abdel Razeq Nasr",
+      "shortName": "أحمد نصر",
+      "photo": "images/reciters/ahmed-nasr.webp",
+      "type": "custom",
+      "items": [
+        {
+          "id": 1,
+          "name": "1 - سورة الفاتحة",
+          "url": "https://solimananas.github.io/Tasbee7/assets/media/reciters/ahmed-nasr-001.mp3"
+        },
+        {
+          "id": 2,
+          "name": "2 - سورة البقرة",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/002.mp3"
+        },
+        {
+          "id": 3,
+          "name": "3 - سورة آل عمران",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/003.mp3"
+        },
+        {
+          "id": 4,
+          "name": "4 - سورة النساء",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/004.mp3"
+        },
+        {
+          "id": 5,
+          "name": "5 - سورة المائدة",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/005.mp3"
+        },
+        {
+          "id": 6,
+          "name": "6 - سورة الأنعام",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/006.mp3"
+        },
+        {
+          "id": 7,
+          "name": "7 - سورة الأعراف",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/007.mp3"
+        },
+        {
+          "id": 8,
+          "name": "8 - سورة الأنفال",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/008.mp3"
+        },
+        {
+          "id": 9,
+          "name": "9 - سورة التوبة",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/009.mp3"
+        },
+        {
+          "id": 10,
+          "name": "10 - سورة يونس",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/010.mp3"
+        },
+        {
+          "id": 11,
+          "name": "11 - سورة هود",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/011.mp3"
+        },
+        {
+          "id": 12,
+          "name": "12 - سورة يوسف",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/012.mp3"
+        },
+        {
+          "id": 13,
+          "name": "13 - سورة الرعد",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/013.mp3"
+        },
+        {
+          "id": 14,
+          "name": "14 - سورة إبراهيم",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/014.mp3"
+        },
+        {
+          "id": 15,
+          "name": "15 - سورة الحجر",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/015.mp3"
+        },
+        {
+          "id": 17,
+          "name": "17 - سورة الإسراء",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/017.mp3"
+        },
+        {
+          "id": 18,
+          "name": "18 - سورة الكهف",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/018.mp3"
+        },
+        {
+          "id": 19,
+          "name": "19 - سورة مريم",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/019.mp3"
+        },
+        {
+          "id": 20,
+          "name": "20 - سورة طه",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/020.mp3"
+        },
+        {
+          "id": 21,
+          "name": "21 - سورة الأنبياء",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/021.mp3"
+        },
+        {
+          "id": 22,
+          "name": "22 - ما تيسر من سورة الحج",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/022-001.mp3"
+        },
+        {
+          "id": 23,
+          "name": "23 - سورة المؤمنون",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/023.mp3"
+        },
+        {
+          "id": 25,
+          "name": "25 - سورة الفرقان",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/025.mp3"
+        },
+        {
+          "id": 26,
+          "name": "26 - سورة الشعراء",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/026.mp3"
+        },
+        {
+          "id": 27,
+          "name": "27 - سورة النمل",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/027.mp3"
+        },
+        {
+          "id": 28,
+          "name": "28 - ما تيسر من سورة القصص",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/028-001.mp3"
+        },
+        {
+          "id": 29,
+          "name": "29 - سورة العنكبوت",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/029.mp3"
+        },
+        {
+          "id": 30,
+          "name": "30 - سورة الروم",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/030.mp3"
+        },
+        {
+          "id": 31,
+          "name": "31 - سورة لقمان",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/031.mp3"
+        },
+        {
+          "id": 32,
+          "name": "32 - سورة السجدة",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/032.mp3"
+        },
+        {
+          "id": 33,
+          "name": "33 - ما تيسر من سورة الأحزاب",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/033-001.mp3"
+        },
+        {
+          "id": 34,
+          "name": "34 - سورة سبأ",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/034.mp3"
+        },
+        {
+          "id": 35,
+          "name": "35 - سورة فاطر",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/035.mp3"
+        },
+        {
+          "id": 36,
+          "name": "36 - سورة يس",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/036.mp3"
+        },
+        {
+          "id": 37,
+          "name": "37 - سورة الصافات",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/037.mp3"
+        },
+        {
+          "id": 38,
+          "name": "38 - سورة ص",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/038.mp3"
+        },
+        {
+          "id": 39,
+          "name": "39 - سورة الزمر",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/039.mp3"
+        },
+        {
+          "id": 40,
+          "name": "40 - سورة غافر",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/040.mp3"
+        },
+        {
+          "id": 41,
+          "name": "41 - سورة فصلت",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/041.mp3"
+        },
+        {
+          "id": 42,
+          "name": "42 - سورة الشورى",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/042.mp3"
+        },
+        {
+          "id": 43,
+          "name": "43 - سورة الزخرف",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/043.mp3"
+        },
+        {
+          "id": 44,
+          "name": "44 - سورة الدخان",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/044.mp3"
+        },
+        {
+          "id": 45,
+          "name": "45 - سورة الجاثية",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/045.mp3"
+        },
+        {
+          "id": 47,
+          "name": "47 - سورة محمد",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/047.mp3"
+        },
+        {
+          "id": 48,
+          "name": "48 - سورة الفتح",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/048.mp3"
+        },
+        {
+          "id": 49,
+          "name": "49 - سورة الحجرات",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/049.mp3"
+        },
+        {
+          "id": 50,
+          "name": "50 - سورة ق",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/050.mp3"
+        },
+        {
+          "id": 51,
+          "name": "51 - سورة الذاريات",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/051.mp3"
+        },
+        {
+          "id": 52,
+          "name": "52 - سورة الطور",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/052.mp3"
+        },
+        {
+          "id": 55,
+          "name": "55 - سورة الرحمن",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/055.mp3"
+        },
+        {
+          "id": 56,
+          "name": "56 - سورة الواقعة",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/056.mp3"
+        },
+        {
+          "id": 57,
+          "name": "57 - سورة الحديد",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/057.mp3"
+        },
+        {
+          "id": 59,
+          "name": "59 - ما تيسر من سورة الحشر",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/059-001.mp3"
+        },
+        {
+          "id": 62,
+          "name": "62 - سورة الجمعة",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/062.mp3"
+        },
+        {
+          "id": 66,
+          "name": "66 - سورة التحريم",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/066.mp3"
+        },
+        {
+          "id": 67,
+          "name": "67 - سورة الملك",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/067.mp3"
+        },
+        {
+          "id": 68,
+          "name": "68 - سورة القلم",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/068.mp3"
+        },
+        {
+          "id": 69,
+          "name": "69 - سورة الحاقة",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/069.mp3"
+        },
+        {
+          "id": 71,
+          "name": "71 - سورة نوح",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/071.mp3"
+        },
+        {
+          "id": 76,
+          "name": "76 - سورة الإنسان",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/076.mp3"
+        },
+        {
+          "id": 79,
+          "name": "79 - سورة النازعات",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/079.mp3"
+        },
+        {
+          "id": 80,
+          "name": "80 - سورة عبس",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/080.mp3"
+        },
+        {
+          "id": 81,
+          "name": "81 - سورة التكوير",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/081.mp3"
+        },
+        {
+          "id": 82,
+          "name": "82 - سورة الانفطار",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/082.mp3"
+        },
+        {
+          "id": 83,
+          "name": "83 - سورة المطففين",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/083.mp3"
+        },
+        {
+          "id": 85,
+          "name": "85 - سورة البروج",
+          "url": "https://media.way2quran.com/ahmed-nasr/hafs-an-asim/085.mp3"
+        }
+      ]
+    },
+    {
       "id": "ahmed-osama-al-turjman",
       "name": "أحمد أسامة الترجمان",
       "englishName": "Ahmed Osama Al Turjman",
@@ -6393,6 +6768,7 @@
       "id": "imams-of-the-prophet's-masjid",
       "name": "أئمة المسجد النبوي",
       "englishName": "Imams of the Prophet's Masjid",
+      "photo": "images/reciters/imams-of-the-prophet's-masjid.webp",
       "type": "surah",
       "baseUrl": "https://media.way2quran.com/imams-of-the-prophet's-masjid/hafs-an-asim/"
     },
@@ -6400,8 +6776,522 @@
       "id": "immas-of-al-masjed-al-haram",
       "name": "أئمة الحرم المكي",
       "englishName": "Immas of Al Masjed Al Haram",
+      "photo": "images/reciters/immas-of-al-masjed-al-haram.webp",
       "type": "surah",
       "baseUrl": "https://media.way2quran.com/immas-of-al-masjed-al-haram/hafs-an-asim/"
+    },
+    {
+      "id": "omar-diaa-al-din",
+      "name": "عمر ضياء الدين",
+      "englishName": "Omar Diaa al-Din",
+      "photo": "images/reciters/omar-diaa-al-din.webp",
+      "type": "custom",
+      "items": [
+        {
+          "id": 2,
+          "name": "2 - سورة البقرة",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/002.mp3"
+        },
+        {
+          "id": 3,
+          "name": "3 - سورة آل عمران",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/003.mp3"
+        },
+        {
+          "id": 4,
+          "name": "4 - سورة النساء",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/004.mp3"
+        },
+        {
+          "id": 5,
+          "name": "5 - سورة المائدة",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/005.mp3"
+        },
+        {
+          "id": 6,
+          "name": "6 - سورة الأنعام",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/006.mp3"
+        },
+        {
+          "id": 8,
+          "name": "8 - سورة الأنفال",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/008.mp3"
+        },
+        {
+          "id": 9,
+          "name": "9 - سورة التوبة",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/009.mp3"
+        },
+        {
+          "id": 10,
+          "name": "10 - سورة يونس",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/010.mp3"
+        },
+        {
+          "id": 12,
+          "name": "12 - سورة يوسف",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/012.mp3"
+        },
+        {
+          "id": 15,
+          "name": "15 - سورة الحجر",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/015.mp3"
+        },
+        {
+          "id": 17,
+          "name": "17 - سورة الإسراء",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/017.mp3"
+        },
+        {
+          "id": 18,
+          "name": "18 - سورة الكهف",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/018.mp3"
+        },
+        {
+          "id": 19,
+          "name": "19 - سورة مريم",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/019.mp3"
+        },
+        {
+          "id": 20,
+          "name": "20 - سورة طه",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/020.mp3"
+        },
+        {
+          "id": 23,
+          "name": "23 - سورة المؤمنون",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/023.mp3"
+        },
+        {
+          "id": 24,
+          "name": "24 - سورة النور",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/024.mp3"
+        },
+        {
+          "id": 25,
+          "name": "25 - سورة الفرقان",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/025.mp3"
+        },
+        {
+          "id": 29,
+          "name": "29 - سورة العنكبوت",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/029.mp3"
+        },
+        {
+          "id": 31,
+          "name": "31 - سورة لقمان",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/031.mp3"
+        },
+        {
+          "id": 32,
+          "name": "32 - سورة السجدة",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/032.mp3"
+        },
+        {
+          "id": 33,
+          "name": "33 - سورة الأحزاب",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/033.mp3"
+        },
+        {
+          "id": 34,
+          "name": "34 - سورة سبأ",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/034.mp3"
+        },
+        {
+          "id": 35,
+          "name": "35 - سورة فاطر",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/035.mp3"
+        },
+        {
+          "id": 40,
+          "name": "40 - سورة غافر",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/040.mp3"
+        },
+        {
+          "id": 44,
+          "name": "44 - سورة الدخان",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/044.mp3"
+        },
+        {
+          "id": 47,
+          "name": "47 - سورة محمد",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/047.mp3"
+        },
+        {
+          "id": 49,
+          "name": "49 - سورة الحجرات",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/049.mp3"
+        },
+        {
+          "id": 50,
+          "name": "50 - سورة ق",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/050.mp3"
+        },
+        {
+          "id": 53,
+          "name": "53 - سورة النجم",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/053.mp3"
+        },
+        {
+          "id": 55,
+          "name": "55 - سورة الرحمن",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/055.mp3"
+        },
+        {
+          "id": 56,
+          "name": "56 - سورة الواقعة",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/056.mp3"
+        },
+        {
+          "id": 57,
+          "name": "57 - سورة الحديد",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/057.mp3"
+        },
+        {
+          "id": 58,
+          "name": "58 - سورة المجادلة",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/058.mp3"
+        },
+        {
+          "id": 59,
+          "name": "59 - سورة الحشر",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/059.mp3"
+        },
+        {
+          "id": 60,
+          "name": "60 - سورة الممتحنة",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/060.mp3"
+        },
+        {
+          "id": 62,
+          "name": "62 - سورة الجمعة",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/062.mp3"
+        },
+        {
+          "id": 63,
+          "name": "63 - سورة المنافقون",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/063.mp3"
+        },
+        {
+          "id": 64,
+          "name": "64 - سورة التغابن",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/064.mp3"
+        },
+        {
+          "id": 66,
+          "name": "66 - سورة التحريم",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/066.mp3"
+        },
+        {
+          "id": 67,
+          "name": "67 - سورة الملك",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/067.mp3"
+        },
+        {
+          "id": 68,
+          "name": "68 - سورة القلم",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/068.mp3"
+        },
+        {
+          "id": 69,
+          "name": "69 - سورة الحاقة",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/069.mp3"
+        },
+        {
+          "id": 70,
+          "name": "70 - سورة المعارج",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/070.mp3"
+        },
+        {
+          "id": 71,
+          "name": "71 - سورة نوح",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/071.mp3"
+        },
+        {
+          "id": 72,
+          "name": "72 - سورة الجن",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/072.mp3"
+        },
+        {
+          "id": 73,
+          "name": "73 - سورة المزمل",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/073.mp3"
+        },
+        {
+          "id": 74,
+          "name": "74 - سورة المدثر",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/074.mp3"
+        },
+        {
+          "id": 75,
+          "name": "75 - سورة القيامة",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/075.mp3"
+        },
+        {
+          "id": 76,
+          "name": "76 - سورة الإنسان",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/076.mp3"
+        },
+        {
+          "id": 77,
+          "name": "77 - سورة المرسلات",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/077.mp3"
+        },
+        {
+          "id": 78,
+          "name": "78 - سورة النبأ",
+          "url": "https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/078.mp3"
+        }
+      ]
+    },
+    {
+      "id": "abdul-rahman-musaad",
+      "name": "عبد الرحمن مسعد",
+      "englishName": "Abdul Rahman Musaad",
+      "photo": "images/reciters/abdul-rahman-musaad.webp",
+      "type": "custom",
+      "items": [
+        {
+          "id": 21,
+          "name": "2 - ما تيسر من سورة البقرة (1)",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/002-001.mp3"
+        },
+        {
+          "id": 22,
+          "name": "2 - ما تيسر من سورة البقرة (2)",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/002-002.mp3"
+        },
+        {
+          "id": 23,
+          "name": "2 - ما تيسر من سورة البقرة (3)",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/002-003.mp3"
+        },
+        {
+          "id": 31,
+          "name": "3 - ما تيسر من سورة آل عمران (1)",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/003-001.mp3"
+        },
+        {
+          "id": 32,
+          "name": "3 - ما تيسر من سورة آل عمران (2)",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/003-002.mp3"
+        },
+        {
+          "id": 33,
+          "name": "3 - ما تيسر من سورة آل عمران (3)",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/003-003.mp3"
+        },
+        {
+          "id": 51,
+          "name": "5 - ما تيسر من سورة المائدة",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/005-001.mp3"
+        },
+        {
+          "id": 71,
+          "name": "7 - ما تيسر من سورة الأعراف",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/007-001.mp3"
+        },
+        {
+          "id": 101,
+          "name": "10 - ما تيسر من سورة يونس",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/010-001.mp3"
+        },
+        {
+          "id": 110,
+          "name": "11 - سورة هود",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/011.mp3"
+        },
+        {
+          "id": 131,
+          "name": "13 - ما تيسر من سورة الرعد (1)",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/013-001.mp3"
+        },
+        {
+          "id": 132,
+          "name": "13 - ما تيسر من سورة الرعد (2)",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/013-002.mp3"
+        },
+        {
+          "id": 133,
+          "name": "13 - ما تيسر من سورة الرعد (3)",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/013-003.mp3"
+        },
+        {
+          "id": 141,
+          "name": "14 - ما تيسر من سورة إبراهيم",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/014-001.mp3"
+        },
+        {
+          "id": 150,
+          "name": "15 - سورة الحجر",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/015.mp3"
+        },
+        {
+          "id": 161,
+          "name": "16 - ما تيسر من سورة النحل (1)",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/016-001.mp3"
+        },
+        {
+          "id": 162,
+          "name": "16 - ما تيسر من سورة النحل (2)",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/016-002.mp3"
+        },
+        {
+          "id": 170,
+          "name": "17 - سورة الإسراء",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/017.mp3"
+        },
+        {
+          "id": 191,
+          "name": "19 - ما تيسر من سورة مريم (1)",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/019-001.mp3"
+        },
+        {
+          "id": 192,
+          "name": "19 - ما تيسر من سورة مريم (2)",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/019-002.mp3"
+        },
+        {
+          "id": 193,
+          "name": "19 - ما تيسر من سورة مريم (3)",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/019-003.mp3"
+        },
+        {
+          "id": 211,
+          "name": "21 - ما تيسر من سورة الأنبياء",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/021-001.mp3"
+        },
+        {
+          "id": 231,
+          "name": "23 - ما تيسر من سورة المؤمنون",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/023-001.mp3"
+        },
+        {
+          "id": 241,
+          "name": "24 - ما تيسر من سورة النور",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/024-001.mp3"
+        },
+        {
+          "id": 250,
+          "name": "25 - سورة الفرقان",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/025.mp3"
+        },
+        {
+          "id": 251,
+          "name": "25 - ما تيسر من سورة الفرقان (1)",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/025-001.mp3"
+        },
+        {
+          "id": 252,
+          "name": "25 - ما تيسر من سورة الفرقان (2)",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/025-002.mp3"
+        },
+        {
+          "id": 271,
+          "name": "27 - ما تيسر من سورة النمل",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/027-001.mp3"
+        },
+        {
+          "id": 291,
+          "name": "29 - ما تيسر من سورة العنكبوت (1)",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/029-001.mp3"
+        },
+        {
+          "id": 292,
+          "name": "29 - ما تيسر من سورة العنكبوت (2)",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/029-002.mp3"
+        },
+        {
+          "id": 301,
+          "name": "30 - ما تيسر من سورة الروم",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/030-001.mp3"
+        },
+        {
+          "id": 320,
+          "name": "32 - سورة السجدة",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/032.mp3"
+        },
+        {
+          "id": 391,
+          "name": "39 - ما تيسر من سورة الزمر",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/039-001.mp3"
+        },
+        {
+          "id": 490,
+          "name": "49 - سورة الحجرات",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/049.mp3"
+        },
+        {
+          "id": 670,
+          "name": "67 - سورة الملك",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/067.mp3"
+        },
+        {
+          "id": 730,
+          "name": "73 - سورة المزمل",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/073.mp3"
+        },
+        {
+          "id": 780,
+          "name": "78 - سورة النبأ",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/078.mp3"
+        },
+        {
+          "id": 870,
+          "name": "87 - سورة الأعلى",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/087.mp3"
+        },
+        {
+          "id": 880,
+          "name": "88 - سورة الغاشية",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/088.mp3"
+        },
+        {
+          "id": 930,
+          "name": "93 - سورة الضحى",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/093.mp3"
+        },
+        {
+          "id": 940,
+          "name": "94 - سورة الشرح",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/094.mp3"
+        },
+        {
+          "id": 950,
+          "name": "95 - سورة التين",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/095.mp3"
+        },
+        {
+          "id": 1000,
+          "name": "100 - سورة العاديات",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/100.mp3"
+        },
+        {
+          "id": 1010,
+          "name": "101 - سورة القارعة",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/101.mp3"
+        },
+        {
+          "id": 1070,
+          "name": "107 - سورة الماعون",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/107.mp3"
+        },
+        {
+          "id": 1120,
+          "name": "112 - سورة الإخلاص",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/112.mp3"
+        },
+        {
+          "id": 1130,
+          "name": "113 - سورة الفلق",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/113.mp3"
+        },
+        {
+          "id": 1140,
+          "name": "114 - سورة الناس",
+          "url": "https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/114.mp3"
+        }
+      ]
     }
   ]
 }

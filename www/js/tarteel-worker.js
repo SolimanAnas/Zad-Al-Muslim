@@ -10,7 +10,7 @@ import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.2/dist/o
 ort.env.wasm.numThreads = 1;
 ort.env.wasm.numThreads = 1; // single-thread avoids SharedArrayBuffer / CORP headers
 
-const MODEL_URL = new URL('models/fastconformer_ar_ctc_q8.onnx', self.location.href).href;
+const MODEL_URL = new URL('../models/fastconformer_ar_ctc_q8.onnx', self.location.href).href;
 const MODEL_FALLBACKS = [
   'https://pub-cc0cb21aa3184d36978638448759d480.r2.dev/fastconformer_ar_ctc_q8.onnx',
 ];
@@ -188,7 +188,8 @@ function matchVerse(transcript) {
     if (score > bestScore) { bestScore = score; bestVerse = v; }
   }
   return bestVerse
-    ? { surah: bestVerse.surah, ayah: bestVerse.ayah, text: bestVerse.text_uthmani, surahName: bestVerse.surah_name, score: bestScore }
+    ? { surah: bestVerse.surah, ayah: bestVerse.ayah, text: bestVerse.text_uthmani, surahName: String(bestVerse.surah_name || '').replace(/\u06E1/g, '\u0652').replace(/\u0671/g, '\u0627'),   // UI font (Tajawal) has neither the Uthmani sukun nor the wasla
+      score: bestScore }
     : null;
 }
 
@@ -335,4 +336,3 @@ self.onmessage = function(e) {
 self.addEventListener('unhandledrejection', e => {
   self.postMessage({ type: 'error', message: (e.reason && e.reason.message) || String(e.reason) });
 });
-

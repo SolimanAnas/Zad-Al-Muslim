@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <style>html{touch-action:manipulation}</style>  <!-- pinch-zoom on, double-tap zoom off -->
+  <title>الإشعارات الذكية — زاد المسلم | Smart Notifications</title>
+  <link rel="stylesheet" href="../css/svg-theme.css">
+  <meta name="description" content="إشعارات ذكية لأوقات الصلاة والأذكار اليومية. Smart notifications for prayer times and daily adhkar reminders.">
+  <meta name="keywords" content="الإشعارات الذكية, smart notifications, prayer time alerts, أوقات الصلاة, إشعارات الصلاة, adhkar reminders, Muslim notifications, Islamic reminders, azan alerts">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://solimananas.github.io/Tasbee7/pages/notifications.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="الإشعارات الذكية — زاد المسلم | Smart Notifications">
+  <meta property="og:description" content="إشعارات ذكية لأوقات الصلاة والأذكار اليومية.">
+  <meta property="og:url" content="https://solimananas.github.io/Tasbee7/pages/notifications.html">
+  <meta property="og:image" content="https://solimananas.github.io/Tasbee7/og-image.png">
+  <meta property="og:locale" content="ar_AR">
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:title" content="الإشعارات الذكية — زاد المسلم | Smart Notifications">
+  <meta property="twitter:description" content="إشعارات ذكية لأوقات الصلاة والأذكار اليومية.">
+  <meta property="twitter:image" content="https://solimananas.github.io/Tasbee7/og-image.png">
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="manifest" href="../manifest.json">
+  <meta name="theme-color" content="#10b981">
+  <link rel="stylesheet" href="../css/fonts.css">
+  
+  <style>
+    /* --- THEME VARIABLES --- */
+    :root {
+      --bg-image: url('../images/Background-light.webp');
+      --bg-surface: #F8FAFC;
+      --card-bg: rgba(255, 255, 255, 0.85);
+      --text-primary: #0F172A;
+      --text-secondary: #64748b;
+      --accent-main: #10B981;
+      --accent-muted: rgba(16, 185, 129, 0.15);
+      --glass-border: rgba(0, 0, 0, 0.05);
+      --shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+    
+    [data-theme="dark"] {
+      --bg-image: url('../images/Background-dark.webp');
+      --bg-surface: #0F172A;
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --accent-main: #10B981;
+      --accent-muted: rgba(16, 185, 129, 0.15);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    
+    body { 
+      font-family: 'Tajawal', sans-serif; 
+      background-color: var(--bg-surface); 
+      background-image: var(--bg-image);
+      background-size: cover;
+      background-attachment: fixed;
+      color: var(--text-primary); 
+      padding-bottom: 80px; 
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: calc(15px + env(safe-area-inset-top)) 20px 15px;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--glass-border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      margin-bottom: 20px;
+    }
+
+    .top-bar h1 { font-size: 1.2rem; margin: 0; font-weight: 800; color: var(--text-primary); }
+    .icon-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-primary); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: 0.2s; background: var(--accent-muted); }
+    .icon-btn:active { transform: scale(0.9); }
+
+    .container { max-width: 500px; margin: 0 auto; padding: 0 16px; }
+    
+    .subtitle { text-align: center; margin-bottom: 20px; color: var(--text-secondary); font-size: 0.9rem; font-weight: 500; }
+    
+    /* Status & Streak */
+    .status-bar { display: flex; align-items: center; justify-content: space-between; background: var(--card-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--glass-border); padding: 14px 20px; border-radius: 16px; margin-bottom: 16px; box-shadow: var(--shadow); }
+    .status-dot { width: 12px; height: 12px; border-radius: 50%; margin-left: 10px; box-shadow: 0 0 8px currentColor; }
+    .status-dot.active { background: #10B981; color: #10B981; }
+    .status-dot.inactive { background: #EF4444; color: #EF4444; }
+    .status-text-wrap { display: flex; align-items: center; font-weight: bold; font-size: 1rem; }
+    
+    .streak-display { display: flex; align-items: center; justify-content: space-between; padding: 20px; background: linear-gradient(135deg, var(--accent-main), #059669); border-radius: 16px; margin-bottom: 20px; color: white; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3); }
+    .streak-number { font-size: 2.5rem; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+    .streak-label { color: rgba(255,255,255,0.9); font-size: 0.9rem; font-weight: 500; }
+    .streak-icon { font-size: 3rem; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2)); }
+    
+    /* Cards */
+    .card { background: var(--card-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--glass-border); border-radius: 20px; padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow); }
+    .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--glass-border); padding-bottom: 12px; }
+    .card-icon { font-size: 1.5rem; background: var(--accent-muted); width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+    .card h2 { font-size: 1.1rem; margin: 0; font-weight: 700; color: var(--text-primary); }
+    .card p { font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px; font-weight: 500; }
+    
+    /* Toggles */
+    .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--glass-border); }
+    .toggle-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .toggle-label { display: flex; flex-direction: column; flex: 1; padding-left: 15px; }
+    .toggle-label span { font-weight: 700; font-size: 0.95rem; color: var(--text-primary); }
+    .toggle-label small { font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px; line-height: 1.4; }
+    
+    /* Custom Switch */
+    .switch { position: relative; width: 50px; height: 28px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: rgba(128,128,128,0.3); border-radius: 34px; transition: .3s; }
+    .slider:before { position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: .3s; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+    input:checked + .slider { background: var(--accent-main); }
+    input:checked + .slider:before { transform: translateX(22px); }
+    
+    .info-row { display: flex; justify-content: space-between; padding: 10px 0; font-size: 0.95rem; border-bottom: 1px dashed var(--glass-border); }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { color: var(--text-secondary); font-weight: 600;}
+    .info-value { font-weight: 800; color: var(--accent-main); font-family: monospace; font-size: 1.1rem; }
+    
+    /* Buttons */
+    .btn-group { display: flex; gap: 10px; margin-top: 15px; }
+    .btn { flex: 1; padding: 14px; border: none; border-radius: 12px; font-family: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-primary { background: var(--accent-main); color: white; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); }
+    .btn-secondary { background: var(--accent-muted); color: var(--accent-main); border: 1px solid rgba(16, 185, 129, 0.2); }
+    .btn:active { transform: scale(0.96); }
+    
+    .location-card { background: linear-gradient(135deg, #3b82f6, #2563eb); border: none; }
+    .location-card h2, .location-card p { color: white; }
+    .location-card .card-icon { background: rgba(255,255,255,0.2); }
+    .location-card .toggle-row { border-color: rgba(255,255,255,0.1); }
+  </style>
+</head>
+<body data-theme="light">
+
+  <header class="top-bar">
+    <button class="icon-btn" onclick="window.location.href='../index.html'" title="الرئيسية"><img src="../img/SVG/home.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button>
+    <h1 data-i18n="notif_title">الإشعارات الذكية</h1>
+    <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="تغيير المظهر"><img src="../img/SVG/moon.svg" class="option-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button>
+  </header>
+
+  <div class="container">
+    <p class="subtitle" data-i18n="notif_subtitle">تحكم كامل في تنبيهاتك وعباداتك اليومية</p>
+    
+    <div class="status-bar">
+      <div class="status-text-wrap">
+        <div class="status-dot active" id="statusDot"></div>
+        <span id="statusText" data-i18n="notif_status_active">نظام الإشعارات نشط</span>
+      </div>
+      <span style="font-size:0.85rem; color:var(--text-secondary); font-weight: bold;">
+        الاستمرارية: <strong id="streakCount" style="color:var(--accent-main); font-size:1rem;">0</strong> <span data-i18n="notif_day">يوم</span>
+      </span>
+    </div>
+    
+    <div class="streak-display">
+      <div>
+        <div class="streak-number" id="bigStreak">0</div>
+        <div class="streak-label" data-i18n="notif_streak_label">يوم متتالي من العبادة</div>
+      </div>
+      <div class="streak-icon"><img src="../img/SVG/zap.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></div>
+    </div>
+    
+    <div class="card location-card">
+      <div class="card-header">
+        <span class="card-icon"><img src="../img/SVG/location.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
+        <div>
+          <h2 data-i18n="notif_location_title">الموقع الجغرافي (تلقائي)</h2>
+          <p id="locationInfo" data-i18n="notif_location_loading">جاري تحديد الموقع...</p>
+        </div>
+      </div>
+      <button class="btn" style="background:rgba(255,255,255,0.2); color:white;" onclick="refreshLocation()" data-i18n-html="notif_refresh_location">
+        <img src="../img/SVG/refresh.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> تحديث الموقع الآن
+      </button>
+    </div>
+    
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon"><img src="../img/SVG/quran.svg" class="option-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
+        <div>
+          <h2 data-i18n="notif_prayer_title">أوقات الصلاة</h2>
+          <p data-i18n="notif_prayer_desc">جلب المواقيت تلقائياً حسب مدينتك</p>
+        </div>
+      </div>
+      
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <span data-i18n="notif_toggle_enabled">تفعيل التنبيهات الأساسية</span>
+          <small data-i18n="notif_toggle_enabled_desc">السماح للتطبيق بإرسال إشعارات الصلوات والأذكار</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleEnabled" onchange="toggleSetting('enabled', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+      
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <span data-i18n="notif_toggle_preremind">تذكير مسبق للصلاة</span>
+          <small data-i18n="notif_toggle_preremind_desc">تنبيه قبل دخول وقت الصلاة بـ 10 دقائق لتستعد</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="togglePreReminders" onchange="toggleSetting('preReminders', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+      
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <span data-i18n="notif_toggle_autoloc">الضبط التلقائي للموقع</span>
+          <small data-i18n="notif_toggle_autoloc_desc">الاعتماد على إحداثياتك لتحديد المواقيت بدقة</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleAutoLocation" onchange="toggleSetting('autoLocation', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+      
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="refreshTimes()" data-i18n-html="notif_refresh_times"><img src="../img/SVG/refresh.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> تحديث الأوقات</button>
+        <button class="btn btn-secondary" onclick="showManualTimes()" data-i18n-html="notif_manual_setup"><img src="../img/SVG/settings.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> ضبط يدوي</button>
+      </div>
+    </div>
+    
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon"><img src="../img/SVG/azkar.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
+        <div>
+          <h2 data-i18n="notif_azkar_title">الأذكار اليومية</h2>
+          <p data-i18n="notif_azkar_desc">تنبيهات أذكار الصباح والمساء</p>
+        </div>
+      </div>
+      
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <span data-i18n="notif_toggle_morning">تذكير أذكار الصباح</span>
+          <small data-i18n="notif_toggle_morning_desc">بين الساعة 4 و 8 صباحاً</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleMorning" onchange="toggleSetting('azkarMorning', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+      
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <span data-i18n="notif_toggle_evening">تذكير أذكار المساء</span>
+          <small data-i18n="notif_toggle_evening_desc">بين الساعة 3 و 6 مساءً</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleEvening" onchange="toggleSetting('azkarEvening', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+      
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <span data-i18n="notif_toggle_streak">الرسائل التحفيزية</span>
+          <small data-i18n="notif_toggle_streak_desc">تشجيع يومي للحفاظ على الاستمرارية (الستريك)</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleStreak" onchange="toggleSetting('streakReminders', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+    
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon"><img src="../img/SVG/quran.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
+        <div>
+          <h2 data-i18n="notif_special_title">المناسبات الخاصة</h2>
+          <p data-i18n="notif_special_desc">يوم الجمعة وشهر رمضان المبارك</p>
+        </div>
+      </div>
+      
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <span data-i18n="notif_toggle_friday">سورة الكهف - الجمعة</span>
+          <small data-i18n="notif_toggle_friday_desc">تذكير أسبوعي بقراءة السورة يوم الجمعة</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleFriday" onchange="toggleSetting('fridayKahf', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+    
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon"><img src="../img/SVG/moon.svg" class="option-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
+        <div>
+          <h2 data-i18n="notif_quiet_title">ساعات الهدوء</h2>
+          <p data-i18n="notif_quiet_desc">نوم هادئ وبدون إزعاج</p>
+        </div>
+      </div>
+      
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <span data-i18n="notif_toggle_quiet">تفعيل وضع السكون</span>
+          <small data-i18n="notif_toggle_quiet_desc">إيقاف الإشعارات مؤقتاً من 11 مساءً حتى 5 صباحاً</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleQuiet" onchange="toggleSetting('quietHours', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+    
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">⏱️</span>
+        <div>
+          <h2 data-i18n="notif_current_times_title">مواقيت الصلاة الحالية</h2>
+          <p data-i18n="notif_current_times_desc">بناءً على موقعك الجغرافي المسجل</p>
+        </div>
+      </div>
+      <div id="timesList" style="margin-top: 10px;"></div>
+    </div>
+    
+    <button class="btn btn-primary" style="width: 100%; margin-bottom: 20px;" onclick="testNotification()" data-i18n-html="notif_test_btn">
+      <img src="../img/SVG/info.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> إرسال إشعار تجريبي الآن
+    </button>
+  </div>
+  
+  <script src="../data/adhan.js"></script>
+  <script src="../js/prayer-service.js"></script>
+  <script src="../js/schedule-builder.js"></script>
+  <script src="../js/notifications.js"></script>
+  <meta name="i18n-title" content="notif_title">
+  <script src="../js/i18n.js"></script>
+  <script src="../js/app-dialog.js"></script>
+  <script>if (window.I18n) I18n.init();</script>
+  <script>
+    // Theme logic
+    function initTheme() {
+      const savedTheme = localStorage.getItem('themeMode') || 'light';
+      document.body.setAttribute('data-theme', savedTheme);
+      updateThemeIcon(savedTheme);
+    }
+
+    function toggleTheme() {
+      const currentTheme = document.body.getAttribute('data-theme');
+      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+      document.body.setAttribute('data-theme', newTheme);
+      localStorage.setItem('themeMode', newTheme);
+      updateThemeIcon(newTheme);
+    }
+
+    function updateThemeIcon(theme) {
+      const themeBtn = document.getElementById('themeToggleBtn');
+      if(theme === 'dark') {
+        themeBtn.innerHTML = '<img src="../img/SVG/sun.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;">';
+      } else {
+        themeBtn.innerHTML = '<img src="../img/SVG/moon.svg" class="option-icon" style="width:1em;height:1em;vertical-align:-0.125em;">';
+      }
+    }
+
+    // App logic
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      
+      // <img src="../img/SVG/check-circle.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> FIX: فرض القيم الافتراضية (True) لأي إعداد غير موجود مسبقاً
+      if (typeof NotificationSystem !== 'undefined') {
+        let settingsChanged = false;
+        const defaultKeys = ['enabled', 'azkarMorning', 'azkarEvening', 'fridayKahf', 'preReminders', 'autoLocation', 'quietHours', 'streakReminders'];
+        
+        defaultKeys.forEach(key => {
+          if (NotificationSystem.settings[key] === undefined || NotificationSystem.settings[key] === null) {
+            NotificationSystem.settings[key] = true;
+            settingsChanged = true;
+          }
+        });
+
+        // حفظ الإعدادات إذا تم إضافة القيم الافتراضية
+        if (settingsChanged) {
+          if (typeof NotificationSystem.saveState === 'function') {
+            NotificationSystem.saveState();
+          } else {
+            var toSave = Object.assign({}, NotificationSystem.settings, { _version: 2 });
+            localStorage.setItem('notificationSettings', JSON.stringify(toSave));
+          }
+        }
+      }
+
+      updateUI();
+    });
+
+    // NotificationSystem.init() is async (geolocation + adhan calc) — re-render
+    // once it finishes so prayer times/streak show real values, not defaults.
+    window.addEventListener('notifications:ready', updateUI);
+
+    function updateUI() {
+      if(typeof NotificationSystem === 'undefined') return;
+
+      const s = NotificationSystem.settings || {};
+      const state = NotificationSystem.state || {};
+      const times = NotificationSystem.prayerTimes || {};
+      
+      // دالة مساعدة تجلب القيمة وتفترض True إذا لم تكن موجودة لتجنب إغلاق الأزرار
+      const getVal = (key) => s[key] !== undefined ? s[key] : true;
+      
+      // Status — browser-level block trumps the in-app toggle: no notification
+      // can be shown until the user re-allows it in browser/site settings.
+      const isEnabled = getVal('enabled');
+      const isBlocked = ('Notification' in window) && Notification.permission === 'denied';
+      document.getElementById('statusText').textContent =
+        isBlocked ? t(NotificationSystem.blockedMessageKey('notif_blocked')) : isEnabled ? t('notif_status_active') : t('notif_status_inactive');
+      document.getElementById('statusDot').className = (isEnabled && !isBlocked) ? 'status-dot active' : 'status-dot inactive';
+      
+      // Streak
+      document.getElementById('streakCount').textContent = state.streak || 0;
+      document.getElementById('bigStreak').textContent = state.streak || 0;
+      
+      // Settings toggles (سيتم تفعيلها افتراضياً إذا كانت undefined)
+      document.getElementById('toggleEnabled').checked = isEnabled;
+      document.getElementById('toggleMorning').checked = getVal('azkarMorning');
+      document.getElementById('toggleEvening').checked = getVal('azkarEvening');
+      document.getElementById('toggleFriday').checked = getVal('fridayKahf');
+      document.getElementById('togglePreReminders').checked = getVal('preReminders');
+      document.getElementById('toggleAutoLocation').checked = getVal('autoLocation');
+      document.getElementById('toggleQuiet').checked = getVal('quietHours');
+      document.getElementById('toggleStreak').checked = getVal('streakReminders');
+      
+      // Location
+      const locationName = localStorage.getItem('current_location_name')
+                        || localStorage.getItem('userCity')
+                        || t('notif_location_unknown');
+      const country = (!localStorage.getItem('current_location_name') && localStorage.getItem('userCountry'))
+                        ? '، ' + localStorage.getItem('userCountry') : '';
+      document.getElementById('locationInfo').textContent = locationName + country;
+      
+      // Prayer times list
+      const timesList = document.getElementById('timesList');
+      if (times && Object.keys(times).length > 0) {
+        timesList.innerHTML = Object.entries(times).map(([key, prayer]) => `
+          <div class="info-row">
+            <span class="info-label">${prayer.name}</span>
+            <span class="info-value">${String(prayer.hour).padStart(2, '0')}:${String(prayer.minute).padStart(2, '0')}</span>
+          </div>
+        `).join('');
+      } else {
+        timesList.innerHTML = '<div style="text-align:center; color: var(--text-muted); padding: 10px;">' + t('notif_loading_times') + '</div>';
+      }
+    }
+
+    async function toggleSetting(key, value) {
+      if(typeof NotificationSystem === 'undefined') return;
+
+      // Flipping the master toggle ON is the user's explicit gesture to allow
+      // notifications — request permission here (not on page load, see
+      // js/notifications.js initLocalMode()).
+      if (key === 'enabled' && value === true && Notification.permission !== 'granted') {
+        const result = await NotificationSystem.enableNotifications();
+        if (result !== 'granted') {
+          AppDialog.alert(t(result === 'denied' ? NotificationSystem.blockedMessageKey('notif_permission_denied') : 'notif_permission_denied'), { icon: 'warn' });
+          document.getElementById('toggleEnabled').checked = false;
+          NotificationSystem.toggleSetting('enabled', false);
+          updateUI();
+          return;
+        }
+      }
+
+      NotificationSystem.toggleSetting(key, value);
+      updateUI();
+    }
+
+    async function refreshTimes() {
+      if(typeof NotificationSystem !== 'undefined') {
+        await NotificationSystem.refreshPrayerTimes();
+        updateUI();
+        AppDialog.alert(t('notif_times_updated'), { icon: 'success' });
+      }
+    }
+
+    async function refreshLocation() {
+      if(typeof NotificationSystem === 'undefined') return;
+      localStorage.removeItem('userCity');
+      localStorage.removeItem('userCountry');
+      localStorage.removeItem('prayer_lat');
+      localStorage.removeItem('prayer_lng');
+      localStorage.removeItem('current_location_name');
+      
+      const prevAutoLocation = NotificationSystem.settings.autoLocation;
+      NotificationSystem.settings.autoLocation = true;
+      await NotificationSystem.initAutoPrayerTimes();
+      NotificationSystem.settings.autoLocation = prevAutoLocation;
+      
+      updateUI();
+      AppDialog.alert(t('notif_location_updated'), { icon: 'success' });
+    }
+
+    function showManualTimes() {
+      AppDialog.alert(t('notif_manual_coming_soon'), { icon: 'info' });
+    }
+
+    async function testNotification() {
+      if(typeof NotificationSystem === 'undefined') { AppDialog.alert(t('notif_not_loaded'), { icon: 'warn' }); return; }
+      if(Notification.permission === 'denied') { AppDialog.alert(t(NotificationSystem.blockedMessageKey('notif_denied')), { icon: 'warn' }); return; }
+      if(Notification.permission === 'default') {
+        const result = await Notification.requestPermission();
+        if(result !== 'granted') { AppDialog.alert(t('notif_permission_denied'), { icon: 'warn' }); return; }
+        NotificationSystem.subscribeToPush().catch(() => {});
+        updateUI();
+      }
+      const stripHtml = (s) => s.replace(/<[^>]*>/g, '').trim();
+      const title = stripHtml(t('notif_test_title'));
+      const body  = stripHtml(t('notif_test_body'));
+
+      // Fire a direct Notification API call from the user-gesture context
+      // before any awaits.  This always works when permission is granted,
+      // whereas calling new Notification() inside showNotification() can
+      // fail because the user gesture has expired by the time the SW-path
+      // awaits finish.
+      let directOk = false;
+      try {
+        const n = new Notification(title, { body, icon: '../icons/icon-192.png' });
+        setTimeout(() => n.close(), 5000);
+        directOk = true;
+      } catch (_) { /* will try SW path below */ }
+
+      // Also attempt the full SW path (for push subscription testing).
+      // Don't block the success alert on it — the direct call already fired.
+      const swOk = await NotificationSystem.showNotification(title, {
+        body, tag: 'test',
+        forceQuiet: true, forceEnable: true,
+        data: { url: '../index.html', type: 'test' }
+      });
+
+      if (directOk || swOk) {
+        AppDialog.alert(stripHtml(t('notif_test_success')), { icon: 'success' });
+      } else {
+        const errMsg = NotificationSystem._lastError || 'غير معروف';
+        AppDialog.alert(t('notif_test_failed') + errMsg, { icon: 'warn' });
+      }
+    }
+  </script>
+  <script src="../js/svg-injector.js"></script>
+<script src="../js/net-status.js"></script>
+</body>
+</html>

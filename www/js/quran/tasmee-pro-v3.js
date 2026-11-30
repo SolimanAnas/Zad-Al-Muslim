@@ -59,9 +59,13 @@ function _v2Digits(n) {
 }
 
 // ── Quran text (local, offline) ───────────────────────────────────────
+// Surah names in data/quran.json use the Uthmani sukun (U+06E1, «عِمۡرَانَ») and once the
+// alef wasla (U+0671, «ٱلْفَاتِحَةِ»); the UI font (Tajawal) has no glyph for either and
+// draws boxes. Show the ordinary sukun and a plain alef instead.
+function uiSurahName(n) { return String(n || '').replace(/\u06E1/g, '\u0652').replace(/\u0671/g, '\u0627'); }
 async function _v2LoadQuranText() {
   if (_v2.quranIndex) return _v2.quranIndex;
-  const res = await fetch('data/quran.json');
+  const res = await fetch('../data/quran.json');
   if (!res.ok) throw new Error('quran.json: ' + res.status);
   const verses = await res.json();
   const idx = {};
@@ -71,7 +75,7 @@ async function _v2LoadQuranText() {
     if (v.ayah === 1 && v.surah !== 1 && v.surah !== 9 && words.length > _V2_BASMALA_WORDS) {
       words = words.slice(_V2_BASMALA_WORDS);
     }
-    idx[v.surah + '_' + v.ayah] = { words, surahName: v.surah_name };
+    idx[v.surah + '_' + v.ayah] = { words, surahName: uiSurahName(v.surah_name) };
   });
   _v2.quranIndex = idx;
   return idx;
@@ -162,11 +166,11 @@ function _v2RenderPage(pageNumber) {
       if (next && !prevIsGap) {
         const s = (typeof SURAH_MAP !== 'undefined' && SURAH_MAP.find(x => x.number === next.surah));
         row.className = 'tpv2-surah-header';
-        row.innerHTML = '<img src="img/Sura_border.svg" alt="">' +
+        row.innerHTML = '<img src="../img/Sura_border.svg" alt="">' +
                         '<span>سُورَةُ ' + (s ? s.name : next.surah) + '</span>';
       } else if (next) {
         row.className = 'tpv2-basmala';
-        row.innerHTML = '<img src="img/Basmala.svg" alt="بسم الله الرحمن الرحيم">';
+        row.innerHTML = '<img src="../img/Basmala.svg" alt="بسم الله الرحمن الرحيم">';
       } else {
         row.className = 'tpv2-line centered';
       }
@@ -714,4 +718,3 @@ if (document.fonts && document.fonts.ready) {
 // until the model is downloaded, but rendering is fully inspectable).
 window.tpv2OpenDemo = function (page) { _v2Open(page || currentPage); };
 window._tpv2 = _v2;
-

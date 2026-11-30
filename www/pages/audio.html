@@ -1,0 +1,2529 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<script>
+// Theme and reading direction before the first paint: the theme was applied
+// in the load event (applySettingsUI), so the page showed its default theme (and right-to-left) first,
+// then switched. Same rule as the page's own code below, which still runs.
+// Listeners who chose the new version of this page (settings → «شكل الصفحة»)
+// go straight to it, query included (?download=1 opens its download sheet). ?classic=1 stays here.
+(function () {
+  var ui = null;
+  try { ui = localStorage.getItem('audioUI'); } catch (e) { /* storage blocked */ }
+  if (ui === 'new' && !/[?&]classic=/.test(location.search)) location.replace('audio-new.html' + location.search + location.hash);
+})();
+(function () {
+  var d = document.documentElement, t = null, l = null;
+  try { t = localStorage.getItem('themeMode'); l = localStorage.getItem('zad_lang'); } catch (e) { /* storage blocked */ }
+  t = t || 'light';
+  d.setAttribute('data-theme', t);
+  if (l) { d.lang = l; d.dir = ['ar', 'ckb', 'ur'].indexOf(l) < 0 ? 'ltr' : 'rtl'; }
+})();
+</script>
+<script>
+// Player layout before the first paint: the wide two-column layout on wide,
+// short landscape screens (car head units, tablets, phones held sideways); the
+// header button switches between it and the vertical layout (playerLayout:
+// "wide" / "tall", shared by the audio and radio pages). Two columns need at
+// least 700 px of width.
+(function () {
+  var d = document.documentElement, KEY = 'playerLayout', mode = null;
+  try { mode = localStorage.getItem(KEY); } catch (e) { /* storage blocked */ }
+  var auto = matchMedia('(orientation:landscape) and (min-width:700px) and (max-height:820px)');
+  var fits = function () { return innerWidth >= 700; };
+  function apply() {
+    var wide = mode === 'wide' ? fits() : mode === 'tall' ? false : auto.matches;
+    if (d.classList.contains('player-wide') === wide) return;
+    d.classList.toggle('player-wide', wide);
+    try { window.dispatchEvent(new Event('playerlayoutchange')); } catch (e) { /* old browsers */ }
+  }
+  // the layout button only on big screens (foldables, tablets, car head units,
+  // computers): by the device's screen, so turning a phone doesn't change it
+  var sw = screen.width || innerWidth, sh = screen.height || innerHeight;
+  d.classList.toggle('big-screen', Math.min(sw, sh) >= 480 && Math.max(sw, sh) >= 700);
+  apply();
+  if (auto.addEventListener) auto.addEventListener('change', apply); else if (auto.addListener) auto.addListener(apply);
+  window.addEventListener('resize', apply);
+  window.zadLayout = {
+    isWide: function () { return d.classList.contains('player-wide'); },
+    fits: fits,
+    set: function (m) { mode = m; try { localStorage.setItem(KEY, m); } catch (e) { /* ignore */ } apply(); }
+  };
+})();
+</script>
+<style>html{touch-action:manipulation}</style>  <!-- pinch-zoom on, double-tap zoom off -->
+<meta name="theme-color" content="#0F172A">
+<title>القرآن الكريم — استمع لأكثر من 200 قارئ | زاد المسلم</title>
+<link rel="stylesheet" href="../css/svg-theme.css">
+<meta name="description" content="المنشاوي المصحف الجديد والإصدار الجديد والنسخة الجديدة — استمع للقرآن الكريم بأصوات أكثر من 200 قارئ من أشهر القراء: المنشاوي المصحف الجديد، عبدالباسط، الحصري، السديس، ماهر المعيقلي، وغيرهم. تلاوات نادرة وتاريخية، المصحف النادر.">
+<meta name="keywords" content="القرآن الكريم, استماع قرآن, قرآن كريم, المنشاوي, محمد صديق المنشاوي, المنشاوي المصحف الجديد, المصحف الجديد, الاصدار الجديد, النسخة الجديدة, المصحف المرتل النادر, النادرة, المصحف نادر, المنشاوي مرتل, المصحف المجود, تلاوة نادرة, إذاعة القرآن الكريم المصرية 1967, المنشاوي mp3, أكثر من 200 قارئ, عبدالباسط, الحصري, السديس, ماهر المعيقلي, تلاوة تاريخية">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://solimananas.github.io/Tasbee7/pages/audio.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="القرآن الكريم — استمع لأكثر من 200 قارئ | زاد المسلم">
+<meta property="og:description" content="المنشاوي المصحف الجديد والإصدار الجديد — استمع للقرآن الكريم بأصوات أكثر من 200 قارئ: المنشاوي المصحف الجديد، عبدالباسط، الحصري، السديس، وغيرهم. تلاوات نادرة وتاريخية، المصحف النادر.">
+<meta property="og:url" content="https://solimananas.github.io/Tasbee7/pages/audio.html">
+<meta property="og:image" content="https://solimananas.github.io/Tasbee7/og-image.png">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="زاد المسلم">
+<meta property="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="../css/fonts.css">
+<style>
+/* ============================================================
+   THEME VARIABLES
+   ============================================================ */
+:root {
+  --bg-image: url('../images/Background-light.webp');
+  --bg-surface: rgba(255,255,255,0.45);
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --accent-main: #10B981;
+  --accent-rgb: 16,185,129;
+  --accent-muted: rgba(var(--accent-rgb),0.13);
+  --accent-glow: rgba(var(--accent-rgb),0.28);
+  --glass: rgba(255,255,255,0.58);
+  --glass-border: rgba(255,255,255,0.65);
+  --glass-shadow: 0 8px 32px rgba(31,38,135,0.08);
+  --overlay: rgba(255,255,255,0.18);
+  --modal-overlay: rgba(0,0,0,0.3);
+  --track-bg: rgba(0,0,0,0.08);
+  --list-hover: rgba(0,0,0,0.05);
+  --gold: #F59E0B;
+  --danger: #ef4444;
+}
+[data-theme="dark"] {
+  --bg-image: url('../images/Background-dark.webp');
+  --bg-surface: rgba(15,23,42,0.5);
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --accent-main: #10B981;
+  --accent-rgb: 16,185,129;
+  --accent-muted: rgba(var(--accent-rgb),0.16);
+  --accent-glow: rgba(var(--accent-rgb),0.38);
+  --glass: rgba(15,23,42,0.62);
+  --glass-border: rgba(255,255,255,0.09);
+  --glass-shadow: 0 8px 32px rgba(0,0,0,0.35);
+  --overlay: rgba(15,23,42,0.48);
+  --modal-overlay: rgba(0,0,0,0.72);
+  --track-bg: rgba(255,255,255,0.1);
+  --list-hover: rgba(255,255,255,0.06);
+  --gold: #FBBF24;
+  --danger: #f87171;
+}
+[data-theme="sepia"] {
+  --bg-image: url('../images/background-sepia.webp');
+  --bg-surface: rgba(235,220,195,0.45);
+  --text-primary: #3D2B1F;
+  --text-secondary: #8B7355;
+  --accent-main: #B8860B;
+  --accent-rgb: 184,134,11;
+  --accent-muted: rgba(184,134,11,0.15);
+  --accent-glow: rgba(184,134,11,0.28);
+  --glass: rgba(250,242,226,0.58);
+  --glass-border: rgba(210,180,140,0.40);
+  --glass-shadow: 0 8px 32px rgba(100,70,40,0.10);
+  --overlay: rgba(180,140,100,0.18);
+  --modal-overlay: rgba(60,40,20,0.35);
+  --track-bg: rgba(60,40,20,0.08);
+  --list-hover: rgba(184,134,11,0.07);
+  --gold: #D4A843;
+  --danger: #C0392B;
+}
+[data-theme="sepia"] .card{background:rgba(250,242,226,.30)}
+[data-theme="sepia"] .sel-card{background:rgba(250,242,226,.22)}
+[data-theme="sepia"] .sheet-panel{background:rgba(250,242,226,.32)}
+[data-theme="sepia"] .now-playing-card{background:rgba(250,242,226,.28)}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{overflow-x:hidden}
+body {
+  margin:0; font-family:'Tajawal',sans-serif;
+  overflow-x:hidden;
+  background:var(--bg-surface) var(--bg-image) center/cover fixed no-repeat;
+  color:var(--text-primary);
+  display:flex; justify-content:center;
+  padding:calc(max(12px,env(safe-area-inset-top)) + 14px) 12px calc(96px + env(safe-area-inset-bottom));
+  min-height:100dvh;
+  transition:color .4s,background-image .4s;
+}
+body::before{content:'';position:fixed;inset:0;background:var(--overlay);z-index:-1;transition:background .4s}
+
+.app{width:100%;max-width:480px;display:flex;flex-direction:column;gap:10px}
+
+/* ============================================================
+   GLASS CARD BASE
+   ============================================================ */
+.card {
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  box-shadow:var(--glass-shadow);
+  border-radius:22px;
+  transition:background .3s,border-color .3s;
+}
+
+/* ============================================================
+   ENTRY ANIMATIONS
+   ============================================================ */
+@keyframes fadeUp {
+  from{opacity:0;transform:translateY(18px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.app>*{animation:fadeUp .5s cubic-bezier(.22,1,.36,1) both}
+.app>*:nth-child(1){animation-delay:.04s}
+.app>*:nth-child(2){animation-delay:.12s}
+.app>*:nth-child(3){animation-delay:.20s}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;border-radius:18px;
+}
+.header-title{font-weight:800;font-size:1.05rem;color:var(--text-primary);letter-spacing:.01em}
+.icon-btn{
+  background:none;border:none;color:var(--text-primary);cursor:pointer;
+  padding:6px;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;min-width:38px;min-height:38px;transition:background .2s,transform .15s;
+}
+.icon-btn:active{transform:scale(.88);opacity:.7}
+
+/* ============================================================
+   HERO PLAYER CARD
+   ============================================================ */
+.hero-card{
+  padding:6px 12px 6px;
+  display:flex;flex-direction:column;align-items:center;gap:0;
+  position:relative;overflow:hidden;
+  border-radius:28px;
+}
+
+/* Glowing border when playing */
+body.is-playing .hero-card{
+  box-shadow:var(--glass-shadow),0 0 0 1.5px rgba(var(--accent-rgb),.35),0 0 40px rgba(var(--accent-rgb),.12);
+  border-color:rgba(var(--accent-rgb),.3);
+}
+
+/* ============================================================
+   NOW PLAYING BADGE
+   ============================================================ */
+.now-playing-badge{
+  align-self:flex-end;
+  display:flex;align-items:center;gap:6px;
+  padding:4px 11px;border-radius:100px;
+  background:var(--accent-muted);
+  border:1px solid rgba(var(--accent-rgb),.22);
+  font-size:10.5px;font-weight:700;color:var(--accent-main);
+  letter-spacing:.07em;text-transform:uppercase;
+  opacity:0;transform:translateY(-6px);
+  transition:opacity .45s,transform .45s;
+  margin-bottom:6px;
+  pointer-events:none;
+}
+body.is-playing .now-playing-badge{opacity:1;transform:translateY(0)}
+.badge-dot{
+  width:6px;height:6px;border-radius:50%;background:var(--accent-main);
+  animation:bdot 1.6s ease-in-out infinite;
+}
+@keyframes bdot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.55)}}
+
+/* ============================================================
+   MANDALA VISUAL
+   ============================================================ */
+.mandala-container{
+  position:relative;width:184px;height:184px;
+  margin:0 auto 12px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+
+/* Glow aura when playing */
+.mandala-glow{
+  position:absolute;inset:-18px;border-radius:50%;
+  background:radial-gradient(circle,var(--accent-glow) 0%,transparent 68%);
+  opacity:0;transition:opacity .8s;pointer-events:none;
+}
+body.is-playing .mandala-glow{
+  opacity:1;animation:glowBreath 2.8s ease-in-out infinite;
+}
+@keyframes glowBreath{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.18);opacity:1}}
+
+/* Rotating rings */
+.m-ring{position:absolute;border-radius:50%;border:1.5px solid var(--accent-main)}
+.m-ring-1{inset:0;opacity:.2;animation:spin 28s linear infinite;border-style:dashed}
+.m-ring-2{inset:18px;opacity:.18;animation:spin 20s linear infinite reverse}
+.m-ring-3{inset:36px;opacity:.28;animation:spin 36s linear infinite;border-style:dotted;border-width:2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+body.is-playing .m-ring-1{opacity:.42;animation-duration:12s}
+body.is-playing .m-ring-2{opacity:.32;animation-duration:9s}
+body.is-playing .m-ring-3{opacity:.48;animation-duration:16s}
+
+/* Orbiting dots */
+.m-dots{
+  position:absolute;inset:8px;border-radius:50%;
+  animation:spin 22s linear infinite reverse;
+}
+body.is-playing .m-dots{animation-duration:10s}
+.m-dot{
+  position:absolute;width:4px;height:4px;border-radius:50%;
+  background:var(--accent-main);opacity:.45;
+  transition:opacity .4s,width .3s,height .3s,box-shadow .3s;
+}
+body.is-playing .m-dot{opacity:.9;width:6px;height:6px;box-shadow:0 0 6px var(--accent-glow)}
+.m-dot:nth-child(1){top:50%;left:-2px;transform:translateY(-50%)}
+.m-dot:nth-child(2){top:6.7%;left:6.7%;transform:translate(-50%,-50%)}
+.m-dot:nth-child(3){top:-2px;left:50%;transform:translateX(-50%)}
+.m-dot:nth-child(4){top:6.7%;right:6.7%;transform:translate(50%,-50%)}
+.m-dot:nth-child(5){top:50%;right:-2px;transform:translateY(-50%)}
+.m-dot:nth-child(6){bottom:6.7%;right:6.7%;transform:translate(50%,50%)}
+.m-dot:nth-child(7){bottom:-2px;left:50%;transform:translateX(-50%)}
+.m-dot:nth-child(8){bottom:6.7%;left:6.7%;transform:translate(-50%,50%)}
+
+/* Album art disc */
+.m-album-wrap{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:168px;height:168px;border-radius:50%;z-index:2;
+  overflow:hidden;
+  box-shadow:0 6px 28px var(--accent-glow);
+  border:2.5px solid rgba(var(--accent-rgb),.28);
+  transition:box-shadow .5s,border-color .5s;
+}
+body.is-playing .m-album-wrap{
+  box-shadow:0 6px 40px var(--accent-glow),0 0 0 4px var(--accent-muted);
+  border-color:rgba(var(--accent-rgb),.55);
+}
+.m-album{width:100%;height:100%;object-fit:cover;display:block}
+
+/* Track change burst */
+@keyframes burst{
+  0%{transform:translate(-50%,-50%) scale(1) rotate(0deg)}
+  40%{transform:translate(-50%,-50%) scale(1.12) rotate(12deg)}
+  100%{transform:translate(-50%,-50%) scale(1) rotate(0deg)}
+}
+.mandala-container.track-change .m-album-wrap{animation:burst .6s cubic-bezier(.22,1,.36,1) both}
+
+/* Idle shimmer sparkles */
+.m-shimmer{
+  position:absolute;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.7) 0%,transparent 70%);
+  pointer-events:none;animation:shimmer 6s ease-in-out infinite;opacity:0;
+}
+.m-shimmer:nth-child(1){width:10px;height:10px;top:22%;left:20%;animation-delay:0s}
+.m-shimmer:nth-child(2){width:7px;height:7px;top:65%;left:72%;animation-delay:2.4s}
+.m-shimmer:nth-child(3){width:9px;height:9px;top:45%;left:80%;animation-delay:4.2s}
+@keyframes shimmer{0%,85%,100%{opacity:0}92%{opacity:.55}}
+
+/* ============================================================
+   WAVEFORM BARS
+   ============================================================ */
+.waveform{
+  position:absolute;bottom:6px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:flex-end;gap:3px;height:38px;
+  opacity:0;transition:opacity .45s;pointer-events:none;
+}
+body.is-playing .waveform{opacity:1}
+.bar{
+  width:3px;border-radius:2px 2px 1px 1px;
+  background:var(--accent-main);
+  transform-origin:bottom;transform:scaleY(.2);
+}
+body.is-playing .bar{animation:wave 1.1s ease-in-out infinite}
+.bar:nth-child(1){height:20px;animation-delay:0s}
+.bar:nth-child(2){height:34px;animation-delay:.12s}
+.bar:nth-child(3){height:26px;animation-delay:.24s}
+.bar:nth-child(4){height:38px;animation-delay:.06s}
+.bar:nth-child(5){height:22px;animation-delay:.18s}
+.bar:nth-child(6){height:32px;animation-delay:.09s}
+.bar:nth-child(7){height:16px;animation-delay:.15s}
+@keyframes wave{0%,100%{transform:scaleY(.15)}50%{transform:scaleY(1)}}
+
+/* ============================================================
+   TRACK INFO + HERO TICKER
+   ============================================================ */
+.track-info{text-align:center;width:100%;margin-bottom:14px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.hero-surah-wrap{overflow:hidden;width:100%;text-align:center}
+#nowSurah{
+  font-family:'Amiri',serif;font-size:1.72rem;font-weight:700;
+  color:var(--text-primary);line-height:1.25;margin-bottom:4px;
+  display:inline-block;white-space:nowrap;
+}
+#nowSurah.ticker-active{animation:heroTicker var(--ticker-dur,9s) linear infinite}
+@keyframes heroTicker{0%{transform:translateX(-50%)}100%{transform:translateX(0)}}
+#nowReciter{font-size:12.5px;color:var(--accent-main);font-weight:600}
+
+/* ============================================================
+   PROGRESS BAR
+   ============================================================ */
+.progress-section{width:100%;margin-bottom:4px}
+.progress-container{
+  display:flex;align-items:center;gap:10px;width:100%;direction:ltr;
+}
+.time{font-size:11.5px;color:var(--text-secondary);width:40px;text-align:center;font-variant-numeric:tabular-nums;flex-shrink:0}
+input[type=range]{-webkit-appearance:none;width:100%;background:transparent;cursor:pointer}
+input[type=range]:focus{outline:none}
+input[type=range]::-webkit-slider-runnable-track{
+  height:5px;border-radius:4px;background:var(--track-bg);
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+  background:var(--accent-main);margin-top:-6.5px;
+  box-shadow:0 0 0 3px var(--accent-muted),0 2px 8px var(--accent-glow);
+  transition:transform .15s,box-shadow .15s;
+}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.25);box-shadow:0 0 0 5px var(--accent-muted)}
+input[type=range]::-moz-range-track{height:5px;border-radius:4px;background:var(--track-bg)}
+/* the seek bar: played and buffered painted on the track (from --pct / --buf), so
+   a taller slider (a bigger touch area) never paints a block behind the bar */
+#progress{--pct:0%;--buf:0%}
+#progress::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--accent-main) 0 var(--pct),rgba(255,255,255,.35) var(--pct) var(--buf),var(--track-bg) var(--buf) 100%)}
+#progress::-moz-range-track{background:linear-gradient(to right,var(--accent-main) 0 var(--pct),rgba(255,255,255,.35) var(--pct) var(--buf),var(--track-bg) var(--buf) 100%)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent-main);border:none;box-shadow:0 0 0 3px var(--accent-muted)}
+
+/* ============================================================
+   MAIN CONTROLS
+   ============================================================ */
+.controls-main{
+  display:flex;justify-content:center;align-items:center;gap:22px;
+  margin-top:18px;margin-bottom:10px;direction:ltr;width:100%;
+}
+
+.play-pause-btn{
+  position:relative;width:70px;height:70px;border-radius:50%;
+  background:var(--accent-main);color:#fff;border:none;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 4px 20px var(--accent-glow);
+  transition:transform .2s,box-shadow .2s;flex-shrink:0;
+}
+.play-pause-btn:active{transform:scale(.91)}
+body.is-playing .play-pause-btn{box-shadow:0 4px 28px var(--accent-glow),0 0 0 4px var(--accent-muted)}
+.play-pause-btn svg{width:28px;height:28px;fill:currentColor;position:relative;z-index:1}
+
+/* Spinning ring around play button when playing */
+.play-ring{
+  position:absolute;inset:-5px;border-radius:50%;
+  border:2px dashed rgba(var(--accent-rgb),.4);
+  opacity:0;transition:opacity .4s;
+}
+body.is-playing .play-ring{opacity:1;animation:spin 6s linear infinite}
+
+.skip-btn{
+  width:48px;height:48px;border-radius:50%;
+  background:var(--accent-muted);border:1px solid var(--glass-border);color:var(--text-primary);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s;
+}
+.skip-btn:active{transform:scale(.88);background:rgba(var(--accent-rgb),.22)}
+.skip-btn svg{width:24px;height:24px;fill:currentColor}
+
+/* ============================================================
+   SECONDARY CONTROLS
+   ============================================================ */
+.controls-secondary{
+  display:flex;justify-content:space-between;align-items:center;
+  width:100%;padding:0 4px;direction:ltr;
+  background:var(--list-hover);border-radius:14px;padding:8px 10px;
+  margin-top:4px;border:1px solid var(--glass-border);
+}
+.action-btn{
+  background:none;border:none;
+  width:38px;height:38px;border-radius:50%;
+  color:var(--text-secondary);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:.2s;flex-shrink:0;
+  font-size:12.5px;font-weight:700;font-family:inherit;
+}
+.action-btn:active{transform:scale(.86);background:var(--accent-muted)}
+.action-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.action-btn.active{color:var(--accent-main)}
+.action-btn.active svg{stroke:var(--accent-main)}
+.action-btn.fill-icon.active svg{fill:var(--accent-main);stroke:none}
+#favBtn.active{color:#ef4444}
+#favBtn.active svg{fill:#ef4444;stroke:none}
+
+/* ============================================================
+   SELECTION ROW (2 cards)
+   ============================================================ */
+.sel-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sel-card{
+  padding:8px 10px;border-radius:16px;
+  display:flex;align-items:center;gap:10px;cursor:pointer;
+  transition:transform .18s,background .2s,box-shadow .2s;
+  min-height:52px;min-width:0;overflow:hidden;
+}
+.sel-card:active{transform:scale(.96);background:rgba(var(--accent-rgb),.07)}
+.sel-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.sel-label{font-size:11px;color:var(--text-secondary);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.sel-value-wrap{overflow:hidden;width:100%;min-width:0;min-height:1.8em;line-height:1.8}
+.sel-value{
+  font-size:15px;font-weight:900;color:var(--text-primary);
+  white-space:nowrap;display:inline-block;min-width:100%;
+}
+.sel-value:not(.ticker-active){overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sel-value.ticker-active{animation:heroTicker var(--ticker-dur,6s) linear infinite}
+.sel-arrow{color:var(--text-secondary);flex-shrink:0;opacity:.5}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+.toast{
+  position:fixed;top:20px;left:50%;transform:translate(-50%,-120px);
+  background:var(--accent-main);color:#fff;padding:11px 22px;
+  border-radius:30px;font-size:13.5px;font-weight:700;z-index:100000;
+  transition:.4s;display:flex;flex-direction:column;align-items:center;
+  gap:5px;min-width:190px;box-shadow:0 4px 20px rgba(0,0,0,.2);
+  max-width:90vw;text-align:center;
+}
+.toast.show{transform:translate(-50%,0)}
+.download-progress-bar{width:100%;height:3px;background:rgba(0,0,0,.2);border-radius:2px;overflow:hidden;display:none}
+.download-progress-fill{height:100%;width:0%;background:#fff;transition:width .2s}
+
+/* ============================================================
+   CUSTOM ALERT MODAL
+   ============================================================ */
+.custom-alert-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);z-index:11000;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;visibility:hidden;transition:.3s;
+}
+.custom-alert-overlay.active{opacity:1;visibility:visible}
+.custom-alert-box{
+  background:var(--glass);border:1px solid var(--glass-border);
+  backdrop-filter:blur(25px);-webkit-backdrop-filter:blur(25px);
+  border-radius:24px;padding:25px;width:85%;max-width:340px;text-align:center;
+  box-shadow:0 10px 40px rgba(0,0,0,.4);
+  transform:scale(.9);transition:.3s cubic-bezier(.2,.9,.4,1.1);color:var(--text-primary);
+}
+.custom-alert-overlay.active .custom-alert-box{transform:scale(1)}
+.custom-alert-title{font-size:1.25rem;font-weight:800;margin-bottom:10px;color:var(--danger)}
+.custom-alert-msg{font-size:.95rem;color:var(--text-secondary);margin-bottom:24px;line-height:1.55}
+.custom-alert-actions{display:flex;gap:10px}
+.custom-alert-btn{
+  flex:1;padding:12px;border-radius:12px;font-family:inherit;
+  font-size:.95rem;font-weight:700;cursor:pointer;transition:.2s;border:none;
+}
+.custom-alert-btn.cancel{background:var(--list-hover);color:var(--text-primary)}
+.custom-alert-btn.confirm{background:var(--danger);color:#fff}
+.custom-alert-btn:active{transform:scale(.95)}
+
+/* ============================================================
+   DOWNLOAD ALL — STRIP BUTTON
+   ============================================================ */
+
+
+/* ============================================================
+   BOTTOM SHEETS
+   ============================================================ */
+.sheet-overlay{
+  position:fixed;inset:0;background:var(--modal-overlay);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  z-index:9998;opacity:0;pointer-events:none;transition:opacity .3s;
+}
+.sheet-overlay.active{opacity:1;pointer-events:all}
+.bottom-sheet{
+  position:fixed;bottom:0;left:0;right:0;height:90vh;
+  overflow-x:hidden;
+  background:var(--glass);backdrop-filter:blur(36px);-webkit-backdrop-filter:blur(36px);
+  border-top:1px solid var(--glass-border);border-radius:28px 28px 0 0;
+  transform:translateY(100%);transition:transform .4s cubic-bezier(.2,.9,.4,1.1),background .3s;
+  z-index:10000;display:flex;flex-direction:column;
+  padding-bottom:env(safe-area-inset-bottom,20px);
+  box-shadow:0 -12px 50px rgba(0,0,0,.18);
+}
+.bottom-sheet.active{transform:translateY(0)}
+.drag-handle{width:38px;height:4px;background:rgba(150,150,150,.35);border-radius:10px;margin:12px auto;flex-shrink:0}
+.sheet-header{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 18px 14px;border-bottom:1px solid var(--glass-border);flex-shrink:0;
+}
+.sheet-header h2{font-size:1.35rem;color:var(--text-primary);margin:0;font-weight:800}
+.sheet-content{padding:14px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;flex:1}
+.search-container{margin-bottom:4px;flex-shrink:0}
+.search-input{
+  width:100%;padding:13px 16px;border-radius:14px;
+  border:1px solid var(--glass-border);background:var(--list-hover);
+  color:var(--text-primary);font-family:inherit;font-size:14.5px;outline:none;transition:.2s;
+}
+.search-input:focus{border-color:var(--accent-main);box-shadow:0 0 0 3px var(--accent-muted)}
+.selection-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:20px}
+.selection-item{
+  padding:15px 16px;border-radius:14px;
+  background:var(--list-hover);border:1px solid var(--glass-border);
+  color:var(--text-primary);font-size:15px;font-weight:700;
+  text-align:center;cursor:pointer;transition:.2s;
+}
+.selection-item:active{transform:scale(.98);opacity:.85}
+.selection-item.active{
+  background:var(--accent-main);color:#fff;border-color:var(--accent-main);
+  box-shadow:0 4px 18px var(--accent-glow);
+}
+
+/* ============================================================
+   SETTINGS SHEET — REDESIGNED
+   ============================================================ */
+.settings-body{
+  flex:1;overflow-y:auto;padding:6px 16px 28px;
+  display:flex;flex-direction:column;gap:20px;
+  scrollbar-width:none;
+}
+.settings-body::-webkit-scrollbar{display:none}
+.settings-section{display:flex;flex-direction:column;gap:4px}
+.settings-section-label{
+  font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text-secondary);padding:0 4px 6px;opacity:.7;
+}
+
+/* ── THEME BUTTON (header): one icon per theme, the new one turns into place ── */
+.theme-btn{position:relative;overflow:hidden;width:44px;height:44px;flex:none}
+.theme-btn .ti{position:absolute;inset:0;margin:auto;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
+  opacity:0;transform:rotate(-120deg) scale(.4);transition:opacity .3s ease,transform .45s cubic-bezier(.34,1.56,.64,1)}
+.theme-btn[data-t="light"] .ti-light,.theme-btn[data-t="dark"] .ti-dark,.theme-btn[data-t="sepia"] .ti-sepia{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.theme-btn .ti{transition:opacity .2s}}
+/* ── THEME PILL SELECTOR ── */
+.theme-pill-selector{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;
+  padding:5px;background:var(--list-hover);
+  border-radius:18px;border:1px solid var(--glass-border);
+}
+.theme-pill{
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:12px 6px 10px;border-radius:14px;
+  border:none;background:transparent;
+  color:var(--text-secondary);
+  font-family:'Tajawal',sans-serif;font-size:12px;font-weight:700;
+  cursor:pointer;transition:.25s cubic-bezier(.22,1,.36,1);
+  -webkit-tap-highlight-color:transparent;
+}
+.theme-pill-icon{
+  width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--glass-border);transition:.25s;
+}
+.theme-pill-icon svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.theme-pill.active{color:var(--accent-main)}
+.theme-pill.active .theme-pill-icon{
+  background:var(--accent-main);box-shadow:0 4px 14px var(--accent-glow);
+}
+.theme-pill.active .theme-pill-icon svg{stroke:#fff}
+.theme-pill:active{transform:scale(.93)}
+
+/* ── SETTINGS ROW ── */
+.settings-row{
+  display:flex;align-items:center;gap:13px;
+  padding:13px 12px;border-radius:16px;
+  background:var(--list-hover);border:1px solid var(--glass-border);
+  cursor:pointer;transition:.2s;position:relative;overflow:hidden;
+}
+.settings-row::before{
+  content:'';position:absolute;inset-inline-end:0;top:20%;bottom:20%;
+  width:3px;border-radius:2px 0 0 2px;
+  background:var(--accent-main);
+  transform:scaleY(0);transform-origin:center;
+  transition:transform .22s cubic-bezier(.22,1,.36,1);
+}
+.settings-row:active::before{transform:scaleY(1)}
+.settings-row:active{background:rgba(16,185,129,.07);transform:scale(.99)}
+.settings-row-icon{
+  width:40px;height:40px;border-radius:12px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;transition:transform .2s;
+}
+.settings-row:active .settings-row-icon{transform:scale(.9)}
+.settings-row-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.settings-row-content{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.settings-row-title{font-size:14.5px;font-weight:700;color:var(--text-primary);line-height:1.3}
+.settings-row-sub{font-size:11.5px;color:var(--text-secondary);font-weight:500;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.settings-chevron{color:var(--text-secondary);opacity:.4;flex-shrink:0;transition:transform .2s}
+.settings-row:active .settings-chevron{transform:translateX(-3px)}
+[dir="ltr"] #langRow .settings-chevron{transform:scaleX(-1)}
+.timer-badge{
+  font-size:11px;font-weight:700;padding:3px 9px;border-radius:100px;
+  background:var(--accent-muted);color:var(--accent-main);
+  border:1px solid rgba(16,185,129,.2);white-space:nowrap;flex-shrink:0;
+}
+.timer-badge.timer-on{background:rgba(99,102,241,.1);color:#818cf8;border-color:rgba(99,102,241,.22)}
+
+/* Danger row */
+.settings-row-danger .settings-row-title{color:var(--danger)}
+.settings-row-danger{border-color:rgba(239,68,68,.15)}
+.settings-row-danger:active{background:rgba(239,68,68,.07)}
+.settings-row-danger::before{background:var(--danger)}
+
+/* Stagger animation */
+@keyframes settingsIn{
+  from{opacity:0;transform:translateX(14px)}
+  to{opacity:1;transform:translateX(0)}
+}
+#settingsSheet.active .settings-section{
+  animation:settingsIn .38s cubic-bezier(.22,1,.36,1) both;
+}
+#settingsSheet.active .settings-section:nth-child(1){animation-delay:.05s}
+#settingsSheet.active .settings-section:nth-child(2){animation-delay:.10s}
+#settingsSheet.active .settings-section:nth-child(3){animation-delay:.15s}
+#settingsSheet.active .settings-section:nth-child(4){animation-delay:.20s}
+
+/* Toggle */
+.toggle-switch{
+  width:50px;height:28px;background:rgba(150,150,150,.25);border-radius:32px;
+  position:relative;cursor:pointer;transition:.35s;flex-shrink:0;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.12);
+}
+.toggle-switch.active{background:var(--accent-main);box-shadow:0 2px 10px var(--accent-glow)}
+.toggle-switch::after{
+  content:'';width:22px;height:22px;background:#fff;border-radius:50%;
+  position:absolute;top:3px;left:3px;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 1px 6px rgba(0,0,0,.22);
+}
+.toggle-switch.active::after{transform:translateX(22px)}
+
+/* Legacy row kept hidden for JS compat */
+.setting-row{display:none}
+.danger-btn{
+  background:rgba(239,68,68,.1);color:var(--danger);border:none;
+  padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:700;
+  font-family:inherit;transition:.2s;
+}
+.danger-btn:active{background:rgba(239,68,68,.2)}
+
+/* ============================================================
+   SLEEP TIMER SHEET
+   ============================================================ */
+.timer-view-wrapper{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;flex:1;gap:18px}
+.roller-picker{
+  display:flex;justify-content:center;align-items:center;width:100%;
+  height:180px;position:relative;font-size:2.85rem;font-weight:800;
+  mask-image:linear-gradient(to bottom,transparent,black 32%,black 68%,transparent);
+  -webkit-mask-image:linear-gradient(to bottom,transparent,black 32%,black 68%,transparent);
+  direction:ltr;font-variant-numeric:tabular-nums;
+}
+.picker-highlight{
+  position:absolute;top:50%;left:8%;right:8%;height:58px;
+  transform:translateY(-50%);background:var(--list-hover);
+  border-radius:14px;pointer-events:none;z-index:0;
+  border:1px solid var(--glass-border);
+}
+.picker-col{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;width:80px;text-align:center;z-index:1}
+.picker-col::-webkit-scrollbar{display:none}
+.picker-item{height:58px;line-height:58px;scroll-snap-align:center;color:var(--text-secondary);transition:.2s;opacity:.3}
+.picker-item.active{color:var(--text-primary);opacity:1;transform:scale(1.12)}
+.picker-space{height:58px}
+.picker-colon{font-size:2.4rem;color:var(--text-primary);z-index:1;opacity:.45;padding-bottom:6px}
+.timer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:300px}
+.timer-preset-btn{
+  background:var(--list-hover);border:1px solid var(--glass-border);
+  border-radius:50%;aspect-ratio:1/1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;color:var(--text-primary);cursor:pointer;transition:.2s;
+}
+.timer-preset-btn:active{transform:scale(.9)}
+.timer-preset-btn.active{background:var(--accent-main);color:#fff;border-color:var(--accent-main);box-shadow:0 4px 16px var(--accent-glow)}
+.timer-preset-btn span{font-size:1.45rem;font-weight:800;pointer-events:none}
+.timer-preset-btn small{font-size:.75rem;opacity:.8;pointer-events:none}
+.active-timer-display{
+  font-size:3.8rem;font-weight:800;letter-spacing:2px;direction:ltr;
+  font-variant-numeric:tabular-nums;display:none;color:var(--text-primary);
+}
+
+/* ============================================================
+   MINI PLAYER (fixed bottom)
+   ============================================================ */
+.mini{
+  position:fixed;bottom:0;left:0;right:0;
+  background:var(--glass);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);
+  border-top:1px solid var(--glass-border);
+  box-shadow:0 -4px 24px rgba(0,0,0,.12);
+  padding:6px 14px;padding-bottom:max(6px,env(safe-area-inset-bottom));
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  transform:translateY(100%);transition:transform .4s,background .3s;z-index:50;
+}
+.mini.show{transform:translateY(0)}
+.mini-info{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;cursor:pointer}
+.mini-surah{font-weight:700;font-size:14px;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-reciter{font-size:11.5px;color:var(--accent-main);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-controls{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.mini-skip{
+  background:none;border:none;color:var(--text-secondary);
+  width:34px;height:34px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;border-radius:50%;transition:.2s;
+}
+.mini-skip:active{background:var(--accent-muted);transform:scale(.88)}
+.mini-skip svg{width:18px;height:18px;fill:currentColor}
+.mini-play-btn{
+  background:var(--accent-main);color:#fff;border:none;
+  width:44px;height:44px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 2px 12px var(--accent-glow);transition:.2s;flex-shrink:0;
+}
+.mini-play-btn:active{transform:scale(.9)}
+.mini-play-btn svg{width:18px;height:18px;fill:currentColor}
+/* Mini progress line */
+.mini-progress-line{
+  position:absolute;top:0;left:0;height:2px;
+  background:var(--accent-main);width:0%;
+  transition:width .5s linear;border-radius:0 2px 2px 0;
+  pointer-events:none;
+}
+
+/* ============================================================
+   UX POLISH — feedback, lists, error state
+   ============================================================ */
+/* toast sits under the header instead of covering it */
+.toast{top:calc(env(safe-area-inset-top,0px) + 84px);opacity:0;pointer-events:none;transition:transform .4s,opacity .3s}
+.toast.show{opacity:1}
+.toast.error{background:var(--danger)}
+
+/* buffering spinner around the play button */
+.buffer-ring{position:absolute;inset:-6px;border-radius:50%;border:3px solid transparent;border-top-color:var(--accent-main);border-left-color:var(--accent-main);opacity:0;transition:opacity .2s;pointer-events:none}
+body.is-buffering .buffer-ring{opacity:1;animation:bufSpin .8s linear infinite}
+@keyframes bufSpin{to{transform:rotate(360deg)}}
+
+/* inline track error with retry */
+.track-error{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:9px 12px;border-radius:14px;
+  background:rgba(239,68,68,.10);border:1px solid rgba(239,68,68,.25);color:var(--danger);font-size:13px;font-weight:700;text-align:center}
+.track-error[hidden]{display:none}
+.track-error svg{flex:none}
+.track-error-retry{border:none;border-radius:999px;padding:6px 14px;background:var(--danger);color:#fff;font:inherit;font-size:12.5px;cursor:pointer}
+.track-error-retry:active{transform:scale(.95)}
+
+/* richer selection rows: number badge · title · subtitle · now-playing bars */
+.selection-item{display:flex;align-items:center;gap:12px;text-align:start;padding:11px 12px}
+.sel-num{flex:none;min-width:36px;height:36px;padding:0 6px;border-radius:11px;display:grid;place-items:center;
+  font-size:13px;font-weight:800;background:var(--accent-muted);color:var(--accent-main);font-variant-numeric:tabular-nums}
+.selection-item.active .sel-num{background:rgba(255,255,255,.22);color:#fff}
+.sel-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sel-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sel-sub{font-size:12px;font-weight:600;color:var(--text-secondary)}
+.selection-item.active .sel-sub{color:rgba(255,255,255,.85)}
+/* saved for offline listening: a small floppy-disk mark at the row's end (far left in Arabic) */
+.sel-fav{flex:none;width:44px;height:44px;margin-block:-8px;margin-inline:-6px;border:0;border-radius:50%;display:grid;place-items:center;background:transparent;color:var(--text-secondary);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sel-fav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.sel-fav.on{color:#e0a82e}
+.sel-fav.on svg{fill:currentColor}
+.selection-item.active .sel-fav{color:rgba(255,255,255,.85)}
+.selection-item.active .sel-fav.on{color:#ffd35a}
+.sel-saved{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  background:var(--accent-muted);color:var(--accent-main)}
+.sel-saved svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.selection-item.active .sel-saved{background:rgba(255,255,255,.22);color:#fff}
+.sel-eq{flex:none;display:none;align-items:flex-end;gap:2px;height:16px}
+.sel-eq i{width:3px;background:currentColor;border-radius:2px;height:40%;animation:eqBar .9s ease-in-out infinite}
+.sel-eq i:nth-child(2){animation-delay:.2s}.sel-eq i:nth-child(3){animation-delay:.4s}
+body.is-playing .selection-item.active .sel-eq{display:flex}
+@keyframes eqBar{0%,100%{height:30%}50%{height:100%}}
+.sheet-count{display:inline-block;margin-inline-start:8px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;vertical-align:middle;
+  background:var(--accent-muted);color:var(--accent-main)}
+.search-input{-webkit-appearance:none;appearance:none}
+.fav-remove{flex:none;border:none;border-radius:10px;width:34px;height:34px;display:grid;place-items:center;cursor:pointer;
+  background:rgba(239,68,68,.12);color:var(--danger)}
+.selection-item.active .fav-remove{background:rgba(255,255,255,.2);color:#fff}
+.sel-card:focus-visible,.selection-item:focus-visible{outline:2px solid var(--accent-main);outline-offset:2px}
+
+@media (prefers-reduced-motion: reduce){
+  body.is-buffering .buffer-ring,.sel-eq i{animation:none}
+}
+
+/* Install prompt rendered by ../js/pwa-install.js */
+/* ===== Touch targets (P1-3) =====
+   Small controls get an invisible 44×44 px tap area from a pseudo-element:
+   nothing moves or changes size on screen. Taps on a pseudo-element go to its
+   element, so handlers see the same event target as before. A control that is
+   already 44 px or larger gets no extra area (the min() resolves to 0). */
+.icon-btn, .action-btn, .track-error-retry { position: relative; }
+.icon-btn::after, .action-btn::after, .track-error-retry::after { content: ""; position: absolute; top: min(0px, calc(50% - 22px)); bottom: min(0px, calc(50% - 22px)); left: min(0px, calc(50% - 22px)); right: min(0px, calc(50% - 22px)); }
+
+
+</style>
+<link rel="stylesheet" href="../css/audio-offline.css">
+<style>
+
+/* ============================================================
+   LANDSCAPE — wide, short screens: car head units (800×480 to
+   1920×720), tablets and phones held sideways. One screen, no
+   scrolling, big targets. The player card splits in two balanced
+   columns with a line between: the title, the progress and the
+   controls on the reading side (the transport first, the secondary
+   actions below a clear gap), the art large in the other column
+   with the reciter under it; the pickers sit in one row under the
+   card, each an icon tile, a label and value, and a chevron.
+   ============================================================ */
+.hero-side{display:contents}   /* phones: the card stays one column */
+.layout-btn[aria-pressed="true"]{color:var(--accent-main)}
+html:not(.big-screen) .layout-btn{display:none}   /* regular phones: no layout button */
+.art-caption,.sel-icon,.offl-entry .sel-arrow{display:none}
+/* the wide layout: html.player-wide (set before the first paint: by the screen
+   shape, or by the header button — see the script in <head>) */
+  html.player-wide body{
+    padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  }
+  html.player-wide .app{
+    max-width:1400px;min-height:calc(100dvh - max(10px,env(safe-area-inset-top)) - max(10px,env(safe-area-inset-bottom)));
+    display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,1.8vh,16px);
+  }
+  html.player-wide .header{padding:clamp(4px,1.1vh,10px) clamp(12px,2vw,24px)}
+  html.player-wide .header-title{font-size:clamp(1.2rem,3.4vh,1.7rem)}
+  html.player-wide .header .icon-btn{min-width:48px;min-height:48px}
+  html.player-wide .header .icon-btn svg{width:clamp(24px,4.6vh,34px);height:clamp(24px,4.6vh,34px)}
+  /* the translate icon is a masked div sized inline */
+  html.player-wide .header .icon-btn>div{width:clamp(24px,4.6vh,34px)!important;height:clamp(24px,4.6vh,34px)!important}
+
+  /* two balanced columns: the controls on the reading side, the art beside them */
+  html.player-wide .hero-card{
+    display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+    column-gap:clamp(16px,3vw,44px);padding:clamp(12px,2.6vh,28px) clamp(18px,2.6vw,40px);
+  }
+  html.player-wide .hero-side{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;width:100%}
+  /* the controls' parts sit on the card's own grid: title, transport and the
+     secondary bar beside the art; the seek bar along the bottom, under both
+     columns (the error message takes its place when a recitation can't load) */
+  html.player-wide .hero-card{grid-template-rows:minmax(0,1fr) auto auto auto minmax(0,1fr) auto}
+  html.player-wide .hero-controls{display:contents}
+  html.player-wide .track-info{grid-column:1;grid-row:2;justify-self:center;width:100%}
+  html.player-wide .controls-main{grid-column:1;grid-row:3}
+  html.player-wide .controls-secondary{grid-column:1;grid-row:4;justify-self:center;width:100%}
+  html.player-wide .progress-section,html.player-wide .track-error{grid-column:1 / -1;grid-row:6;justify-self:center}
+  html.player-wide .track-error{margin-top:clamp(8px,2vh,20px)!important}
+  html.player-wide .hero-now{grid-column:2;grid-row:1 / 6;align-self:stretch;border-inline-start:1px solid var(--glass-border);padding-inline-start:clamp(16px,3vw,44px)}
+  html.player-wide .now-playing-badge{position:absolute;top:clamp(10px,2vh,18px);inset-inline-end:clamp(14px,2vw,24px);margin:0;z-index:3;
+    font-size:clamp(11px,2vh,15px);padding:clamp(4px,.8vh,7px) clamp(11px,1.6vw,16px)}
+  html.player-wide .now-playing-badge .badge-dot{width:clamp(6px,1.1vh,9px);height:clamp(6px,1.1vh,9px)}
+
+  /* the art: as large as its column and the height allow, centred with the reciter under it */
+  html.player-wide .mandala-container{--art:min(clamp(140px,calc(46vh - 24px),340px),30vw);width:var(--art);height:var(--art);margin:0 auto}
+  html.player-wide .m-album-wrap{width:calc(var(--art) * .913);height:calc(var(--art) * .913)}
+  html.player-wide .art-caption{display:block;max-width:100%;margin-top:clamp(8px,2.2vh,20px);text-align:center;
+    font-size:clamp(14px,2.7vh,20px);font-weight:600;color:var(--accent-main);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* the title leads: large and bold, the reciter clearly secondary under it */
+  html.player-wide .track-info{margin:0 0 clamp(12px,3vh,28px);min-height:0}
+  html.player-wide #nowSurah{font-size:clamp(1.8rem,7vh,3.6rem);font-weight:700;margin:0;
+    white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+  html.player-wide #nowReciter{font-size:clamp(13px,2.5vh,19px);font-weight:600;opacity:.9;margin-top:clamp(2px,.7vh,8px)}
+
+  /* primary: the progress and the transport, one group */
+  html.player-wide .track-error{margin:0;padding:6px 12px;font-size:15px}
+  html.player-wide .progress-section{margin:clamp(8px,2.2vh,22px) 0 0;width:100%}
+  /* a recitation that can't load: its message takes the progress bar's place (00:00 then) */
+  html.player-wide .track-error:not([hidden]) ~ .progress-section{display:none}
+  html.player-wide .time{font-size:clamp(13px,2.1vh,16px);width:58px}
+  html.player-wide .progress-section input[type=range]{height:28px}
+  html.player-wide .progress-section input[type=range]::-webkit-slider-runnable-track{height:8px}
+  html.player-wide .progress-section input[type=range]::-webkit-slider-thumb{width:24px;height:24px;margin-top:-8px}
+  html.player-wide .progress-section input[type=range]::-moz-range-track{height:8px}
+  html.player-wide .progress-section input[type=range]::-moz-range-thumb{width:24px;height:24px}
+  html.player-wide .controls-main{margin:clamp(6px,1.6vh,16px) 0 0;gap:clamp(24px,5vw,64px)}
+  html.player-wide .play-pause-btn{width:clamp(72px,16vh,116px);height:clamp(72px,16vh,116px)}
+  html.player-wide .play-pause-btn svg{width:clamp(30px,5.4vh,42px);height:clamp(30px,5.4vh,42px)}
+  html.player-wide .skip-btn{width:clamp(56px,11.5vh,84px);height:clamp(56px,11.5vh,84px)}
+  html.player-wide .skip-btn svg{width:clamp(26px,4.4vh,34px);height:clamp(26px,4.4vh,34px)}
+
+  /* secondary: below a clear gap, lighter — repeat · download · favourite · shuffle · speed in equal parts */
+  html.player-wide .controls-secondary{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+    margin:clamp(12px,3.2vh,34px) 0 0;padding:clamp(2px,.6vh,6px) 6px;max-width:600px;
+    background:rgba(var(--accent-rgb),.04);border-radius:clamp(14px,2.4vh,20px)}
+  html.player-wide .controls-secondary .action-btn{position:relative;width:100%;height:clamp(44px,8vh,60px);border-radius:12px}
+  html.player-wide .controls-secondary .action-btn+.action-btn::before{content:'';position:absolute;inset-inline-start:0;top:26%;bottom:26%;
+    border-inline-start:1px solid var(--glass-border)}
+  html.player-wide .action-btn svg{width:clamp(21px,3.6vh,26px);height:clamp(21px,3.6vh,26px)}
+  html.player-wide #speedBtn{font-size:clamp(14px,2.5vh,18px)}
+
+  /* the pickers: one row, each an icon tile, a label and value, and a chevron */
+  html.player-wide .sel-row{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;gap:clamp(8px,1.4vw,16px)}
+  html.player-wide .offl-entry{grid-column:auto}
+  html.player-wide .sel-card{min-height:clamp(64px,12.5vh,96px);padding:8px clamp(12px,1.8vw,22px);gap:clamp(10px,1.4vw,16px);border-radius:clamp(16px,2.6vh,22px)}
+  html.player-wide .sel-icon,html.player-wide .offl-entry-icon,html.player-wide .offl-entry-ring{width:clamp(40px,8vh,54px);height:clamp(40px,8vh,54px)}
+  html.player-wide .sel-icon{display:flex;flex:none;align-items:center;justify-content:center;border-radius:clamp(10px,1.8vh,14px);
+    background:var(--accent-muted);border:1px solid rgba(var(--accent-rgb),.2);color:var(--accent-main)}
+  html.player-wide .sel-icon svg{width:52%;height:52%}
+  html.player-wide .offl-entry-icon{order:-1}                      /* its tile at the start, like the others */
+  html.player-wide .offl-entry .sel-arrow{display:block}
+  html.player-wide .sel-arrow{width:clamp(15px,2.6vh,20px);height:clamp(15px,2.6vh,20px);opacity:.6}
+  html.player-wide .sel-label{font-size:clamp(12px,2.1vh,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.player-wide .sel-value,html.player-wide .offl-entry .sel-value{font-size:clamp(16px,3vh,22px)}
+  html.player-wide .sel-value-wrap{line-height:1.5;min-height:1.5em}
+  html.player-wide .offl-entry-dl,html.player-wide .offl-entry-ok{width:clamp(18px,3.4vh,24px);height:clamp(18px,3.4vh,24px)}
+
+  /* lists open as a centred panel, not across the whole wide screen */
+  html.player-wide .bottom-sheet{width:min(100%,760px);margin-inline:auto}
+
+/* phones held sideways (≈360–440 px tall): the same layout, tighter */
+@media (max-height:440px){
+  html.player-wide body{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}
+  html.player-wide .app{gap:5px;min-height:calc(100dvh - max(6px,env(safe-area-inset-top)) - max(6px,env(safe-area-inset-bottom)))}
+  html.player-wide .header{padding:2px 10px}
+  html.player-wide .header .icon-btn{min-width:42px;min-height:42px}
+  html.player-wide .hero-card{padding:6px 16px}
+  html.player-wide .mandala-container{--art:min(clamp(110px,calc(40vh - 8px),300px),28vw)}
+  html.player-wide .track-info{margin-bottom:6px}
+  html.player-wide #nowSurah{font-size:1.45rem}
+  html.player-wide #nowReciter,html.player-wide .art-caption{font-size:13px}
+  html.player-wide .track-error{padding:4px 10px;font-size:13px}
+  html.player-wide .progress-section input[type=range]{height:22px}
+  html.player-wide .progress-section{margin-top:3px}
+  html.player-wide .track-error{margin-top:3px!important}
+  html.player-wide .controls-main{margin-top:2px}
+  html.player-wide .play-pause-btn{width:62px;height:62px}
+  html.player-wide .skip-btn{width:48px;height:48px}
+  html.player-wide .controls-secondary{margin-top:6px;padding:2px 6px}
+  html.player-wide .controls-secondary .action-btn{height:44px}
+  html.player-wide .sel-card{min-height:50px;padding:4px 12px}
+  html.player-wide .sel-icon,html.player-wide .offl-entry-icon,html.player-wide .offl-entry-ring{width:34px;height:34px}
+}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "الاستماع للقرآن — زاد المسلم",
+  "alternateName": "Tasbee7 Quran Audio",
+  "description": "المنشاوي المصحف الجديد والإصدار الجديد والنسخة الجديدة — استمع للقرآن الكريم بأكثر من 200 قارئ. يشمل المصحف الجديد للشيخ محمد صديق المنشاوي (النسخة الجديدة، تسجيل نادر بعد 60 سنة) وتلاوات كبار القراء.",
+  "url": "https://solimananas.github.io/Tasbee7/pages/audio.html",
+  "applicationCategory": "Multimedia",
+  "operatingSystem": "Web",
+  "inLanguage": ["ar", "en"],
+  "author": { "@type": "Person", "name": "Anas Soliman" },
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "audio": [
+    {
+      "@type": "AudioObject",
+      "name": "المصحف المرتل النادر — الشيخ محمد صديق المنشاوي 1967م",
+      "description": "المصحف المرتل النادر للشيخ محمد صديق المنشاوي من إذاعة القرآن الكريم المصرية 1967م. تلاوة تاريخية ونادرة.",
+      "inLanguage": "ar",
+      "genre": ["Quran Recitation", "ترتيل", "تجويد", "مرتل"]
+    },
+    {
+      "@type": "AudioObject",
+      "name": "المصحف الجديد — الشيخ محمد صديق المنشاوي",
+      "description": "المصحف المرتل الجديد للشيخ محمد صديق المنشاوي، تسجيل نادر يذاع لأول مرة بعد 60 سنة.",
+      "inLanguage": "ar",
+      "genre": ["Quran Recitation", "ترتيل", "تجويد"]
+    }
+  ]
+}
+</script>
+<link rel="stylesheet" href="../css/a11y.css">
+</head>
+<body>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span id="toastText"></span>
+  <div class="download-progress-bar" id="downloadProgressBar">
+    <div class="download-progress-fill" id="downloadProgressFill"></div>
+  </div>
+</div>
+
+<!-- Clear Cache Modal -->
+<div class="custom-alert-overlay" id="clearCacheModal">
+  <div class="custom-alert-box">
+    <div class="custom-alert-title" data-i18n="audio_clear_cache_title">تحذير!</div>
+    <div class="custom-alert-msg" data-i18n="audio_clear_cache_msg">هل أنت متأكد من مسح الذاكرة المؤقتة؟ سيتم فقدان التفضيلات وآخر مقطع.</div>
+    <div class="custom-alert-actions">
+      <button class="custom-alert-btn cancel" onclick="closeClearCacheModal()" data-i18n="cancel">إلغاء</button>
+      <button class="custom-alert-btn confirm" onclick="executeClearCache()" data-i18n="audio_execute_clear">مسح</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+
+  <!-- ── HEADER ── -->
+  <header class="header card">
+    <button class="icon-btn" onclick="haptic();appNavigate('../index.html')" data-i18n-title="home" aria-label="الرئيسية">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    </button>
+    <div class="header-title" data-i18n="audio_header">الاستماع للقرآن</div>
+    <div style="display:flex;gap:2px">
+      <button class="icon-btn layout-btn" id="layoutBtn" onclick="haptic();toggleLayout()" aria-pressed="false" aria-label="العرض الأفقي" title="العرض الأفقي" data-i18n-aria="player_layout_wide" data-i18n-title="player_layout_wide">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="11" height="14.5" rx="2"/><line x1="7.5" y1="18.5" x2="9.5" y2="18.5"/><path d="M13 2.5a7.5 7.5 0 0 1 7.5 7.5"/><path d="M18.3 7.8l2.2 2.2 2.2-2.2"/></svg>
+      </button>
+      <button class="icon-btn theme-btn" id="themeBtn" data-t="light" onclick="haptic();toggleThemeUI()" aria-label="تغيير المظهر" title="تغيير المظهر" data-i18n-aria="radio_toggle_theme" data-i18n-title="radio_toggle_theme">
+        <svg class="ti ti-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>
+        <svg class="ti ti-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="ti ti-sepia" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </button>
+      <button class="icon-btn" onclick="haptic();openSheet('settingsSheet',true)" aria-label="الإعدادات" data-i18n-aria="settings">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ── HERO PLAYER CARD ── -->
+  <section class="hero-card card">
+
+    <!-- Now Playing badge -->
+    <div class="now-playing-badge" id="nowPlayingBadge">
+      <span class="badge-dot"></span>
+      <span>جارٍ التشغيل</span>
+    </div>
+
+    <!-- two halves: side by side on wide landscape screens, a plain column otherwise (display: contents) -->
+    <div class="hero-side hero-now">
+    <!-- Mandala Visual -->
+    <div class="mandala-container" id="mandalaContainer">
+      <div class="mandala-glow"></div>
+      <div class="m-ring m-ring-1"></div>
+      <div class="m-ring m-ring-2"></div>
+      <div class="m-ring m-ring-3"></div>
+
+      <!-- Orbiting dots -->
+      <div class="m-dots">
+        <div class="m-dot"></div><div class="m-dot"></div>
+        <div class="m-dot"></div><div class="m-dot"></div>
+        <div class="m-dot"></div><div class="m-dot"></div>
+        <div class="m-dot"></div><div class="m-dot"></div>
+      </div>
+
+      <!-- Idle shimmer sparkles -->
+      <div class="m-shimmer"></div>
+      <div class="m-shimmer"></div>
+      <div class="m-shimmer"></div>
+
+      <!-- Album art (rotates when playing) -->
+      <div class="m-album-wrap" id="mandalaAlbum">
+        <img class="m-album" id="albumArt" src="../images/album.png" alt="" decoding="async">
+      </div>
+
+      <!-- Waveform bars (visible when playing) -->
+      <div class="waveform" id="waveform">
+        <span class="bar"></span><span class="bar"></span>
+        <span class="bar"></span><span class="bar"></span>
+        <span class="bar"></span><span class="bar"></span>
+        <span class="bar"></span>
+      </div>
+    </div>
+
+    <!-- the reciter under the art (wide landscape screens only; a copy of #nowReciter) -->
+    <div class="art-caption" aria-hidden="true"></div>
+    </div>
+    <div class="hero-side hero-controls">
+
+    <!-- Track Info -->
+    <div class="track-info">
+      <div class="hero-surah-wrap">
+        <div id="nowSurah" data-i18n="audio_default">اختر تلاوة للبدء</div>
+      </div>
+      <div id="nowReciter">—</div>
+    </div>
+
+
+    <!-- Inline track error (replaces the old silent auto-skip) -->
+    <div class="track-error" id="trackError" role="alert" hidden>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span id="trackErrorText"></span>
+      <button type="button" class="track-error-retry" onclick="haptic();retryTrack()" data-i18n="audio_retry">إعادة المحاولة</button>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-section">
+      <div class="progress-container">
+        <span class="time" id="currentTime">00:00</span>
+        <input type="range" id="progress" value="0" min="0" max="100" step="0.1" aria-label="موضع التلاوة" data-i18n-aria="a11y_seek">
+        <span class="time" id="durationTime">00:00</span>
+      </div>
+    </div>
+
+    <!-- Main Controls -->
+    <div class="controls-main">
+      <button class="skip-btn" onclick="haptic();playPrevTrack()" data-i18n-title="previous" aria-label="السابق">
+        <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+      </button>
+      <button class="play-pause-btn" id="mainPlayBtn" onclick="haptic();togglePlay()" aria-label="تشغيل / إيقاف">
+        <div class="play-ring"></div>
+        <div class="buffer-ring" aria-hidden="true"></div>
+        <svg id="playIcon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <svg id="pauseIcon" viewBox="0 0 24 24" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+      </button>
+      <button class="skip-btn" onclick="haptic();playNextTrack(true)" data-i18n-title="next" aria-label="التالي">
+        <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+      </button>
+    </div>
+
+    <!-- Secondary Controls -->
+    <div class="controls-secondary">
+      <button class="action-btn" id="repeatBtn" onclick="haptic();toggleRepeat()" title="تكرار" aria-label="تكرار">
+        <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      </button>
+      <button class="action-btn" id="downloadBtn" onclick="haptic();downloadTrack()" title="تحميل" aria-label="تحميل">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+      <button class="action-btn fill-icon" id="favBtn" onclick="haptic();toggleFavorite()" title="مفضلة" aria-label="مفضلة">
+        <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </button>
+      <button class="action-btn" id="shuffleBtn" onclick="haptic();toggleShuffle()" title="عشوائي" aria-label="عشوائي">
+        <svg viewBox="0 0 24 24"><!-- shuffle 🔀: two arrows swap lanes (one passes under) and both point on --><path d="M2 16.5h3C9.6 16.5 10.4 7.5 15 7.5h6"/><path d="M18 4.5l3 3-3 3"/><path d="M2 7.5h3c1.47 0 2.55.92 3.5 2.17"/><path d="M11.5 14.33c.95 1.25 2.03 2.17 3.5 2.17h6"/><path d="M18 13.5l3 3-3 3"/></svg>
+      </button>
+      <button class="action-btn" id="speedBtn" onclick="haptic();toggleSpeed()" aria-label="سرعة التلاوة">1x</button>
+    </div>
+    </div>
+
+  </section>
+
+  <!-- ── SELECTION ROW ── -->
+  <div class="sel-row">
+    <!-- Reciter Card (the icon tiles show on wide landscape screens) -->
+    <div class="sel-card card" role="button" tabindex="0" onclick="haptic();openReciterSheet()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openReciterSheet()}">
+      <span class="sel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><line x1="12" y1="17.5" x2="12" y2="21.5"/><line x1="8.5" y1="21.5" x2="15.5" y2="21.5"/></svg></span>
+      <div class="sel-text">
+        <span class="sel-label" data-i18n="audio_choose_reciter">القارئ</span>
+        <div class="sel-value-wrap"><span class="sel-value" id="reciterSelectBtn" data-i18n="loading">جاري...</span></div>
+      </div>
+      <svg class="sel-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+    <!-- Surah Card -->
+    <div class="sel-card card" role="button" tabindex="0" onclick="haptic();openJuzSheet()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openJuzSheet()}">
+      <span class="sel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5h6a3.5 3.5 0 0 1 3.5 3.5v12a2.5 2.5 0 0 0-2.5-2.5h-7z"/><path d="M21.5 4.5h-6A3.5 3.5 0 0 0 12 8v12a2.5 2.5 0 0 1 2.5-2.5h7z"/></svg></span>
+      <div class="sel-text">
+        <span class="sel-label" data-i18n="audio_choose_surah">السورة</span>
+        <div class="sel-value-wrap"><span class="sel-value" id="juzSelectBtn" data-i18n="loading">جاري...</span></div>
+      </div>
+      <svg class="sel-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+    <!-- Full mushaf download for the current reciter (js/audio-offline.js) -->
+    <div class="sel-card card offl-entry" id="offlineCard" role="button" tabindex="0" data-state="idle"
+         onclick="haptic();AudioOffline.openSheet()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();AudioOffline.openSheet()}">
+      <div class="sel-text">
+        <span class="sel-label" data-i18n="offl_card_label">للاستماع دون اتصال</span>
+        <div class="sel-value-wrap"><span class="sel-value" id="offlineCardText" data-i18n="offl_title">تحميل المصحف كاملاً</span></div>
+      </div>
+      <span class="offl-entry-icon" aria-hidden="true">
+        <svg class="offl-entry-ring" viewBox="0 0 40 40"><circle class="track" cx="20" cy="20" r="17"/><circle class="fill" id="offlineCardRing" cx="20" cy="20" r="17"/></svg>
+        <svg class="offl-entry-dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <svg class="offl-entry-ok" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </span>
+      <svg class="sel-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+  </div>
+
+</div><!-- /.app -->
+
+<audio id="audio" preload="metadata" playsinline></audio>
+
+<!-- Sheet overlay -->
+<div class="sheet-overlay" id="sheetOverlay" onclick="closeAllSheets()"></div>
+
+<!-- Selection Sheet (Reciter / Surah / Favorites) -->
+<div id="selectionSheet" class="bottom-sheet">
+  <div class="sheet-header">
+    <h2 id="selectionSheetTitle">العنوان</h2>
+    <button class="icon-btn" onclick="closeAllSheets()" style="width:36px;height:36px" aria-label="إغلاق" data-i18n-aria="close">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="sheet-content">
+    <div id="searchContainer" class="search-container" style="display:none">
+      <input type="search" id="reciterSearchInput" class="search-input" placeholder="ابحث..." autocomplete="off" enterkeyhint="search" data-i18n-placeholder="audio_search_placeholder">
+    </div>
+    <div class="selection-list" id="selectionList"></div>
+  </div>
+</div>
+
+<!-- Settings Sheet -->
+<div id="settingsSheet" class="bottom-sheet">
+  <div class="drag-handle"></div>
+  <div class="sheet-header">
+    <h2 data-i18n="settings">الإعدادات</h2>
+    <button class="icon-btn" onclick="closeAllSheets()" style="width:36px;height:36px" aria-label="إغلاق" data-i18n-aria="close">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="settings-body">
+
+    <!-- ── LANGUAGE ── (moved here from the header) -->
+    <div class="settings-section">
+      <div class="settings-section-label" data-i18n="nav_language">اللغة</div>
+      <div class="settings-row" id="langRow" onclick="haptic();closeAllSheets();setTimeout(function(){I18n.openLangSheet()},180)">
+        <div class="settings-row-icon" style="background:rgba(16,185,129,.12);color:var(--accent-main)">
+          <div style="width:18px;height:18px;background:currentColor;-webkit-mask:url('../img/translate.svg') no-repeat center/contain;mask:url('../img/translate.svg') no-repeat center/contain;"></div>
+        </div>
+        <div class="settings-row-content">
+          <div class="settings-row-title" id="langRowTitle" dir="auto">اللغة (Language)</div>
+          <div class="settings-row-sub" id="langRowSub">العربية</div>
+        </div>
+        <svg class="settings-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </div>
+    </div>
+
+    <!-- ── PAGE VERSION ── -->
+    <div class="settings-section">
+      <div class="settings-section-label" data-i18n="audio_ui_section">شكل الصفحة</div>
+      <div class="settings-row" id="newUiRow" role="button" tabindex="0" onclick="haptic();useNewAudioUI()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();useNewAudioUI()}">
+        <div class="settings-row-icon" style="background:rgba(16,185,129,.12);color:var(--accent-main)">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+        </div>
+        <div class="settings-row-content">
+          <div class="settings-row-title" data-i18n="audio_ui_new_title">جرّب الشكل الجديد</div>
+          <div class="settings-row-sub" data-i18n="audio_ui_new_sub">تصميم أوضح للاستماع</div>
+        </div>
+        <svg class="settings-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      </div>
+    </div>
+
+    <!-- ── PLAYBACK ── -->
+    <div class="settings-section">
+      <div class="settings-section-label">التشغيل</div>
+      <div class="settings-row" onclick="haptic();toggleAutoPlayUI()">
+        <div class="settings-row-icon" style="background:rgba(16,185,129,.12);color:var(--accent-main)">
+          <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/><line x1="19" y1="3" x2="19" y2="21"/></svg>
+        </div>
+        <div class="settings-row-content">
+          <div class="settings-row-title" data-i18n="audio_autoplay">التشغيل التلقائي</div>
+          <div class="settings-row-sub">الانتقال تلقائياً للسورة التالية</div>
+        </div>
+        <div class="toggle-switch active" id="autoplayToggle"></div>
+      </div>
+      <div class="settings-row" id="continuousRow" onclick="haptic();toggleContinuousUI()">
+        <div class="settings-row-icon" style="background:rgba(16,185,129,.12);color:var(--accent-main)">
+          <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><rect x="12" y="11" width="8" height="5" rx="1"/></svg>
+        </div>
+        <div class="settings-row-content">
+          <div class="settings-row-title" data-i18n="setting_continuous_audio">التشغيل المستمر أثناء التنقل</div>
+          <div class="settings-row-sub" data-i18n="setting_continuous_audio_desc">يستمر الاستماع للقرآن مع مشغّل عائم أثناء تصفح صفحات التطبيق الأخرى</div>
+        </div>
+        <div class="toggle-switch active" id="continuousToggle"></div>
+      </div>
+    </div>
+
+    <!-- ── TOOLS ── -->
+    <div class="settings-section">
+      <div class="settings-section-label">أدوات</div>
+      <div class="settings-row" id="offlineRow" onclick="haptic();AudioOffline.openSheet()">
+        <div class="settings-row-icon" style="background:rgba(16,185,129,.11);color:#10b981">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </div>
+        <div class="settings-row-content">
+          <div class="settings-row-title" data-i18n="offl_title">تحميل المصحف كاملاً</div>
+          <div class="settings-row-sub" id="offlineRowSub">احفظ تلاوة كاملة للاستماع دون اتصال</div>
+        </div>
+        <svg class="settings-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      </div>
+      <div class="settings-row" onclick="haptic();openSheet('timerSheet',false)">
+        <div class="settings-row-icon" style="background:rgba(16,185,129,.11);color:#10b981">
+          <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </div>
+        <div class="settings-row-content">
+          <div class="settings-row-title" data-i18n="audio_sleep_timer">مؤقت النوم</div>
+          <div class="settings-row-sub" id="timerStatusText">إيقاف</div>
+        </div>
+        <div class="timer-badge" id="timerBadge">إيقاف</div>
+        <svg class="settings-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      </div>
+      <div class="settings-row" onclick="haptic();openFavSheet()">
+        <div class="settings-row-icon" style="background:rgba(16,185,129,.11);color:#10b981">
+          <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+        <div class="settings-row-content">
+          <div class="settings-row-title" data-i18n="audio_favorites">المفضلة</div>
+          <div class="settings-row-sub">التلاوات المحفوظة</div>
+        </div>
+        <svg class="settings-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      </div>
+      <div class="settings-row" onclick="haptic();appNavigate('about.html')">
+        <div class="settings-row-icon" style="background:rgba(16,185,129,.11);color:var(--accent-main)">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="settings-row-content">
+          <div class="settings-row-title" data-i18n="audio_about">عن التطبيق</div>
+          <div class="settings-row-sub">الإصدار والمطوّر</div>
+        </div>
+        <svg class="settings-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      </div>
+    </div>
+
+    <!-- ── DANGER ── -->
+    <div class="settings-section">
+      <div class="settings-row settings-row-danger" onclick="haptic();openClearCacheModal()">
+        <div class="settings-row-icon" style="background:rgba(239,68,68,.11);color:var(--danger)">
+          <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </div>
+        <div class="settings-row-content">
+          <div class="settings-row-title" data-i18n="audio_clear_cache">مسح الذاكرة المؤقتة</div>
+          <div class="settings-row-sub">حذف التفضيلات وآخر مقطع</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Full mushaf download (js/audio-offline.js renders the body) -->
+<div id="offlineSheet" class="bottom-sheet">
+  <div class="drag-handle"></div>
+  <div class="sheet-header">
+    <h2 data-i18n="offl_title">تحميل المصحف كاملاً</h2>
+    <button class="icon-btn" onclick="openSheet('settingsSheet',true)" style="width:36px;height:36px" aria-label="إغلاق" data-i18n-aria="close">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="settings-body" id="offlineBody"></div>
+</div>
+
+<!-- Sleep Timer Sheet -->
+<div id="timerSheet" class="bottom-sheet">
+  <div class="sheet-header">
+    <h2 data-i18n="audio_sleep_title">مؤقت النوم</h2>
+    <button class="icon-btn" onclick="openSheet('settingsSheet',true)" style="width:36px;height:36px" aria-label="الإعدادات" data-i18n-aria="settings">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="sheet-content" style="align-items:center;justify-content:center">
+    <div class="timer-view-wrapper">
+      <div class="roller-picker" id="rollerPicker">
+        <div class="picker-highlight"></div>
+        <div class="picker-col" id="h-picker" onscroll="onPickerScroll('h-picker')"></div>
+        <span class="picker-colon">:</span>
+        <div class="picker-col" id="m-picker" onscroll="onPickerScroll('m-picker')"></div>
+        <span class="picker-colon">:</span>
+        <div class="picker-col" id="s-picker" onscroll="onPickerScroll('s-picker')"></div>
+      </div>
+      <div class="active-timer-display" id="activeTimerDisplay">00:00:00</div>
+      <div class="timer-grid" id="timerGrid">
+        <button class="timer-preset-btn" onclick="haptic();setPresetTimer(1)"><span>1</span><small>min</small></button>
+        <button class="timer-preset-btn" onclick="haptic();setPresetTimer(3)"><span>3</span><small>min</small></button>
+        <button class="timer-preset-btn" onclick="haptic();setPresetTimer(5)"><span>5</span><small>min</small></button>
+        <button class="timer-preset-btn" onclick="haptic();setPresetTimer(10)"><span>10</span><small>min</small></button>
+        <button class="timer-preset-btn" onclick="haptic();setPresetTimer(15)"><span>15</span><small>min</small></button>
+        <button class="timer-preset-btn" onclick="haptic();setPresetTimer(30)"><span>30</span><small>min</small></button>
+      </div>
+      <div style="display:flex;gap:18px;align-items:center;margin-top:8px">
+        <button class="icon-btn" style="background:var(--list-hover);width:50px;height:50px;border-radius:50%" onclick="haptic();cancelSleepTimer()" aria-label="إلغاء المؤقت" data-i18n-aria="radio_sleep_cancel">
+          <svg viewBox="0 0 24 24" width="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><polyline points="3 3 3 8 8 8"/></svg>
+        </button>
+        <button class="play-pause-btn" style="width:68px;height:68px" onclick="haptic();startCustomTimer()">
+          <svg viewBox="0 0 24 24" width="28" fill="currentColor" id="timerPlayIcon"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <button class="icon-btn" style="background:var(--list-hover);width:50px;height:50px;border-radius:50%" onclick="haptic();closeAllSheets()" aria-label="إغلاق" data-i18n-aria="close">
+          <svg viewBox="0 0 24 24" width="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mini Player -->
+<div id="miniPlayer" class="mini">
+  <div class="mini-progress-line" id="miniProgressLine"></div>
+  <div class="mini-info" onclick="haptic();window.scrollTo({top:0,behavior:'smooth'})">
+    <div class="mini-surah" id="miniSurah"></div>
+    <div class="mini-reciter" id="miniReciter"></div>
+  </div>
+  <div class="mini-controls">
+    <button class="mini-skip" onclick="haptic();playPrevTrack()">
+      <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+    </button>
+    <button class="mini-play-btn" id="miniPlayBtn" onclick="event.stopPropagation();haptic();togglePlay()" aria-label="تشغيل / إيقاف">
+      <svg id="miniPlayIcon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      <svg id="miniPauseIcon" viewBox="0 0 24 24" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+    </button>
+    <button class="mini-skip" onclick="haptic();playNextTrack(true)">
+      <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+    </button>
+  </div>
+</div>
+
+<script src="../js/back-close.js"></script>
+<script src="../js/reciter-prefs.js"></script>
+<script src="../js/continuous-player.js"></script>
+<script>
+// ============================================================
+//  UTILS
+// ============================================================
+function haptic(){if(navigator.vibrate)navigator.vibrate(40)}
+
+let toastTimeout;
+function showToast(msg,duration=2500,showProgress=false,isError=false){
+  clearTimeout(toastTimeout);
+  const toast=document.getElementById('toast');
+  toast.classList.toggle('error',!!isError);
+  const toastText=document.getElementById('toastText');
+  const progressBar=document.getElementById('downloadProgressBar');
+  toastText.innerHTML=msg;
+  progressBar.style.display=showProgress?'block':'none';
+  if(!showProgress)document.getElementById('downloadProgressFill').style.width='0%';
+  toast.classList.add('show');
+  if(duration>0){toastTimeout=setTimeout(()=>toast.classList.remove('show'),duration)}
+}
+
+// ============================================================
+//  CUSTOM ALERTS
+// ============================================================
+function openClearCacheModal(){
+  const m=document.getElementById('clearCacheModal');
+  if(m.classList.contains('active'))return;
+  m.classList.add('active');
+  if(window.BackClose)BackClose.opened(()=>m.classList.remove('active'));
+}
+function closeClearCacheModal(){
+  const m=document.getElementById('clearCacheModal');
+  if(m.classList.contains('active')&&window.BackClose)BackClose.closed();
+  m.classList.remove('active');
+}
+function executeClearCache(){
+  closeClearCacheModal();
+  localStorage.removeItem('lastTrack');localStorage.removeItem('lastSurah');
+  localStorage.removeItem('lastReciter');localStorage.removeItem('favorites');localStorage.removeItem('favReciters');
+  showToast(t('audio_clear_cache_success'));
+  setTimeout(()=>location.reload(),1500);
+}
+
+// ============================================================
+//  BOTTOM SHEETS
+// ============================================================
+function openSheet(id,enableDrag=false){
+  const overlay=document.getElementById('sheetOverlay');
+  const wasOpen=overlay.classList.contains('active');
+  overlay.classList.add('active');
+  document.querySelectorAll('.bottom-sheet').forEach(s=>{s.style.transform='';s.classList.remove('active')});
+  const sheet=document.getElementById(id);
+  sheet.classList.add('active');
+  if(enableDrag)attachSheetDrag(id);
+  if(!wasOpen&&window.BackClose)BackClose.opened(hideAllSheets);
+}
+function hideAllSheets(){
+  document.getElementById('sheetOverlay').classList.remove('active');
+  document.querySelectorAll('.bottom-sheet').forEach(s=>{s.style.transform='';s.classList.remove('active')});
+}
+function closeAllSheets(){
+  if(document.getElementById('sheetOverlay').classList.contains('active')&&window.BackClose)BackClose.closed();
+  hideAllSheets();
+}
+function attachSheetDrag(sheetId){
+  const sheet=document.getElementById(sheetId);
+  if(!sheet||sheet.dataset.dragInit)return;
+  let startY=0,currentY=0;
+  sheet.addEventListener('touchstart',e=>{
+    const content=sheet.querySelector('.sheet-content');
+    if(content&&content.contains(e.target)&&content.scrollTop>0)return;
+    startY=e.touches[0].clientY;sheet.style.transition='none';
+  },{passive:false});
+  sheet.addEventListener('touchmove',e=>{
+    if(!startY)return;
+    currentY=e.touches[0].clientY;
+    const diff=currentY-startY;
+    if(diff>0){e.preventDefault();sheet.style.transform=`translateY(${diff}px)`}
+  },{passive:false});
+  sheet.addEventListener('touchend',()=>{
+    if(!startY)return;
+    sheet.style.transition='transform .4s cubic-bezier(.2,.9,.4,1.1)';
+    if(currentY&&(currentY-startY>80)){closeAllSheets()}
+    else{sheet.style.transform='translateY(0)'}
+    startY=0;currentY=0;
+  });
+  sheet.dataset.dragInit='true';
+}
+
+// ============================================================
+//  SETTINGS & THEME
+// ============================================================
+let isAutoPlay=localStorage.getItem('audioAutoPlay')!=='false';
+
+function applySettingsUI(){
+  let savedTheme=localStorage.getItem('themeMode')||'light';
+  document.documentElement.setAttribute('data-theme',savedTheme);
+  updateThemeIcon(savedTheme);
+  document.getElementById('autoplayToggle').classList.toggle('active',isAutoPlay);
+  if(window.ZadShell){
+    document.getElementById('continuousToggle').classList.toggle('active',ZadShell.enabled());
+    if(!ZadShell.available)document.getElementById('continuousRow').style.display='none';
+  }
+}
+function updateThemeIcon(theme){
+  const b=document.getElementById('themeBtn');
+  if(b)b.setAttribute('data-t',['light','dark','sepia'].includes(theme)?theme:'light');
+}
+function setTheme(theme){
+  document.documentElement.setAttribute('data-theme',theme);
+  localStorage.setItem('themeMode',theme);
+  updateThemeIcon(theme);
+}
+function toggleThemeUI(){
+  const themes=['light','dark','sepia'];
+  const cur=document.documentElement.getAttribute('data-theme')||'light';
+  setTheme(themes[(themes.indexOf(cur)+1)%themes.length]);
+}
+function toggleContinuousUI(){
+  const on=!ZadShell.enabled();
+  try{localStorage.setItem(ZadShell.KEY,on?'true':'false')}catch(e){}
+  document.getElementById('continuousToggle').classList.toggle('active',on);
+}
+function toggleAutoPlayUI(){
+  isAutoPlay=!isAutoPlay;
+  localStorage.setItem('audioAutoPlay',isAutoPlay);
+  document.getElementById('autoplayToggle').classList.toggle('active',isAutoPlay);
+  showToast(isAutoPlay?t('audio_autoplay_enabled'):t('audio_autoplay_disabled'));
+}
+
+// ============================================================
+//  SLEEP TIMER
+// ============================================================
+let sleepTimerId=null,sleepCountdownId=null,sleepEndTime=0;
+function initPicker(id,max){
+  const col=document.getElementById(id);
+  let html='<div class="picker-space"></div>';
+  for(let i=0;i<=max;i++)html+=`<div class="picker-item" id="${id}-item-${i}">${i.toString().padStart(2,'0')}</div>`;
+  html+='<div class="picker-space"></div>';
+  col.innerHTML=html;
+  document.getElementById(`${id}-item-0`).classList.add('active');
+}
+function onPickerScroll(id){
+  const col=document.getElementById(id);
+  const index=Math.round(col.scrollTop/60);
+  col.querySelectorAll('.picker-item').forEach(el=>el.classList.remove('active'));
+  const activeItem=document.getElementById(`${id}-item-${index}`);
+  if(activeItem)activeItem.classList.add('active');
+}
+function setPresetTimer(mins){
+  document.getElementById('h-picker').scrollTo({top:0,behavior:'smooth'});
+  document.getElementById('m-picker').scrollTo({top:mins*60,behavior:'smooth'});
+  document.getElementById('s-picker').scrollTo({top:0,behavior:'smooth'});
+}
+function startCustomTimer(){
+  const h=Math.round(document.getElementById('h-picker').scrollTop/60);
+  const m=Math.round(document.getElementById('m-picker').scrollTop/60);
+  const s=Math.round(document.getElementById('s-picker').scrollTop/60);
+  const ms=((h*3600)+(m*60)+s)*1000;
+  if(ms<=0)return showToast(t('audio_timer_pick_time'));
+  cancelSleepTimer(false);
+  sleepEndTime=Date.now()+ms;
+  updateTimerDisplay();
+  sleepCountdownId=setInterval(updateTimerDisplay,1000);
+  sleepTimerId=setTimeout(()=>{audio.pause();cancelSleepTimer(false);showToast(t('audio_timer_stopped'))},ms);
+  let totalMins=Math.round(ms/60000);
+  const activeTxt=t('audio_timer_active',{n:totalMins});
+  document.getElementById('timerStatusText').innerText=activeTxt;
+  const tb=document.getElementById('timerBadge');if(tb){tb.textContent=totalMins+'د';tb.classList.add('timer-on')}
+  showToast(t('audio_timer_started',{n:totalMins}));
+  document.getElementById('rollerPicker').style.display='none';
+  document.getElementById('timerGrid').style.display='none';
+  document.getElementById('activeTimerDisplay').style.display='block';
+  document.getElementById('timerPlayIcon').innerHTML='<rect x="6" y="6" width="12" height="12"/>';
+}
+function cancelSleepTimer(showMsg=true){
+  if(sleepTimerId)clearTimeout(sleepTimerId);
+  if(sleepCountdownId)clearInterval(sleepCountdownId);
+  sleepTimerId=null;sleepCountdownId=null;sleepEndTime=0;
+  document.getElementById('timerStatusText').innerText=t('audio_timer_off');
+  const tb2=document.getElementById('timerBadge');if(tb2){tb2.textContent='إيقاف';tb2.classList.remove('timer-on')}
+  document.getElementById('rollerPicker').style.display='flex';
+  document.getElementById('timerGrid').style.display='grid';
+  document.getElementById('activeTimerDisplay').style.display='none';
+  document.getElementById('timerPlayIcon').innerHTML='<polygon points="5 3 19 12 5 21 5 3"/>';
+  if(showMsg)showToast(t('audio_timer_cancelled'));
+}
+function updateTimerDisplay(){
+  if(!sleepEndTime)return;
+  const remaining=Math.max(0,sleepEndTime-Date.now());
+  if(remaining===0){cancelSleepTimer(false);return}
+  const h=Math.floor(remaining/3600000);
+  const m=Math.floor((remaining%3600000)/60000);
+  const s=Math.floor((remaining%60000)/1000);
+  document.getElementById('activeTimerDisplay').innerText=
+    `${h.toString().padStart(2,'0')} : ${m.toString().padStart(2,'0')} : ${s.toString().padStart(2,'0')}`;
+}
+
+// ============================================================
+//  TICKER HELPERS
+// ============================================================
+function setHeroTicker(text){
+  const el=document.getElementById('nowSurah');if(!el)return;
+  el.classList.remove('ticker-active');
+  el.style.removeProperty('--ticker-dur');
+  el.textContent=text;el.dataset.text=text;
+  requestAnimationFrame(()=>{
+    const wrap=el.parentElement;if(!wrap)return;
+    if(el.scrollWidth>wrap.offsetWidth+2){
+      const sep='        ';
+      el.textContent=text+sep+text+sep;
+      const dur=Math.max(5,el.scrollWidth/80);
+      el.style.setProperty('--ticker-dur',dur.toFixed(1)+'s');
+      el.classList.add('ticker-active');
+    }
+  });
+}
+
+// The wide layout: the title wraps (two lines at most) instead of scrolling;
+// switching into or out of that layout lays the titles out again.
+window.addEventListener('playerlayoutchange',()=>{const el=document.getElementById('nowSurah');if(el&&el.dataset.text)setHeroTicker(el.dataset.text)});
+// The header layout button: the wide two-column layout and the vertical one.
+// It first tries to turn the screen (allowed in the installed app and in full
+// screen); if the screen can't turn, the layout switches in place when the
+// screen is wide enough for two columns, otherwise it asks to turn the device.
+function syncLayoutBtn(){const b=document.getElementById('layoutBtn');if(b&&window.zadLayout)b.setAttribute('aria-pressed',zadLayout.isWide()?'true':'false')}
+function waitWide(ms){return new Promise(done=>{const t0=Date.now();(function check(){if(zadLayout.fits()||Date.now()-t0>ms)return done(zadLayout.fits());setTimeout(check,100)})()})}
+async function toggleLayout(){
+  if(!window.zadLayout)return;
+  const toWide=!zadLayout.isWide();
+  let turned=false;
+  try{
+    if(screen.orientation&&screen.orientation.lock){
+      await Promise.race([screen.orientation.lock(toWide?'landscape':'portrait'),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),1500))]);
+      turned=true;
+    }
+  }catch(e){/* not allowed here (a browser tab) or not supported */}
+  // too narrow for two columns: only if the screen really turned (a lock can
+  // succeed without the screen turning)
+  if(toWide&&!(zadLayout.fits()||(turned&&await waitWide(1200)))){showToast(t('player_rotate_hint'));return}
+  zadLayout.set(toWide?'wide':'tall');
+  syncLayoutBtn();
+}
+window.addEventListener('playerlayoutchange',syncLayoutBtn);
+syncLayoutBtn();
+// The reciter under the art (wide landscape screens): a copy of #nowReciter,
+// kept in step wherever the name is set.
+(function(){
+  const src=document.getElementById('nowReciter'),cap=document.querySelector('.art-caption');
+  if(!src||!cap)return;
+  const sync=()=>{cap.textContent=src.textContent};
+  sync();new MutationObserver(sync).observe(src,{childList:true,characterData:true,subtree:true});
+})();
+function setSelTicker(elId,text){
+  const el=document.getElementById(elId);if(!el)return;
+  el.classList.remove('ticker-active');
+  el.style.removeProperty('--ticker-dur');
+  el.textContent=text;
+  if(elId==='reciterSelectBtn'||elId==='juzSelectBtn')return;
+  requestAnimationFrame(()=>{
+    const wrap=el.parentElement;if(!wrap)return;
+    if(el.scrollWidth>wrap.offsetWidth+2){
+      const sep='      ';
+      el.textContent=text+sep+text+sep;
+      const dur=Math.max(4,el.scrollWidth/70);
+      el.style.setProperty('--ticker-dur',dur.toFixed(1)+'s');
+      el.classList.add('ticker-active');
+    }
+  });
+}
+
+// ============================================================
+//  VISUAL HELPERS (new in audio3)
+// ============================================================
+// r: the reciter now showing (defaults to the selected one)
+function updateVisuals(reciterDisp,juzDisp,r){
+  setAlbumArt(r!==undefined?r:appData.reciters[selectedReciterIndex]);
+}
+
+// Album art: the reciter's photo (`photo` in json/audio-*.json: a square
+// WebP in images/reciters/, path from the site root), with the default disc
+// art when a reciter has none or the photo can't be loaded.
+const DEFAULT_ART='../images/album.png';
+const albumArt=document.getElementById('albumArt');
+let artWanted='';  // photo URL asked for ('' = default art)
+let artShown='';   // photo URL actually loaded and on screen
+function setAlbumArt(r){
+  const want=r&&r.photo?new URL('../'+r.photo,location.href).href:'';
+  if(want===artWanted)return;
+  artWanted=want;artShown='';
+  albumArt.classList.toggle('is-photo',!!want);
+  albumArt.src=want||DEFAULT_ART;
+  setMediaArtwork();
+}
+albumArt.addEventListener('load',()=>{
+  artShown=artWanted&&albumArt.classList.contains('is-photo')?albumArt.src:'';
+  setMediaArtwork();syncIsland();
+});
+albumArt.addEventListener('error',()=>{
+  if(!albumArt.classList.contains('is-photo'))return;
+  // keep artWanted so the same reciter doesn't retry on every track
+  albumArt.classList.remove('is-photo');albumArt.src=DEFAULT_ART;
+});
+function mediaArtwork(){
+  return artShown?[{src:artShown,sizes:'320x320',type:'image/webp'}]:[{src:'../icons/icon_512.png',sizes:'512x512',type:'image/png'}];
+}
+function setMediaArtwork(){
+  if(!('mediaSession'in navigator)||!navigator.mediaSession.metadata)return;
+  try{navigator.mediaSession.metadata.artwork=mediaArtwork()}catch(e){}
+}
+
+function triggerMandalaChange(){
+  const mc=document.getElementById('mandalaContainer');
+  if(!mc)return;
+  mc.classList.remove('track-change');
+  void mc.offsetWidth; // reflow
+  mc.classList.add('track-change');
+  setTimeout(()=>mc.classList.remove('track-change'),700);
+}
+
+function updateMiniProgress(){
+  if(!audio.duration)return;
+  const pct=(audio.currentTime/audio.duration)*100;
+  const line=document.getElementById('miniProgressLine');
+  if(line)line.style.width=pct+'%';
+}
+
+// ============================================================
+//  APP DATA & LOGIC (identical to audio.html)
+// ============================================================
+let appData={reciters:[]},selectedReciterIndex=0,currentJuzData=[],selectedJuzIndex=0,
+    currentTrackUrl='',isShuffle=false,isRepeat=false;
+let errorRetryCount=0,currentSpeedIndex=1;
+const speeds=[0.75,1,1.25,1.5,2];
+// autoAdvancing: the current track was reached by continuous playback
+// (previous one ended). Only then may a broken track be skipped — a track
+// the user picked themselves shows an inline error with retry instead of
+// silently jumping to another surah.
+let autoAdvancing=false;
+const audio=document.getElementById('audio');
+const reciterSelectBtn=document.getElementById('reciterSelectBtn');
+const juzSelectBtn=document.getElementById('juzSelectBtn');
+
+const surahNames=["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الإنفطار","المطففين","الإنشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
+
+function reciterDisplay(r){return r?(window.I18n?I18n.name('reciters',r.id,r.name):r.name):''}
+function reciterShortDisplay(r){
+  if(!r)return'';
+  let name=window.I18n?I18n.name('reciters',r.id,r.name):r.name;
+  // A reciter can carry its own short label («أحمد نصر»); used while the name is still the Arabic one.
+  if(r.shortName&&name===r.name)return r.shortName;
+  if(!name.includes('('))return name;
+  let main=name.split('(')[0].trim();
+  let suffix=name.split('(')[1].replace(')','').trim();
+  let simp={'المصحف الجديد':'جديد','المصحف المعلم':'معلم','رواية ورش':'ورش'};
+  let ss=simp[suffix]||suffix;
+  let words=main.split(' ');
+  let surname=words.filter(w=>/^ال/.test(w)).pop()||words[0];
+  return surname+' - '+ss;
+}
+function juzDisplay(j){
+  if(!j)return'';
+  if(j.number&&window.I18n)return j.number+' - '+I18n.name('surahs',j.number,j.originalName||j.name);
+  return j.name;
+}
+
+// Reciter order and favourite reciters live in js/reciter-prefs.js (shared with audio-new.html).
+function placeTopReciters(){ReciterPrefs.placeTop(appData.reciters)}
+function readFavReciters(){return ReciterPrefs.readFav()}
+function toggleFavReciter(id){return ReciterPrefs.toggleFav(id)}
+
+async function loadMultipleJSONs(){
+  try{
+    for(let i=1;i<=20;i++){
+      let fileNum=i<10?'0'+i:i;let res;
+      try{res=await fetch(`../json/audio-${fileNum}.json`)}
+      catch(_){break}
+      if(!res.ok)break;
+      let data=await res.json();
+      if(data&&data.reciters)appData.reciters.push(...data.reciters);
+    }
+    if(appData.reciters.length>0){
+      placeTopReciters();
+      initData();
+      if(window.AudioOffline)AudioOffline.init({
+        reciters:()=>appData.reciters,
+        tracksFor:tracksForReciter,
+        nameOf:reciterDisplay,
+        currentIndex:()=>selectedReciterIndex,
+        onChange:updateOfflineRow,
+        openReciter:openSavedReciter
+      });
+      // Opened from the download center (?download=1): straight to the download sheet.
+      if(window.AudioOffline&&new URLSearchParams(location.search).get('download')==='1')setTimeout(()=>AudioOffline.openSheet(),400);
+    }
+    else throw new Error('No data');
+  }catch(e){reciterSelectBtn.textContent=t('audio_load_error')}
+}
+
+// «المصحف الجديد» used to be 60 multi-surah tracks (GitHub release, often
+// unreachable); it is now one file per surah. A saved track from the old
+// list (last played, favourites) resumes at the first surah of that track
+// still in the new list. Index = old track number.
+const MINSHAWI_NEW_OLD_TRACK_SURAH=[0,1,2,2,2,2,2,3,3,3,4,4,4,5,5,5,6,6,7,7,7,8,9,9,10,11,11,12,12,14,16,17,17,18,19,20,22,0,25,25,26,27,28,30,32,0,36,37,39,40,41,43,46,49,53,56,59,64,68,73,79,88];
+function upgradedTrack(u){
+  const m=/\/al-minshawy-new\/(\d+)\.mp3$/.exec(u||'');
+  if(!m)return null;
+  const s=MINSHAWI_NEW_OLD_TRACK_SURAH[+m[1]];
+  const r=appData.reciters.find(x=>x.id==='minshawi_new');
+  return (s&&r&&(r.items||[]).find(i=>surahNum(i)===s))||null;
+}
+
+function initData(){
+  if(appData.reciters.length===0)return;
+  let lastTrack=localStorage.getItem('lastTrack');
+  const moved=upgradedTrack(lastTrack);
+  if(moved){lastTrack=moved.url;localStorage.setItem('lastTrack',lastTrack);localStorage.setItem('lastSurah',moved.name)}
+  // a reciter merged into another entry (js/reciter-prefs.js): the same surah of the kept one
+  const mergedTo=window.ReciterPrefs&&ReciterPrefs.movedUrl(lastTrack);
+  if(mergedTo){lastTrack=mergedTo;localStorage.setItem('lastTrack',lastTrack)}
+  let fi=-1;
+  if(lastTrack&&lastTrack.startsWith('http')){
+    fi=appData.reciters.findIndex(r=>{
+      if(r.type==='surah')return lastTrack.startsWith(r.baseUrl);
+      if(r.items)return r.items.some(i=>i.url===lastTrack);
+      return false;
+    });
+    if(fi!==-1)selectedReciterIndex=fi;
+  }
+  const rd=reciterShortDisplay(appData.reciters[selectedReciterIndex]);
+  setSelTicker('reciterSelectBtn',rd);
+  buildJuzData();
+  // Only restore a track that is still in the lists: a link that was removed
+  // would otherwise play under whichever reciter happens to be first.
+  const fj=fi!==-1?currentJuzData.findIndex(j=>j.url===lastTrack):-1;
+  if(fj!==-1){
+    selectedJuzIndex=fj;setSelTicker('juzSelectBtn',juzDisplay(currentJuzData[fj]));
+    currentTrackUrl=lastTrack;audio.src=lastTrack;
+    const rd2=reciterDisplay(appData.reciters[selectedReciterIndex]);
+    const jd=juzDisplay(currentJuzData[fj]);
+    setHeroTicker(jd);
+    document.getElementById('nowReciter').innerText=rd2;
+    document.getElementById('miniSurah').innerText=jd;
+    document.getElementById('miniReciter').innerText=rd2;
+    updateVisuals(rd2,jd);
+    checkFavStatus();
+  }else{prepareTrack(false,false)}
+}
+
+// Every track of a reciter, in order (also used by the full-mushaf download).
+function tracksForReciter(reciter){
+  if(!reciter)return [];
+  let arrayData=reciter.items||reciter.juz;
+  if((reciter.type==='juz'||reciter.type==='custom'||!reciter.type)&&arrayData)return arrayData;
+  const out=[];
+  if(reciter.type==='surah'){
+    surahNames.forEach((name,index)=>{
+      let num=index+1;
+      // missing: surahs the host only has as a broken/cut-off file
+      if(reciter.missing&&reciter.missing.includes(num))return;
+      let sn=num<10?'00'+num:num<100?'0'+num:num;
+      // overrides: per-surah URL for the odd file a host names differently
+      const url=(reciter.overrides&&reciter.overrides[sn])||reciter.baseUrl+sn+'.mp3';
+      out.push({name:`${num} - سورة ${name}`,url,originalName:'سورة '+name,number:num});
+    });
+  }
+  return out;
+}
+function updateOfflineRow(){
+  if(!window.AudioOffline)return;
+  const el=document.getElementById('offlineRowSub');
+  if(el)el.textContent=AudioOffline.summary(selectedReciterIndex);
+  // the card under the reciter / surah selectors
+  const card=document.getElementById('offlineCard');
+  if(!card)return;
+  const st=AudioOffline.cardState(selectedReciterIndex);
+  card.dataset.state=st.state;
+  const txt=document.getElementById('offlineCardText');
+  if(txt&&st.text)txt.textContent=st.text;
+  const ring=document.getElementById('offlineCardRing');
+  if(ring)ring.style.strokeDashoffset=(106.8*(1-st.pct/100)).toFixed(1);
+}
+function buildJuzData(){
+  currentJuzData=tracksForReciter(appData.reciters[selectedReciterIndex]);
+  updateOfflineRow();
+  // Sync strip badge
+  const dlsCount=document.getElementById('dlsCount');
+  if(dlsCount)dlsCount.textContent=currentJuzData.length?currentJuzData.length+' ملف':'—';
+}
+
+// Arabic-insensitive matching: ignores tashkeel, hamza forms, ة/ه, ى/ي,
+// tatweel and spaces — so "عبد الباسط" finds "عبدالباسط" and "الاسراء"
+// finds "الإسراء".
+function normAr(s){
+  return String(s||'').toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+    .replace(/[\s\-_()·.،,]+/g,'');
+}
+// floppy disk: "saved on this device"
+const FAV_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z"/></svg>';
+const SAVED_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11.2L21 7.8V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 3v4.2a1.3 1.3 0 0 0 1.3 1.3h5.4A1.3 1.3 0 0 0 16 7.2V3"/><path d="M13.4 4.9v1.7"/><path d="M7 21v-5.2A1.3 1.3 0 0 1 8.3 14.5h7.4a1.3 1.3 0 0 1 1.3 1.3V21"/></svg>';
+function makeSelRow({num,title,sub,active,saved,fav,onFav,onPick}){
+  const div=document.createElement('div');
+  div.className='selection-item'+(active?' active':'');
+  div.setAttribute('role','option');div.tabIndex=0;
+  if(active)div.setAttribute('aria-selected','true');
+  if(num!=null){const n=document.createElement('span');n.className='sel-num';n.textContent=num;div.appendChild(n)}
+  const main=document.createElement('div');main.className='sel-main';
+  const ti=document.createElement('span');ti.className='sel-title';ti.textContent=title;main.appendChild(ti);
+  if(sub){const su=document.createElement('span');su.className='sel-sub';su.textContent=sub;main.appendChild(su)}
+  div.appendChild(main);
+  if(onFav){
+    const fb=document.createElement('button');fb.type='button';fb.className='sel-fav'+(fav?' on':'');
+    const label=t(fav?'audio_reciter_fav_remove':'audio_reciter_fav_add');
+    fb.setAttribute('aria-pressed',fav?'true':'false');fb.setAttribute('aria-label',label);fb.title=label;
+    fb.innerHTML=FAV_ICON;
+    fb.onclick=e=>{e.stopPropagation();haptic();onFav()};
+    fb.onkeydown=e=>e.stopPropagation();   // Enter / Space on the star must not pick the row
+    div.appendChild(fb);
+  }
+  if(saved){
+    const sv=document.createElement('span');sv.className='sel-saved';
+    sv.setAttribute('role','img');sv.setAttribute('aria-label',t('offl_saved_badge'));sv.title=t('offl_saved_badge');
+    sv.innerHTML=SAVED_ICON;div.appendChild(sv);
+  }
+  const eq=document.createElement('span');eq.className='sel-eq';eq.setAttribute('aria-hidden','true');eq.innerHTML='<i></i><i></i><i></i>';div.appendChild(eq);
+  div.onclick=onPick;
+  div.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onPick()}};
+  return div;
+}
+function reciterSubtitle(r){
+  if(r.type==='surah')return t('audio_n_surahs',{n:114-(r.missing||[]).length});
+  const n=(r.items||r.juz||[]).length;
+  return r.type==='juz'?t('audio_n_parts',{n}):t('audio_n_clips',{n});
+}
+function setSheetTitle(text,count){
+  const h=document.getElementById('selectionSheetTitle');
+  h.textContent=text;
+  if(count!=null){const c=document.createElement('span');c.className='sheet-count';c.textContent=count;h.appendChild(c)}
+}
+function emptyRow(){return `<div class="selection-item" style="justify-content:center">${t('audio_no_results')}</div>`}
+
+// Make reciter `oi` the current one, keeping the same surah where it has it.
+function selectReciter(oi){
+  const r=appData.reciters[oi];if(!r)return;
+  selectedReciterIndex=oi;
+  setSelTicker('reciterSelectBtn',reciterShortDisplay(r));
+  errorRetryCount=0;
+  let prevJuzName=currentJuzData[selectedJuzIndex]?.name,prevNum=surahNum(currentJuzData[selectedJuzIndex]);
+  buildJuzData();
+  let ni=currentJuzData.findIndex(j=>j.name===prevJuzName);
+  // keep the same surah across reciters even when the labels differ
+  if(ni===-1&&prevNum)ni=currentJuzData.findIndex(j=>surahNum(j)===prevNum);
+  selectedJuzIndex=ni!==-1?ni:0;
+  setSelTicker('juzSelectBtn',juzDisplay(currentJuzData[selectedJuzIndex]));
+}
+// From «المصاحف المحفوظة»: switch the player to that reciter and show its tracks.
+function openSavedReciter(oi){
+  haptic();
+  if(oi!==selectedReciterIndex){selectReciter(oi);prepareTrack(false,false)}   // load, don't play: the listener picks a surah
+  openJuzSheet();
+}
+function renderReciterList(filterText=''){
+  const list=document.getElementById('selectionList');list.innerHTML='';
+  const q=normAr(filterText);
+  const filtered=[];
+  appData.reciters.forEach((r,oi)=>{if(!q||normAr(r.name).includes(q)||normAr(reciterDisplay(r)).includes(q)||normAr(r.englishName).includes(q))filtered.push([r,oi])});
+  if(filtered.length===0){list.innerHTML=emptyRow();return}
+  // recitations saved for offline listening come first (stable: the rest keep their order)
+  const isSaved=r=>!!(window.AudioOffline&&AudioOffline.isReciterSaved(r));
+  const savedSet=new Set(filtered.filter(([r])=>isSaved(r)).map(([,oi])=>oi));
+  // starred reciters first, then saved ones; each group keeps the list's order
+  const favIds=readFavReciters(),isFav=r=>favIds.has(String(r.id));
+  filtered.sort((a,b)=>(isFav(b[0])-isFav(a[0]))||(savedSet.has(b[1])-savedSet.has(a[1])));
+  const frag=document.createDocumentFragment();
+  filtered.forEach(([r,oi])=>{
+    const pick=()=>{haptic();selectReciter(oi);closeAllSheets();prepareTrack(true)};
+    const onFav=()=>{const top=list.scrollTop;toggleFavReciter(r.id);renderReciterList(filterText);list.scrollTop=top};
+    frag.appendChild(makeSelRow({title:reciterDisplay(r),sub:reciterSubtitle(r),active:oi===selectedReciterIndex,saved:savedSet.has(oi),fav:isFav(r),onFav,onPick:pick}));
+  });
+  list.appendChild(frag);
+}
+
+// One search listener for the shared sheet (the old code added a new one on
+// every open and never removed it, so they piled up).
+let sheetMode=null;
+document.getElementById('reciterSearchInput').addEventListener('input',e=>{
+  if(sheetMode==='reciter')renderReciterList(e.target.value);
+  else if(sheetMode==='juz')renderJuzList(e.target.value);
+});
+document.getElementById('reciterSearchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
+
+function openReciterSheet(){
+  if(appData.reciters.length===0)return;
+  sheetMode='reciter';
+  setSheetTitle(t('audio_choose_reciter_sheet'),appData.reciters.length);
+  document.getElementById('searchContainer').style.display='block';
+  const si=document.getElementById('reciterSearchInput');si.value='';
+  renderReciterList('');
+  openSheet('selectionSheet',false);
+  setTimeout(()=>{const a=document.getElementById('selectionList').querySelector('.active');if(a)a.scrollIntoView({behavior:'smooth',block:'center'})},100);
+}
+
+function juzTitle(j){
+  // number goes in the badge, so show the bare (localized) surah name
+  if(j.number&&window.I18n)return I18n.name('surahs',j.number,j.originalName||j.name);
+  if(j.number&&j.originalName)return j.originalName;
+  const d=juzDisplay(j);
+  return LEAD_NUM.test(d)?d.replace(LEAD_NUM,''):d;
+}
+// Custom lists name items "4 - سورة النساء": use that number for the badge
+// (instead of the list position) and drop it from the title.
+const LEAD_NUM=/^(\d+)\s*-\s*/;
+function surahNum(j){if(j&&j.number)return j.number;const m=LEAD_NUM.exec((j&&j.name)||'');return m?+m[1]:null}
+function itemNum(j,oi){return surahNum(j)||oi+1}
+function renderJuzList(filterText=''){
+  const list=document.getElementById('selectionList');list.innerHTML='';
+  const raw=String(filterText).trim();
+  const q=normAr(raw);
+  const isNum=/^\d+$/.test(raw);
+  const filtered=[];
+  currentJuzData.forEach((j,oi)=>{
+    const num=itemNum(j,oi);
+    if(!q||(isNum&&String(num)===raw)||normAr(j.name).includes(q)||normAr(juzDisplay(j)).includes(q))filtered.push([j,oi,num]);
+  });
+  if(filtered.length===0){list.innerHTML=emptyRow();return}
+  if(isNum)filtered.sort((a,b)=>(String(b[2])===raw)-(String(a[2])===raw)); // exact number first
+  const frag=document.createDocumentFragment();
+  filtered.forEach(([j,oi,num])=>{
+    const pick=()=>{haptic();selectedJuzIndex=oi;setSelTicker('juzSelectBtn',juzDisplay(j));errorRetryCount=0;closeAllSheets();prepareTrack(true)};
+    const saved=!!(window.AudioOffline&&AudioOffline.isSaved(j.url));
+    frag.appendChild(makeSelRow({num,title:juzTitle(j),active:oi===selectedJuzIndex,saved,onPick:pick}));
+  });
+  list.appendChild(frag);
+}
+
+function openJuzSheet(){
+  if(currentJuzData.length===0)return;
+  sheetMode='juz';
+  setSheetTitle(t('audio_choose_surah_sheet'),currentJuzData.length);
+  document.getElementById('searchContainer').style.display='block';
+  const si=document.getElementById('reciterSearchInput');si.value='';
+  renderJuzList('');
+  openSheet('selectionSheet',false);
+  setTimeout(()=>{const a=document.getElementById('selectionList').querySelector('.active');if(a)a.scrollIntoView({behavior:'smooth',block:'center'})},100);
+}
+
+function prepareTrack(userInitiated=false,allowAuto=true){
+  if(currentJuzData.length===0)return;
+  hideTrackError();
+  if(userInitiated)autoAdvancing=false;
+  let url=currentJuzData[selectedJuzIndex].url;
+  let reciterName=appData.reciters[selectedReciterIndex].name;
+  let juzName=currentJuzData[selectedJuzIndex].name;
+  let reciterDisp=reciterDisplay(appData.reciters[selectedReciterIndex]);
+  let juzDisp=juzDisplay(currentJuzData[selectedJuzIndex]);
+  if(currentTrackUrl!==url){
+    audio.src=url;currentTrackUrl=url;
+    setSelTicker('reciterSelectBtn',reciterShortDisplay(appData.reciters[selectedReciterIndex]));
+    setSelTicker('juzSelectBtn',juzDisp);
+    setHeroTicker(juzDisp);
+    document.getElementById('nowReciter').innerText=reciterDisp;
+    document.getElementById('miniSurah').innerText=juzDisp;
+    document.getElementById('miniReciter').innerText=reciterDisp;
+    document.getElementById('progress').value=0;
+    document.getElementById('progress').style.setProperty('--pct','0%');document.getElementById('progress').style.setProperty('--buf','0%');
+    checkFavStatus();
+    localStorage.setItem('lastTrack',url);
+    localStorage.setItem('lastSurah',juzName);
+    localStorage.setItem('lastReciter',reciterName);
+    updateMediaSession(juzDisp,reciterDisp);
+    // Visual enhancements
+    updateVisuals(reciterDisp,juzDisp);
+    triggerMandalaChange();
+  }
+  if(userInitiated||(allowAuto&&isAutoPlay)){
+    audio.load();
+    const p=audio.play();
+    if(p!==undefined)p.catch(e=>console.log('Autoplay prevented',e));
+  }
+}
+
+// ============================================================
+//  PLAYBACK
+// ============================================================
+function toggleSpeed(){
+  currentSpeedIndex=(currentSpeedIndex+1)%speeds.length;
+  let ns=speeds[currentSpeedIndex];audio.playbackRate=ns;
+  document.getElementById('speedBtn').innerText=ns+'x';
+  document.getElementById('speedBtn').classList.toggle('active',ns!==1);
+  showToast(t('audio_speed_toast',{speed:ns}));
+}
+function toggleShuffle(){isShuffle=!isShuffle;document.getElementById('shuffleBtn').classList.toggle('active',isShuffle);showToast(isShuffle?t('audio_shuffle_on'):t('audio_shuffle_off'))}
+function toggleRepeat(){isRepeat=!isRepeat;document.getElementById('repeatBtn').classList.toggle('active',isRepeat);showToast(isRepeat?t('audio_repeat_on'):t('audio_repeat_off'))}
+
+function updateMediaSession(title,artist){
+  if('mediaSession'in navigator){
+    navigator.mediaSession.metadata=new MediaMetadata({title:title||t('audio_media_title'),artist:artist||t('audio_media_artist'),album:t('audio_media_album'),artwork:mediaArtwork()});
+    navigator.mediaSession.setActionHandler('play',()=>togglePlay());
+    navigator.mediaSession.setActionHandler('pause',()=>togglePlay());
+    navigator.mediaSession.setActionHandler('previoustrack',()=>{haptic();playPrevTrack()});
+    navigator.mediaSession.setActionHandler('nexttrack',()=>{haptic();playNextTrack(true)});
+    try{
+      navigator.mediaSession.setActionHandler('seekbackward',d=>seekBy(-((d&&d.seekOffset)||10)));
+      navigator.mediaSession.setActionHandler('seekforward',d=>seekBy((d&&d.seekOffset)||10));
+      navigator.mediaSession.setActionHandler('seekto',d=>{if(d&&d.seekTime!=null&&audio.duration){audio.currentTime=d.seekTime;updatePositionState()}});
+    }catch(e){}
+  }
+}
+function seekBy(sec){
+  if(!audio.duration)return;
+  audio.currentTime=Math.max(0,Math.min(audio.duration-0.5,audio.currentTime+sec));
+  updateProgressBar();updatePositionState();
+}
+let lastPositionUpdate=0;
+function updatePositionState(){
+  if(!('mediaSession'in navigator)||!navigator.mediaSession.setPositionState||!isFinite(audio.duration))return;
+  try{navigator.mediaSession.setPositionState({duration:audio.duration,playbackRate:audio.playbackRate,position:Math.min(audio.currentTime,audio.duration)})}catch(e){}
+}
+audio.addEventListener('timeupdate',()=>{const now=Date.now();if(now-lastPositionUpdate>5000){lastPositionUpdate=now;updatePositionState()}});
+audio.addEventListener('loadedmetadata',updatePositionState);
+
+// Desktop / Bluetooth-keyboard shortcuts (ignored while typing)
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea,select,[contenteditable]')||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key===' '||e.key==='k'){e.preventDefault();togglePlay()}
+  else if(e.key==='ArrowRight'){e.preventDefault();seekBy(10)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();seekBy(-10)}
+  else if(e.key==='n'||e.key==='N'){playNextTrack(true)}
+  else if(e.key==='p'||e.key==='P'){playPrevTrack()}
+});
+
+function togglePlay(){
+  if(!currentTrackUrl)return;errorRetryCount=0;autoAdvancing=false;
+  if(audio.error){retryTrack();return}
+  if(audio.paused)audio.play().catch(e=>{if(e&&e.name!=='AbortError')showToast(t('audio_play_error'),2500,false,true)});
+  else audio.pause();
+}
+
+function retryTrack(){
+  if(!currentTrackUrl)return;
+  hideTrackError();errorRetryCount=0;autoAdvancing=false;
+  const url=currentTrackUrl;
+  audio.src=url+(url.includes('?')?'&':'?')+'_r='+Date.now();
+  audio.play().catch(()=>{});
+}
+
+function showTrackError(msg){
+  const box=document.getElementById('trackError');if(!box)return;
+  document.getElementById('trackErrorText').textContent=msg;
+  box.hidden=false;
+}
+function hideTrackError(){const box=document.getElementById('trackError');if(box)box.hidden=true}
+function setBuffering(on){document.body.classList.toggle('is-buffering',!!on)}
+
+function playNextTrack(userInitiated=false){
+  if(currentJuzData.length===0)return;
+  let ni=selectedJuzIndex+1;
+  if(isShuffle)ni=Math.floor(Math.random()*currentJuzData.length);
+  else if(ni>=currentJuzData.length)ni=0;
+  // prepareTrack plays when userInitiated, or on auto-advance if autoplay is on
+  selectedJuzIndex=ni;setSelTicker('juzSelectBtn',juzDisplay(currentJuzData[ni]));prepareTrack(userInitiated);
+}
+
+function playPrevTrack(){
+  if(currentJuzData.length===0)return;
+  let pi=selectedJuzIndex-1;if(pi<0)pi=currentJuzData.length-1;
+  selectedJuzIndex=pi;setSelTicker('juzSelectBtn',juzDisplay(currentJuzData[pi]));prepareTrack(true);
+}
+
+audio.addEventListener('ended',()=>{if(isRepeat){audio.currentTime=0;audio.play()}else{autoAdvancing=true;playNextTrack(false)}});
+// Some hosts (e.g. GitHub release assets) redirect to signed URLs that expire
+// after ~30 min, and the browser keeps using the signed URL for later range
+// requests. When a track fails mid-way, reload the original URL once and
+// resume from the same position before treating it as a broken track.
+// The element is already paused when 'error' fires, but its 'pause' event
+// comes after, so playIntent still says whether playback was wanted.
+let lastPos={url:null,time:0},resumeUrl=null,playIntent=false;
+audio.addEventListener('play',()=>{playIntent=true});
+audio.addEventListener('pause',()=>{playIntent=false});
+audio.addEventListener('timeupdate',()=>{if(audio.currentTime>0)lastPos={url:currentTrackUrl,time:audio.currentTime}});
+audio.addEventListener('error',()=>{
+  const time=audio.currentTime>0?audio.currentTime:(lastPos.url===currentTrackUrl?lastPos.time:0);
+  if(currentTrackUrl&&time>0&&resumeUrl!==currentTrackUrl){
+    const url=currentTrackUrl,wasPlaying=playIntent;resumeUrl=url;
+    // Unique query so the browser's media cache doesn't reuse the stale redirect.
+    audio.src=url+(url.includes('?')?'&':'?')+'_r='+Date.now();
+    audio.addEventListener('loadedmetadata',()=>{if(currentTrackUrl!==url)return;audio.currentTime=time;if(wasPlaying)audio.play().catch(()=>{})},{once:true});
+    return;
+  }
+  if(currentTrackUrl){
+    updatePlayPauseUI(false);setBuffering(false);
+    if(!navigator.onLine){showTrackError(t('audio_offline'));return}
+    // Continuous listening: skip a broken track (max 3 in a row).
+    if(autoAdvancing&&isAutoPlay&&errorRetryCount<3){
+      showToast(t('audio_track_error'),2500,false,true);errorRetryCount++;
+      setTimeout(()=>{autoAdvancing=true;playNextTrack(false)},1500);
+      return;
+    }
+    // A track the user chose (or the one restored on page load): stay on it.
+    showTrackError(errorRetryCount>=3?t('audio_server_down'):t('audio_track_unavailable'));
+  }
+});
+audio.addEventListener('waiting',()=>{if(!audio.paused)setBuffering(true)});
+audio.addEventListener('stalled',()=>{if(!audio.paused&&audio.readyState<3)setBuffering(true)});
+['canplay','canplaythrough','pause','emptied'].forEach(ev=>audio.addEventListener(ev,()=>setBuffering(false)));
+window.addEventListener('online',()=>{if(audio.error&&currentTrackUrl)hideTrackError()});
+audio.addEventListener('playing',()=>{
+  errorRetryCount=0;resumeUrl=null;updatePlayPauseUI(true);setBuffering(false);hideTrackError();
+  hasStartedPlayback=true;syncMiniPlayer();
+  document.dispatchEvent(new CustomEvent('_audioPlaying'));
+  updateMediaSession(currentJuzData[selectedJuzIndex]?juzDisplay(currentJuzData[selectedJuzIndex]):'',document.getElementById('nowReciter').innerText);
+});
+audio.addEventListener('pause',()=>updatePlayPauseUI(false));
+
+// Mini player only when the main controls are scrolled out of view —
+// otherwise the same controls were shown twice on one screen.
+let hasStartedPlayback=false,mainControlsVisible=true;
+function syncMiniPlayer(){
+  document.getElementById('miniPlayer').classList.toggle('show',hasStartedPlayback&&!mainControlsVisible);
+}
+if('IntersectionObserver'in window){
+  new IntersectionObserver(es=>{mainControlsVisible=es[0].isIntersecting;syncMiniPlayer()},{threshold:0.2})
+    .observe(document.querySelector('.controls-main'));
+}else{mainControlsVisible=false}
+
+function updatePlayPauseUI(isPlaying){
+  document.getElementById('playIcon').style.display=isPlaying?'none':'block';
+  document.getElementById('pauseIcon').style.display=isPlaying?'block':'none';
+  document.getElementById('miniPlayIcon').style.display=isPlaying?'none':'block';
+  document.getElementById('miniPauseIcon').style.display=isPlaying?'block':'none';
+  // Toggle body class for CSS-driven animations
+  document.body.classList.toggle('is-playing',isPlaying);
+}
+
+// ============================================================
+//  PROGRESS BAR
+// ============================================================
+audio.addEventListener('loadedmetadata',()=>{document.getElementById('durationTime').innerText=formatTime(audio.duration)});
+
+function updateProgressBar(){
+  if(!audio.duration)return;
+  const pct=(audio.currentTime/audio.duration)*100;
+  let bufPct=pct;
+  for(let i=0;i<audio.buffered.length;i++){
+    if(audio.currentTime>=audio.buffered.start(i)&&audio.currentTime<=audio.buffered.end(i)){
+      bufPct=(audio.buffered.end(i)/audio.duration)*100;break;
+    }
+  }
+  document.getElementById('progress').value=pct;
+  document.getElementById('currentTime').innerText=formatTime(audio.currentTime);
+  const bar=document.getElementById('progress');
+  bar.style.setProperty('--pct',pct+'%');bar.style.setProperty('--buf',Math.max(pct,bufPct)+'%');
+  updateMiniProgress();
+}
+audio.addEventListener('timeupdate',updateProgressBar);
+audio.addEventListener('progress',updateProgressBar);
+document.getElementById('progress').addEventListener('input',e=>{audio.currentTime=(e.target.value/100)*audio.duration;updateProgressBar()});
+function formatTime(s){if(isNaN(s))return'00:00';const m=Math.floor(s/60),sec=Math.floor(s%60);return`${m<10?'0'+m:m}:${sec<10?'0'+sec:sec}`}
+
+// ============================================================
+//  DOWNLOAD
+// ============================================================
+// ============================================================
+//  DOWNLOAD ALL
+// ============================================================
+async function downloadTrack(){
+  if(!currentTrackUrl)return;
+  const btn=document.getElementById('downloadBtn');if(btn.disabled)return;btn.disabled=true;
+  showToast(t('audio_downloading',{percent:0}),0,true);
+  try{
+    const resp=await fetch(currentTrackUrl);if(!resp.ok)throw new Error('Network error');
+    const cl=resp.headers.get('content-length');if(!cl)throw new Error('No Content-Length');
+    const total=parseInt(cl,10);let loaded=0;
+    const reader=resp.body.getReader();const chunks=[];
+    const fill=document.getElementById('downloadProgressFill');
+    while(true){const{done,value}=await reader.read();if(done)break;chunks.push(value);loaded+=value.length;
+      const pct=Math.round((loaded/total)*100);document.getElementById('toastText').innerText=t('audio_downloading',{percent:pct});fill.style.width=pct+'%'}
+    const blob=new Blob(chunks,{type:'audio/mpeg'});const url=window.URL.createObjectURL(blob);
+    const surahName=currentJuzData[selectedJuzIndex]?juzDisplay(currentJuzData[selectedJuzIndex]):(document.getElementById('nowSurah').dataset.plain||'');
+    const reciterName=document.getElementById('nowReciter').innerText;
+    const a=document.createElement('a');a.style.display='none';a.href=url;a.download=`${reciterName} - ${surahName}.mp3`;
+    document.body.appendChild(a);a.click();window.URL.revokeObjectURL(url);document.body.removeChild(a);
+    showToast(t('audio_download_success'),3000,false);
+  }catch(err){
+    console.error(err);
+    let a=document.createElement('a');a.href=currentTrackUrl;a.download='quran.mp3';a.target='_blank';a.click();
+    showToast(t('audio_download_opening'),3000,false);
+  }finally{btn.disabled=false}
+}
+
+// ============================================================
+//  FAVORITES
+// ============================================================
+function readFavs(){
+  let f;
+  try{f=JSON.parse(localStorage.getItem('favorites')||'[]')}catch(e){return[]}
+  if(!Array.isArray(f))return[];
+  // move favourites from the old «المصحف الجديد» tracks to their surah
+  let changed=false;const seen=new Set();
+  f=f.filter(x=>{
+    if(!x||!x.url)return false;
+    const moved=upgradedTrack(x.url);
+    if(moved){x.url=moved.url;x.surah=moved.name;changed=true}
+    const mergedTo=window.ReciterPrefs&&ReciterPrefs.movedUrl(x.url);
+    if(mergedTo){x.url=mergedTo;changed=true}
+    if(seen.has(x.url)){changed=true;return false}
+    seen.add(x.url);return true;
+  });
+  if(changed)try{localStorage.setItem('favorites',JSON.stringify(f))}catch(e){}
+  return f;
+}
+function openFavSheet(){
+  sheetMode=null;
+  const favs=readFavs();
+  setSheetTitle(t('audio_fav_sheet_title'),favs.length||null);
+  document.getElementById('searchContainer').style.display='none';
+  const list=document.getElementById('selectionList');
+  list.innerHTML=favs.length===0?`<div style="text-align:center;padding:30px;opacity:.6">${t('audio_no_favorites')}</div>`:'';
+  favs.forEach((fav,index)=>{
+    const rObj=appData.reciters.find(r=>r.name===fav.reciter);
+    const rDisp=rObj?reciterDisplay(rObj):fav.reciter;
+    let sDisp=fav.surah;
+    const mnum=/^(\d+)/.exec(fav.surah||'');
+    if(mnum&&window.I18n)sDisp=mnum[1]+' - '+I18n.name('surahs',+mnum[1],(fav.surah||'').replace(/^\d+\s*-\s*/,''));
+    const row=makeSelRow({title:sDisp,sub:rDisp,active:fav.url===currentTrackUrl,onPick:()=>{haptic();playFromFav(fav.url,fav.surah,fav.reciter)}});
+    const del=document.createElement('button');
+    del.type='button';del.className='fav-remove';del.setAttribute('aria-label',t('audio_fav_removed'));
+    del.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+    del.onclick=e=>{haptic();removeFav(index,e)};
+    row.appendChild(del);
+    list.appendChild(row);
+  });
+  openSheet('selectionSheet',false);
+}
+function toggleFavorite(){
+  if(!currentTrackUrl)return;
+  let favs=readFavs(),exists=favs.findIndex(f=>f.url===currentTrackUrl);
+  if(exists===-1){favs.push({reciter:appData.reciters[selectedReciterIndex].name,surah:currentJuzData[selectedJuzIndex].name,url:currentTrackUrl});showToast(t('audio_fav_added'))}
+  else{favs.splice(exists,1);showToast(t('audio_fav_removed'))}
+  localStorage.setItem('favorites',JSON.stringify(favs));checkFavStatus();
+}
+function checkFavStatus(){
+  let favs=readFavs();
+  document.getElementById('favBtn').classList.toggle('active',favs.some(f=>f.url===currentTrackUrl));
+}
+function playFromFav(url,surah,reciter){
+  hideTrackError();autoAdvancing=false;
+  audio.src=url;currentTrackUrl=url;
+  const rObj=appData.reciters.find(r=>r.name===reciter);
+  let reciterDisp=rObj?reciterDisplay(rObj):reciter;let surahDisp=surah;
+  let fri=appData.reciters.findIndex(r=>r.name===reciter);
+  if(fri!==-1){
+    selectedReciterIndex=fri;setSelTicker('reciterSelectBtn',reciterShortDisplay(rObj));buildJuzData();
+    let fji=currentJuzData.findIndex(j=>j.url===url);
+    if(fji!==-1){selectedJuzIndex=fji;surahDisp=juzDisplay(currentJuzData[fji]);setSelTicker('juzSelectBtn',surahDisp)}
+  }
+  setHeroTicker(surahDisp);
+  document.getElementById('nowReciter').innerText=reciterDisp;
+  document.getElementById('miniSurah').innerText=surahDisp;
+  document.getElementById('miniReciter').innerText=reciterDisp;
+  updateVisuals(reciterDisp,surahDisp,rObj||null);
+  errorRetryCount=0;audio.play().catch(()=>{});closeAllSheets();
+}
+function removeFav(index,e){e.stopPropagation();let favs=readFavs();favs.splice(index,1);localStorage.setItem('favorites',JSON.stringify(favs));openFavSheet();checkFavStatus()}
+
+// ============================================================
+//  CONTINUOUS PLAYBACK (js/continuous-player.js)
+// ============================================================
+// Other pages open in a frame over this one while a recitation is active,
+// so the audio keeps playing; a floating island mini player controls it.
+// Switch to the new version of this page and remember it (audio-new.html switches back).
+function useNewAudioUI(){
+  try{localStorage.setItem('audioUI','new')}catch(e){}
+  audio.pause();
+  location.href='audio-new.html';
+}
+function appNavigate(url){
+  if(window.ZadShell)ZadShell.navigate(url);else location.href=url;
+}
+function homeUrl(){
+  try{
+    const r=document.referrer&&new URL(document.referrer);
+    if(r&&r.origin===location.origin&&r.pathname!==location.pathname)return r.href;
+  }catch(e){}
+  return '../index.html';
+}
+function syncIsland(){
+  if(!window.ZadShell)return;
+  const err=document.getElementById('trackError');
+  ZadShell.update({
+    title:document.getElementById('miniSurah').innerText||document.getElementById('nowSurah').innerText,
+    subtitle:err&&!err.hidden?document.getElementById('trackErrorText').textContent:document.getElementById('miniReciter').innerText,
+    playing:!audio.paused,
+    progress:audio.duration?audio.currentTime/audio.duration*100:0,
+    // the default art until the photo has actually loaded (no broken image)
+    art:artShown||new URL(DEFAULT_ART,location.href).href,
+    photo:!!artShown
+  });
+}
+let lastIslandSync=0;
+audio.addEventListener('timeupdate',()=>{const n=Date.now();if(n-lastIslandSync>1000){lastIslandSync=n;syncIsland()}});
+['play','pause','playing','emptied','error','loadedmetadata'].forEach(ev=>audio.addEventListener(ev,()=>setTimeout(syncIsland,0)));
+// After playback starts, answer one back press with the previous page
+// (normally home) in the frame instead of leaving and cutting the audio.
+audio.addEventListener('playing',()=>{
+  if(!window.ZadShell||!ZadShell.shouldFrame())return;
+  setTimeout(()=>{
+    if(document.getElementById('sheetOverlay').classList.contains('active'))return;
+    if(!ZadShell.isOpen())ZadShell.armLeave(homeUrl());
+  },800);
+});
+// keep the island's colours in step when another page changes the theme
+window.addEventListener('storage',e=>{if(e.key==='themeMode'&&e.newValue)setTheme(e.newValue)});
+
+if(window.ZadShell){
+  ZadShell.init({
+    isActive:()=>hasStartedPlayback&&!!currentTrackUrl,
+    isPlaying:()=>!audio.paused,
+    pause:()=>audio.pause(),
+    toggle:()=>{haptic();if(audio.paused)ZadShell.pauseFrameMedia();togglePlay()},
+    next:()=>{haptic();ZadShell.pauseFrameMedia();playNextTrack(true)},
+    beforeOpen:()=>{
+      const sheet=document.getElementById('sheetOverlay').classList.contains('active');
+      const modal=document.getElementById('clearCacheModal').classList.contains('active');
+      if(modal)closeClearCacheModal();
+      if(sheet)closeAllSheets();
+      return (sheet||modal)?350:0;
+    }
+  });
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+window.addEventListener('load',()=>{
+  applySettingsUI();
+  initPicker('h-picker',23);initPicker('m-picker',59);initPicker('s-picker',59);
+  loadMultipleJSONs();
+});
+
+window.addEventListener('langchange',()=>{
+  if(!appData.reciters.length)return;
+  const r=appData.reciters[selectedReciterIndex];const j=currentJuzData[selectedJuzIndex];
+  if(r)setSelTicker('reciterSelectBtn',reciterShortDisplay(r));
+  if(j)setSelTicker('juzSelectBtn',juzDisplay(j));
+  if(currentTrackUrl&&r&&j){
+    const jd=juzDisplay(j);const rd=reciterDisplay(r);
+    setHeroTicker(jd);
+    document.getElementById('nowReciter').innerText=rd;
+    document.getElementById('miniSurah').innerText=jd;
+    document.getElementById('miniReciter').innerText=rd;
+    updateVisuals(rd,jd);
+  }
+});
+</script>
+<script src="../js/i18n/names.js"></script>
+<script src="../js/i18n.js"></script>
+<script src="../js/app-dialog.js"></script>
+<script>if(window.I18n)I18n.init()</script>
+<script src="../js/svg-injector.js"></script>
+<script src="../js/pwa-install.js"></script>
+<script>
+  // Register the SW here too — this page is a manifest shortcut target, so
+  // it can be the very first page a user opens (no prior index.html visit
+  // to have registered it), which would otherwise mean no offline layer.
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('../sw.js').catch(console.warn);
+  }
+</script>
+<script src="../js/sw-update.js"></script>
+
+<!-- Install prompt (PWA / Play Store / iOS) rendered by pwa-install.js -->
+<script src="../js/net-status.js"></script>
+<script src="../js/tap-a11y.js"></script>
+<script src="../js/audio-offline.js"></script>
+<script>
+// the language row in the settings sheet shows the language in use
+(function () {
+  var NAMES = { ar: 'العربية', en: 'English', tr: 'Türkçe', ur: 'اردو', ckb: 'کوردی' };
+  function paint() {
+    var el = document.getElementById('langRowSub'); if (!el) return;
+    var l = (window.I18n && I18n.getLang && I18n.getLang()) || document.documentElement.lang || 'ar';
+    el.textContent = NAMES[l] || l;
+    // always say "Language" too, so someone who does not read the current language can find it
+    var t = document.getElementById('langRowTitle');
+    var WORD = { ar: 'اللغة', tr: 'Dil', ur: 'زبان', ckb: 'زمان' };   // nav_language in each locale
+    if (t) t.textContent = l === 'en' ? 'Language' : (WORD[l] || WORD.ar) + ' (Language)';
+  }
+  window.addEventListener('langchange', paint);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
+})();
+</script>
+</body>
+</html>

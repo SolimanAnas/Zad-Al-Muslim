@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<style>html{touch-action:manipulation}
+/* Header: theme toggle (one icon per theme, the new one turns into place) and settings */
+.header-actions { display:flex; gap:2px; }
+.theme-btn { position:relative; overflow:hidden; }
+.theme-btn .ti { position:absolute; inset:0; margin:auto; width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round;
+  opacity:0; transform:rotate(-120deg) scale(.4); transition:opacity .3s ease, transform .45s cubic-bezier(.34,1.56,.64,1); }
+.theme-btn[data-t="light"] .ti-light, .theme-btn[data-t="dark"] .ti-dark, .theme-btn[data-t="sepia"] .ti-sepia { opacity:1; transform:none; }
+@media (prefers-reduced-motion:reduce) { .theme-btn .ti { transition:opacity .2s; } }
+/* Settings sheet */
+.settings-label { font-size:12.5px; font-weight:800; color:var(--text-secondary); padding:6px 4px 0; }
+.settings-row { display:flex; align-items:center; gap:12px; width:100%; min-height:56px; padding:10px 14px; border-radius:14px; border:1px solid var(--glass-border);
+  background:var(--list-hover); color:var(--text-primary); font:inherit; text-align:start; cursor:pointer; }
+.settings-ic { width:22px; height:22px; flex:none; fill:none; stroke:var(--accent-main); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.settings-text { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.settings-title { font-size:14.5px; font-weight:700; }
+.settings-sub { font-size:12px; color:var(--text-secondary); }
+.settings-chevron { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; opacity:.5; }
+[dir="ltr"] .settings-chevron { transform:scaleX(-1); }
+.settings-sheet .switch-row { border:1px solid var(--glass-border); border-radius:14px; padding:10px 14px; background:var(--list-hover); }
+
+/* Section tabs: one part of the settings at a time, chosen in any order. A glass bar like
+   the rest of the page; it sticks to the top so the other parts stay one tap away. */
+.sec-tabs {
+  position:sticky; top:calc(env(safe-area-inset-top, 0px) + 6px); z-index:20;
+  display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:4px; padding:5px;
+  border-radius:18px; background:var(--bar-bg); border:1px solid var(--glass-border);
+  box-shadow:var(--glass-shadow); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+}
+.sec-tabs button {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-width:0;
+  min-height:52px; padding:5px 2px; border:none; border-radius:13px; background:none; cursor:pointer;
+  color:var(--text-secondary); font-family:inherit; font-size:13px; font-weight:700; transition:background .2s, color .2s;
+}
+.sec-tabs button span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sec-tabs svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.sec-tabs button[aria-selected="true"] { background:var(--accent-muted); color:var(--accent-ink, var(--accent-main)); }
+.sec-tabs button:focus-visible { outline:2px solid var(--accent-main); outline-offset:-2px; }
+.controls-col > section.sec-off { display:none !important; }
+
+/* Character stickers: the picker, the ones added, and the frame over the preview */
+.st-hint { font-size:12.5px; color:var(--text-secondary); line-height:1.6; margin-top:-4px; }
+.st-count { margin-inline-start:auto; font-size:12.5px; font-weight:800; color:var(--text-secondary); font-variant-numeric:tabular-nums; }
+.st-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(76px, 1fr)); gap:8px; max-height:300px; overflow-y:auto; padding:2px; overscroll-behavior:contain; }
+.st-tile, .st-chip { display:flex; align-items:center; justify-content:center; aspect-ratio:1; min-height:44px; padding:5px; border:1.5px solid var(--glass-border); border-radius:14px;
+  background:var(--field-bg); cursor:pointer; }
+.st-add { flex-direction:column; gap:2px; border:2px dashed var(--accent-main); background:var(--accent-muted); color:var(--accent-ink, var(--accent-main)); font:inherit; font-size:12.5px; font-weight:800; }
+.st-add svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; }
+.st-own { position:relative; display:grid; }
+.st-own .st-tile { border-color:var(--accent-main); }
+.st-own-del { position:absolute; top:-6px; inset-inline-end:-6px; width:26px; height:26px; border-radius:50%; border:2px solid var(--field-bg); padding:0;
+  background:#dc2626; color:#fff; font-size:16px; line-height:20px; font-weight:800; cursor:pointer; }
+.st-own-del::after { content:''; position:absolute; inset:-8px; }
+.st-tile img, .st-chip img { max-width:100%; max-height:100%; object-fit:contain; pointer-events:none; }
+.st-tile:active { transform:scale(.94); }
+.st-added { display:flex; gap:8px; overflow-x:auto; padding:2px 2px 6px; }
+.st-chip { flex:0 0 56px; width:56px; padding:4px; }
+.st-chip.active { border-color:var(--accent-ink, var(--accent-main)); background:var(--accent-muted); box-shadow:0 0 0 2px var(--accent-muted); }
+.st-empty { font-size:12.5px; color:var(--text-secondary); }
+.st-empty[hidden] { display:none; }
+.st-controls { display:flex; flex-direction:column; gap:6px; padding:12px; border-radius:16px; background:var(--list-hover); border:1px solid var(--glass-border); }
+.st-controls[hidden] { display:none; }
+.st-name { font-size:14px; font-weight:800; color:var(--accent-ink, var(--accent-main)); }
+.st-row { display:grid; grid-template-columns:72px 1fr; align-items:center; gap:10px; font-size:13px; font-weight:700; color:var(--text-secondary); }
+.st-actions { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; margin-top:4px; }
+.st-act { min-height:44px; padding:0 4px; border:1px solid var(--glass-border); border-radius:12px; background:var(--field-bg); color:var(--text-primary); font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.st-act.st-del { color:var(--danger); }
+.st-act.st-ok { background:var(--accent-fill, var(--accent-main)); border-color:var(--accent-ink, var(--accent-main)); color:var(--on-accent); }
+.st-times { display:flex; flex-wrap:wrap; gap:6px; }
+.st-time { display:flex; align-items:center; gap:5px; flex:1 1 130px; }
+.st-time input { width:100%; min-width:0; min-height:40px; padding:0 8px; border:1px solid var(--glass-border); border-radius:10px; background:var(--field-bg); color:var(--text-primary); font:inherit; font-size:14px; font-variant-numeric:tabular-nums; }
+.st-now { flex:none; min-height:40px; padding:0 9px; border:1px solid var(--glass-border); border-radius:10px; background:var(--field-bg); color:var(--accent-ink, var(--accent-main)); font:inherit; font-size:12.5px; font-weight:800; cursor:pointer; }
+.st-fx { display:flex; flex-wrap:wrap; gap:6px; }
+.st-fx button { min-height:44px; padding:0 11px; border:1px solid var(--glass-border); border-radius:999px; background:var(--field-bg); color:var(--text-secondary); font:inherit; font-size:12.5px; font-weight:800; cursor:pointer; }
+.st-fx button.active { border-color:var(--accent-ink, var(--accent-main)); background:var(--accent-muted); color:var(--accent-ink, var(--accent-main)); }
+.tpos-row { display:flex; align-items:center; gap:10px; }
+.formats.ta { grid-template-columns:repeat(3, 1fr); }
+.formats.ta button { flex-direction:row; gap:6px; }
+.formats.ta svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; }
+.tpos-slider { margin-top:4px; }
+.trans-row { display:flex; flex-wrap:wrap; gap:6px; }
+.trans-row button { min-height:44px; padding:0 14px; border:1.5px solid var(--glass-border); border-radius:999px; background:var(--field-bg); color:var(--text-secondary);
+  font:inherit; font-size:13.5px; font-weight:800; cursor:pointer; }
+.trans-row button.active { border-color:var(--accent-main); background:var(--accent-muted); color:var(--accent-ink, var(--accent-main)); }
+.rc-exact { align-self:flex-start; font-size:12px; font-weight:800; padding:1px 8px; border-radius:8px; background:var(--accent-muted); color:var(--accent-ink, var(--accent-main)); }
+.mini-prev.dragging { box-shadow:0 18px 40px rgba(0,0,0,.55), 0 0 0 2px var(--accent-main); cursor:grabbing; }
+.mini-prev.dragging.min { box-shadow:none; }
+.tpos-row .st-hint { margin:0; flex:1; }
+.tpos-row .st-act { flex:none; padding:0 14px; }
+.tpos-row .st-act:disabled { opacity:.45; cursor:default; }
+#vmStage canvas { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+#vmStage.text-drag canvas { cursor:grabbing; outline:2px dashed var(--accent-main); outline-offset:-2px; }
+.st-with { width:100%; min-height:40px; padding:0 8px; border:1px solid var(--glass-border); border-radius:10px; background:var(--field-bg); color:var(--text-primary); font:inherit; font-size:13.5px; }
+.st-pack { display:inline-flex; align-items:center; gap:6px; align-self:flex-start; min-height:40px; padding:0 14px; border:1px solid var(--glass-border); border-radius:999px; background:var(--field-bg); color:var(--accent-ink, var(--accent-main)); font:inherit; font-size:13px; font-weight:800; cursor:pointer; }
+.st-pack svg { width:18px; height:18px; }
+.st-pack:disabled { opacity:.55; cursor:progress; }
+.st-slots { display:flex; flex-direction:column; gap:8px; padding:12px; border-radius:16px; border:1.5px dashed var(--accent-main); background:var(--accent-muted); }
+.st-slots[hidden] { display:none; }
+.st-slots-title { font-size:14px; font-weight:800; color:var(--accent-ink, var(--accent-main)); }
+.st-slot-list { display:flex; flex-wrap:wrap; gap:8px; }
+.st-slot { position:relative; width:60px; height:60px; padding:4px; border:1.5px solid var(--glass-border); border-radius:14px; background:var(--field-bg); cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.st-slot img { max-width:100%; max-height:100%; object-fit:contain; pointer-events:none; }
+.st-slot.empty { border-style:dashed; }
+.st-slot.active { border-color:var(--accent-ink, var(--accent-main)); box-shadow:0 0 0 3px var(--accent-muted); }
+.st-slot-n { position:absolute; top:-7px; inset-inline-start:-7px; min-width:22px; height:22px; padding:0 5px; border-radius:11px; background:var(--accent-fill, var(--accent-main)); color:var(--on-accent); font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+.st-slot.empty .st-slot-n { position:static; width:30px; height:30px; border-radius:50%; font-size:15px; }
+.st-slot-hint { font-size:12.5px; font-weight:700; color:var(--text-secondary); }
+.st-grid.picking .st-tile { border-color:var(--accent-ink, var(--accent-main)); }
+.st-chip-empty { font-weight:800; color:var(--accent-ink, var(--accent-main)); border-style:dashed; }
+.sc-box { display:flex; flex-direction:column; gap:8px; padding:12px; margin-bottom:10px; border-radius:16px; background:var(--list-hover); border:1px solid var(--glass-border); }
+.sc-box[hidden] { display:none; }
+.sc-head { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:800; color:var(--accent-ink, var(--accent-main)); }
+.sc-head svg { width:20px; height:20px; }
+.sc-hint { font-size:12.5px; line-height:1.6; color:var(--text-secondary); }
+.sc-actions { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; }
+.sc-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:4px 8px; border:1px solid var(--glass-border); border-radius:12px; background:var(--field-bg); color:var(--text-primary); font:inherit; font-size:13px; font-weight:700; cursor:pointer; text-align:center; }
+.sc-btn svg { width:18px; height:18px; flex:none; }
+.sc-btn.sc-main { background:var(--accent-fill, var(--accent-main)); border-color:var(--accent-ink, var(--accent-main)); color:var(--on-accent); }
+.sc-wide { grid-column:1 / -1; }
+.sc-paste { display:flex; flex-direction:column; gap:6px; }
+.sc-paste[hidden] { display:none; }
+.sc-paste textarea { width:100%; min-height:140px; padding:10px; border:1px solid var(--glass-border); border-radius:12px; background:var(--field-bg); color:var(--text-primary); font:13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; resize:vertical; }
+.sc-warn { margin:0; padding-inline-start:18px; font-size:12.5px; line-height:1.6; color:var(--danger); }
+.sc-warn[hidden] { display:none; }
+.kt-opts { display:inline-flex; align-items:center; gap:4px; align-self:flex-start; padding:2px 4px 2px 10px; border-radius:999px; background:var(--accent-muted); color:var(--accent-ink, var(--accent-main)); font-size:12px; font-weight:800; font-variant-numeric:tabular-nums; }
+.kt-opts-x { width:28px; height:28px; border:none; border-radius:50%; background:transparent; color:inherit; font-size:16px; cursor:pointer; }
+.st-all { display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; margin-top:4px; padding:6px 12px; border:1.5px dashed var(--accent-main); border-radius:12px;
+  background:var(--accent-muted); color:var(--accent-ink, var(--accent-main)); font:inherit; font-size:13px; font-weight:800; cursor:pointer; text-align:center; }
+.st-all svg { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:2; }
+.st-all:disabled { opacity:.45; cursor:default; }
+.gr-card { padding:6px 16px; }
+.gr-head { display:flex; align-items:center; gap:10px; width:100%; min-height:52px; padding:0; border:none; background:none; color:var(--text-primary); font:inherit; cursor:pointer; text-align:start; }
+.gr-ic { width:22px; height:22px; flex:none; fill:none; stroke:var(--accent-ink, var(--accent-main)); stroke-width:2; }
+.gr-ic path { stroke:none; fill:var(--accent-ink, var(--accent-main)); }
+.gr-title { font-size:16px; font-weight:800; }
+.gr-now { margin-inline-start:auto; padding:3px 10px; border-radius:999px; background:var(--accent-muted); color:var(--accent-ink, var(--accent-main)); font-size:12.5px; font-weight:800; }
+.gr-now:empty { display:none; }
+.gr-chev { width:20px; height:20px; flex:none; fill:none; stroke:var(--text-secondary); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; transition:transform .2s; }
+.gr-now:empty + .gr-chev { margin-inline-start:auto; }
+.gr-head[aria-expanded="true"] .gr-chev { transform:rotate(180deg); }
+.gr-body { display:flex; flex-direction:column; gap:12px; padding:4px 0 12px; }
+.gr-body[hidden] { display:none; }
+.gr-looks { display:flex; gap:8px; overflow-x:auto; padding:2px 2px 6px; scroll-snap-type:x proximity; }
+.gr-look { flex:0 0 72px; display:flex; flex-direction:column; align-items:center; gap:4px; padding:4px; border:2px solid transparent; border-radius:14px;
+  background:none; color:var(--text-secondary); font:inherit; font-size:12px; font-weight:800; cursor:pointer; scroll-snap-align:start; }
+.gr-look canvas { width:62px; height:96px; border-radius:10px; display:block; background:#111; }
+.gr-look.active { border-color:var(--accent-main); color:var(--accent-ink, var(--accent-main)); background:var(--accent-muted); }
+.gr-sliders { display:flex; flex-direction:column; gap:2px; }
+.gr-row { display:grid; grid-template-columns:96px 1fr; align-items:center; gap:10px; font-size:13px; font-weight:700; color:var(--text-secondary); }
+.gr-reset { align-self:flex-start; padding:0 14px; }
+.st-box { position:absolute; border:2px dashed var(--accent-main); border-radius:10px; pointer-events:none; z-index:3; box-shadow:0 0 0 1px rgba(0,0,0,.35); }
+.st-box[hidden] { display:none; }
+.st-handle { position:absolute; inset-inline-end:-13px; bottom:-13px; width:26px; height:26px; border-radius:50%; background:var(--accent-fill, var(--accent-main)); border:2px solid #fff;
+  pointer-events:auto; cursor:nwse-resize; touch-action:none; }
+.st-handle::after { content:''; position:absolute; inset:-9px; }
+/* the opposite corner resizes too; × deletes the chosen sticker */
+.st-handle-top { inset-inline-end:auto; inset-inline-start:-13px; bottom:auto; top:-13px; cursor:nesw-resize; }
+.st-x { position:absolute; top:-15px; inset-inline-end:-15px; width:30px; height:30px; border-radius:50%; border:2px solid #fff; padding:0;
+  background:#dc2626; color:#fff; font-size:19px; line-height:24px; font-weight:800; cursor:pointer; pointer-events:auto; box-shadow:0 2px 8px rgba(0,0,0,.4); }
+.st-x::after { content:''; position:absolute; inset:-8px; }
+.st-pick-toggle { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:44px; padding:0 14px; border:1px solid var(--glass-border);
+  border-radius:14px; background:var(--field-bg); color:var(--text-primary); font:inherit; font-size:14px; font-weight:800; cursor:pointer; }
+.st-pick-toggle svg { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; transition:transform .2s; }
+.st-pick-toggle[aria-expanded="true"] svg { transform:rotate(180deg); }
+.st-grid[hidden] { display:none; }
+.st-until { display:flex; gap:6px; align-items:center; }
+.st-until select { flex:1; min-width:0; }
+.st-until input { width:84px; min-height:44px; padding:0 8px; border:1px solid var(--glass-border); border-radius:10px; background:var(--field-bg); color:var(--text-primary); font:inherit; font-size:14px; }
+.st-until input[hidden] { display:none; }
+</style>  <!-- pinch-zoom on, double-tap zoom off -->
+<meta name="theme-color" content="#F8FAFC">
+<title>صانع فيديو الآيات — زاد المسلم | Quran Ayah Video Maker</title>
+<meta name="i18n-title" content="vm_meta_title">
+<link rel="stylesheet" href="../css/svg-theme.css">
+<meta name="description" content="اصنع فيديو قصير لآيات القرآن الكريم بصوت قارئك المفضل وخلفية جميلة — جاهز للحالة وإنستغرام وتيك توك. Create short Quran ayah videos with recitation and beautiful backgrounds for status and social media.">
+<meta name="author" content="Anas Soliman">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://solimananas.github.io/Tasbee7/pages/video-maker.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="صانع فيديو الآيات — زاد المسلم">
+<meta property="og:description" content="اصنع فيديو قصير لآيات القرآن بصوت قارئك المفضل وخلفية جميلة للحالة ووسائل التواصل.">
+<meta property="og:url" content="https://solimananas.github.io/Tasbee7/pages/video-maker.html">
+<meta property="og:image" content="https://solimananas.github.io/Tasbee7/og-image.png">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="زاد المسلم">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="../css/fonts.css">
+<style>
+/* Local copies so the canvas can draw offline (canvas text never falls back gracefully). */
+/* QuranFont is the text mushaf's own font (quran-text.html's MadinahFont): the KFGQPC
+   Hafs Uthmanic script, colour version, with its ayah medallions. It is made for the
+   King Fahd Complex "QPC Hafs" encoding of the text (data/quran-qpc.json), which the
+   video draws; other encodings (Tanzil) misplace or box some of its marks. */
+@font-face {
+  font-family: 'QuranFont';
+  src: url('../fonts/uthmani-colored.ttf') format('truetype'),
+       url('../fonts/UthmanicHafs_V20.ttf') format('truetype');
+  font-display: block;
+}
+/* Fallback for the Tanzil text in data/quran.json, used only if quran-qpc.json
+   could not be loaded: Scheherazade supports all of that encoding's marks. */
+@font-face {
+  font-family: 'QuranFallback';
+  src: url('../fonts/Scheherazade.ttf') format('truetype');
+  font-display: block;
+}
+/* «خاطرة»: bold faces for the word-by-word text, loaded only when that tab draws them (OFL;
+   fonts/extra/OFL-*.txt). The marks a face lacks are drawn as their usual equivalents (js/khatira.js). */
+@font-face { font-family:'KhAmiri'; src:url('../fonts/Amiri-Bold.ttf') format('truetype'); font-display:block; }
+@font-face { font-family:'KhScheherazade'; src:url('../fonts/ScheherazadeNew-Bold.ttf') format('truetype'); font-display:block; }
+@font-face { font-family:'KhNaskh'; src:url('../fonts/NotoNaskhArabic-Variable.ttf') format('truetype'); font-weight:400 700; font-display:block; }
+@font-face { font-family:'KhRuqaa'; src:url('../fonts/ArefRuqaa-Bold.ttf') format('truetype'); font-display:block; }
+@font-face { font-family:'KhChanga'; src:url('../fonts/Changa-Variable.ttf') format('truetype'); font-weight:200 800; font-display:block; }
+@font-face { font-family:'KhCairo'; src:url('../fonts/Cairo-Variable.ttf') format('truetype'); font-weight:200 1000; font-display:block; }
+@font-face { font-family:'KhJomhuria'; src:url('../fonts/Jomhuria-Regular.ttf') format('truetype'); font-display:block; }
+@font-face { font-family:'KhGulzar'; src:url('../fonts/Gulzar-Regular.ttf') format('truetype'); font-display:block; }
+@font-face {
+  font-family: 'VMTajawal';
+  src: url('../fonts/Tajawal-Bold.ttf') format('truetype');
+  font-display: block;
+}
+:root {
+  --bg-image: url('../images/Background-light.webp');
+  --bg-surface: rgba(255, 255, 255, 0.45);
+  --text-primary: #0F172A; --text-secondary: #475569;
+  --accent-main: #10B981; --accent-strong: #059669; --accent-muted: rgba(16, 185, 129, 0.15);
+  --accent-fill: #047857; /* filled controls with white text: 5.5:1 (the bright green is 2.5:1) */
+  --accent-ink: #047857;  /* green text on the light glass */
+  --glass: rgba(255, 255, 255, 0.62); --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+  --overlay: rgba(255, 255, 255, 0.2);
+  --field-bg: rgba(255, 255, 255, 0.75);
+  --bar-bg: rgba(255, 255, 255, 0.86);
+  --sheet-bg: rgba(248, 250, 252, 0.97);
+  --list-hover: rgba(0, 0, 0, 0.05); --modal-overlay: rgba(0, 0, 0, 0.3);
+  --gold: #9a7b1f; --gold-soft: rgba(154,123,31,.12);
+  --danger: #ef4444;
+  --rec: #DC2626; --on-rec: #FFFFFF;   /* recording: one red everywhere (white on it is 4.8:1) */
+  --on-accent: #FFFFFF;
+  /* Names the timing sheet and recorder use, mapped onto this page's theme tokens
+     (they follow light / dark / sepia through them). */
+  --font-display: inherit;
+  --surface-2: var(--field-bg); --surface-3: var(--list-hover); --line: var(--glass-border);
+  --cta: var(--accent-fill, var(--accent-main)); --cta-ink: var(--on-accent);
+  --seg-on: var(--text-primary); --seg-on-ink: var(--sheet-bg);
+}
+[data-theme="dark"] {
+  --bg-image: url('../images/Background-dark.webp');
+  --bg-surface: rgba(15, 23, 42, 0.5);
+  --text-primary: #F8FAFC; --text-secondary: #CBD5E1;
+  --accent-main: #10B981; --accent-strong: #34d399; --accent-muted: rgba(16, 185, 129, 0.16);
+  --accent-fill: #047857;
+  --accent-ink: #34d399;
+  --glass: rgba(30, 41, 59, 0.62); --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  --overlay: rgba(15, 23, 42, 0.5);
+  --field-bg: rgba(15, 23, 42, 0.55);
+  --bar-bg: rgba(22, 32, 50, 0.9);
+  --sheet-bg: rgba(17, 24, 39, 0.98);
+  --list-hover: rgba(255, 255, 255, 0.05); --modal-overlay: rgba(0, 0, 0, 0.7);
+  --gold: #e6c068; --gold-soft: rgba(230,192,104,.15);
+  --danger: #f87171;
+}
+[data-theme="sepia"] {
+  --bg-image: url('../images/background-sepia.webp');
+  --bg-surface: rgba(244, 236, 216, 0.55);
+  --text-primary: #3c2a18; --text-secondary: #7a6244;
+  --accent-main: #8a5a1c; --accent-strong: #6f4714; --accent-muted: rgba(138, 90, 28, 0.12);
+  --accent-fill: #8a5a1c;
+  --accent-ink: #8a5a1c;
+  --glass: rgba(252, 247, 234, 0.66); --glass-border: rgba(244, 236, 216, 0.7);
+  --glass-shadow: 0 8px 32px 0 rgba(90, 60, 20, 0.1);
+  --overlay: rgba(244, 236, 216, 0.2);
+  --field-bg: rgba(252, 247, 234, 0.85);
+  --bar-bg: rgba(250, 244, 228, 0.92);
+  --sheet-bg: rgba(250, 244, 228, 0.98);
+  --list-hover: rgba(122, 84, 24, 0.06); --modal-overlay: rgba(0, 0, 0, 0.3);
+  --gold: #9a6b1f; --gold-soft: rgba(154,107,31,.12);
+  --danger: #c0392b;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; font-family: 'Tajawal', sans-serif;
+  background-color: var(--bg-surface); background-image: var(--bg-image);
+  background-size: cover; background-position: center; background-attachment: fixed;
+  color: var(--text-primary); display: flex; justify-content: center;
+  padding: calc(max(12px, env(safe-area-inset-top)) + 14px) 16px calc(env(safe-area-inset-bottom) + 104px);
+  min-height: 100dvh;
+}
+body::before { content:''; position:fixed; inset:0; background:var(--overlay); z-index:-1; }
+button { font-family: inherit; }
+
+.app { width:100%; max-width:1040px; display:flex; flex-direction:column; gap:14px; }
+.layout { display:grid; grid-template-columns:1fr; gap:14px; align-items:start; }
+@media (min-width: 880px) {
+  .layout { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); }
+  .preview-col { position:sticky; top:16px; }
+}
+.controls-col { display:flex; flex-direction:column; gap:14px; min-width:0; }
+
+/* Header */
+.header {
+  position:relative; display:grid; grid-template-columns:auto minmax(0, 1fr) auto; align-items:center; gap:4px;
+  background:var(--glass); border:1px solid var(--glass-border);
+  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  box-shadow:var(--glass-shadow); border-radius:18px; padding:8px 10px;
+}
+/* the title has only the room between the buttons: it shrinks, then wraps (never runs under them) */
+.header-title { min-width:0; text-align:center; font-weight:800; font-size:clamp(14px, 4.4vw, 18px);
+  margin:0; line-height:1.2; padding:0 2px; overflow:hidden;
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere; }
+.icon-btn {
+  background:none; border:none; color:var(--text-primary); cursor:pointer;
+  width:44px; height:44px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center; transition:background .2s, transform .15s;
+  font-size:18px;
+}
+.icon-btn:hover { background:var(--accent-muted); }
+.icon-btn:active { transform:scale(.92); }
+
+.card {
+  background:var(--glass); border:1px solid var(--glass-border);
+  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  box-shadow:var(--glass-shadow); border-radius:22px; padding:16px;
+  display:flex; flex-direction:column; gap:12px; min-width:0;
+}
+
+/* Section headers: numbered steps guide the flow top to bottom */
+.step-head { display:flex; align-items:center; gap:10px; }
+/* "✦ Popular" quick pick — a filled pill at the end of the step row. Solid accent
+   fill + glow so it reads as a call to action against the glass card, in every theme. */
+.search-btn {
+  margin-inline-start:auto; flex-shrink:0; width:44px; height:44px; display:inline-flex; align-items:center; justify-content:center;
+  border-radius:50%; cursor:pointer; border:1px solid var(--glass-border, rgba(128,128,128,.3)); background:rgba(128,128,128,.12); color:inherit; padding:0;
+}
+.search-btn:active { transform:scale(.92); }
+.search-btn:focus-visible { outline:2px solid var(--accent-main); outline-offset:3px; }
+.search-btn + .popular-btn { margin-inline-start:0; }
+.search-hl { background:rgba(255,213,79,.6); color:#000; border-radius:4px; padding:0 2px; }
+.popular-btn {
+  margin-inline-start:auto; flex-shrink:0; display:inline-flex; align-items:center; gap:6px;
+  min-height:44px; padding:6px 16px; border-radius:999px; cursor:pointer; white-space:nowrap;
+  border:none; color:#fff;
+  background:linear-gradient(135deg, var(--accent-fill, var(--accent-main)), #065f46);
+  box-shadow:0 4px 14px rgba(16,185,129,.4), inset 0 1px 0 rgba(255,255,255,.25);
+  font-family:inherit; font-size:13.5px; font-weight:800; line-height:1.35;
+  transition:transform .15s, box-shadow .2s, filter .2s;
+}
+[data-theme="sepia"] .popular-btn { box-shadow:0 4px 14px rgba(138,90,28,.35), inset 0 1px 0 rgba(255,255,255,.25); }
+.popular-btn:hover { filter:brightness(1.08); box-shadow:0 6px 18px rgba(16,185,129,.5), inset 0 1px 0 rgba(255,255,255,.25); }
+.popular-btn:active { transform:scale(.95); }
+.popular-btn:focus-visible { outline:2px solid var(--accent-main); outline-offset:3px; }
+.popular-btn:disabled { opacity:.5; box-shadow:none; }
+.popular-btn .spark { width:14px; height:14px; color:#fde68a; display:inline-block; animation:sparkle 2.4s ease-in-out infinite; }
+@keyframes sparkle {
+  0%, 70%, 100% { transform:scale(1) rotate(0); opacity:1; }
+  80% { transform:scale(1.35) rotate(45deg); opacity:.85; }
+  90% { transform:scale(.9) rotate(90deg); opacity:1; }
+}
+@media (prefers-reduced-motion:reduce) { .popular-btn .spark { animation:none; } }
+.step-num {
+  width:26px; height:26px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--accent-fill, var(--accent-main)); color:#fff; font-size:13px; font-weight:800;
+}
+.step-title { font-size:16px; font-weight:800; }
+.label { font-size:13px; color:var(--text-secondary); font-weight:700; }
+.field { display:flex; flex-direction:column; gap:6px; min-width:0; }
+.row { display:flex; gap:10px; }
+.row > * { flex:1; min-width:0; }
+
+select, input[type="number"] {
+  width:100%; font-family:inherit; font-size:15px; color:var(--text-primary);
+  background:var(--field-bg); border:1px solid var(--glass-border); border-radius:14px;
+  padding:11px 12px; outline:none; transition:border-color .2s, box-shadow .2s;
+}
+select:focus, input[type="number"]:focus { border-color:var(--accent-ink, var(--accent-main)); box-shadow:0 0 0 3px var(--accent-muted); }
+
+/* Surah / reciter picker buttons (open the glass sheets below, like takrar.html) */
+.picker-btn {
+  width:100%; display:flex; align-items:center; gap:10px; min-height:50px; cursor:pointer;
+  padding:10px 14px; border-radius:14px; border:1px solid var(--accent-main);
+  background:var(--field-bg); color:var(--text-primary); font-size:15px; font-weight:700; text-align:start;
+  transition:box-shadow .2s, transform .12s;
+}
+.picker-btn:active { transform:scale(.99); }
+.picker-btn:focus-visible { box-shadow:0 0 0 3px var(--accent-muted); outline:none; }
+.picker-btn::after { content:'\25BC'; font-size:11px; opacity:.55; margin-inline-start:auto; flex-shrink:0; }
+.picker-btn:disabled { opacity:.5; }
+.picker-main { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.picker-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.item-num { color:var(--accent-ink, var(--accent-main)); font-weight:800; margin-inline-end:6px; }
+.rc-style {
+  align-self:flex-start; font-size:12px; font-weight:700; padding:1px 8px; border-radius:8px;
+  background:var(--gold-soft); color:var(--gold);
+}
+
+/* video length, under the reciter: it follows the recitation (+ the ayat chosen) */
+.dur-row { display:flex; align-items:center; gap:8px; margin-top:10px; padding:9px 14px; border-radius:12px; background:var(--accent-muted); color:var(--text-secondary); font-size:13px; font-weight:700; }
+.dur-row svg { width:18px; height:18px; flex:none; color:var(--accent-ink, var(--accent-main)); }
+.dur-label { flex:1; min-width:0; }
+.dur-val { font-size:17px; font-weight:800; color:var(--text-primary); font-variant-numeric:tabular-nums; direction:ltr; unicode-bidi:isolate; }
+.dur-val.wait { opacity:.55; animation:durPulse 1.1s ease-in-out infinite; }
+.dur-val.fail { font-size:12px; font-weight:700; color:var(--text-secondary); direction:inherit; }
+@keyframes durPulse { 50% { opacity:.25; } }
+@media (prefers-reduced-motion: reduce) { .dur-val.wait { animation:none; } }
+
+.pick-overlay {
+  position:fixed; inset:0; background:var(--modal-overlay);
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  z-index:9998; opacity:0; pointer-events:none; transition:opacity .3s;
+}
+.pick-overlay.active { opacity:1; pointer-events:all; }
+.bottom-sheet {
+  position:fixed; bottom:var(--kb, 0px); left:50%; width:100%; max-width:480px;
+  max-height:min(85vh, calc(var(--vvh, 100dvh) - 24px));
+  background:var(--glass); backdrop-filter:blur(35px); -webkit-backdrop-filter:blur(35px);
+  border-top:1px solid var(--glass-border); border-radius:30px 30px 0 0;
+  transform:translate(-50%,100%); transition:transform .4s cubic-bezier(.2,.9,.4,1.1);
+  z-index:10000; display:flex; flex-direction:column;
+  padding-bottom:env(safe-area-inset-bottom, 20px); box-shadow:0 -10px 40px rgba(0,0,0,.2);
+}
+.bottom-sheet.active { transform:translate(-50%,0); }
+.bottom-sheet.searching { height:calc(var(--vvh, 100dvh) - 24px); }
+.drag-handle { width:40px; height:5px; background:rgba(150,150,150,.4); border-radius:10px; margin:12px auto; flex-shrink:0; }
+.sheet-header { display:flex; justify-content:space-between; align-items:center; padding:6px 20px 14px; border-bottom:1px solid var(--glass-border); flex-shrink:0; }
+.sheet-header h2 { font-size:1.3rem; margin:0; font-weight:800; }
+.sheet-content { padding:15px 20px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; flex:1; }
+.sheet-search {
+  width:100%; padding:14px; border-radius:14px; border:1px solid var(--glass-border);
+  background:var(--list-hover); color:var(--text-primary); font-family:inherit;
+  font-size:15px; outline:none; transition:border-color .2s; flex-shrink:0;
+}
+.sheet-search:focus { border-color:var(--accent-ink, var(--accent-main)); box-shadow:0 0 0 2px var(--accent-main); }
+.sheet-header h2:focus, .sheet-title:focus { outline:none; }   /* focused on open so a screen reader reads it; not a control */
+.sheet-list { display:flex; flex-direction:column; gap:8px; }
+.sheet-item {
+  display:flex; align-items:center; gap:10px; width:100%;
+  padding:14px 15px; border-radius:16px; background:var(--list-hover);
+  border:1px solid var(--glass-border); color:var(--text-primary); font-size:16px; font-family:inherit;
+  font-weight:700; cursor:pointer; transition:transform .15s, background .2s; text-align:start;
+}
+.sheet-item:active { transform:scale(.98); }
+.sheet-item.selected { background:var(--accent-fill, var(--accent-main)); color:#fff; border-color:var(--accent-ink, var(--accent-main)); box-shadow:0 4px 15px rgba(16,185,129,.3); }
+.sheet-item.selected .item-num { color:#fff; }
+.sheet-item.selected .rc-style { background:rgba(255,255,255,.2); color:#fff; }
+/* Reciter name with its style badge underneath — in the picker button and the sheet rows. */
+.rc-text { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.rc-name { font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sheet-empty { text-align:center; color:var(--text-secondary); padding:24px; font-weight:600; }
+.sheet-group-title { font-size:13px; font-weight:800; color:var(--accent-ink, var(--accent-main)); margin:8px 4px 0; }
+.sheet-group-title:first-child { margin-top:0; }
+.pop-row { flex-direction:column; align-items:stretch; gap:2px; padding:11px 14px; }
+.pop-title { font-size:15px; font-weight:800; }
+.pop-meta { font-size:12px; font-weight:700; color:var(--text-secondary); }
+.pop-text {
+  font-family:'QuranFont', serif; font-size:16px; font-weight:400; line-height:1.75; color:var(--text-secondary);
+  direction:rtl; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.sheet-item.selected .pop-meta, .sheet-item.selected .pop-text { color:rgba(255,255,255,.9); }
+.reciter-filter { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; flex-shrink:0; }
+.reciter-filter::-webkit-scrollbar { display:none; }
+.filter-chip {
+  padding:7px 14px; border-radius:20px; font-size:12.5px; font-weight:700; font-family:inherit; white-space:nowrap;
+  background:var(--list-hover); border:1px solid var(--glass-border); color:var(--text-secondary); cursor:pointer; transition:.2s;
+}
+.filter-chip.active { background:var(--accent-fill, var(--accent-main)); color:#fff; border-color:var(--accent-ink, var(--accent-main)); }
+@media (prefers-reduced-motion:reduce) { .bottom-sheet, .pick-overlay { transition:none; } }
+
+/* Ayah number stepper: big tap targets for − / + */
+.stepper {
+  display:flex; align-items:stretch; background:var(--field-bg);
+  border:1px solid var(--glass-border); border-radius:14px; overflow:hidden;
+}
+.stepper input {
+  border:none; background:none; border-radius:0; text-align:center; font-weight:800; font-size:17px;
+  padding:10px 0; -moz-appearance:textfield; min-width:0; box-shadow:none !important;
+}
+.stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+.stepper button {
+  flex:0 0 44px; min-height:44px; border:none; background:none; color:var(--accent-ink, var(--accent-main));
+  font-size:22px; font-weight:700; cursor:pointer; transition:background .15s;
+}
+.stepper button:active { background:var(--accent-muted); }
+@media (max-width:340px) { .stepper button { flex-basis:40px; } }   /* room for a three-digit ayah number */
+
+/* Switch rows (title + description + toggle) */
+.switch-row {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:10px 12px; border-radius:14px; background:var(--accent-muted); cursor:pointer;
+}
+.switch-row .sw-text { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.switch-row .sw-title { font-size:14px; font-weight:700; }
+.switch-row .sw-desc { font-size:12px; color:var(--text-secondary); }
+.switch {
+  -webkit-appearance:none; appearance:none; margin:0; flex-shrink:0; cursor:pointer;
+  position:relative; width:48px; height:28px; border-radius:28px;
+  background:rgba(150,150,150,.35); transition:background .25s;
+}
+.switch::after {
+  content:''; position:absolute; top:3px; inset-inline-start:3px; width:22px; height:22px;
+  border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.3); transition:transform .25s;
+}
+.switch:checked { background:var(--accent-fill, var(--accent-main)); }
+.switch:checked::after { transform:translateX(-20px); }
+[dir="ltr"] .switch:checked::after { transform:translateX(20px); }
+.switch:focus-visible { outline:2px solid var(--accent-main); outline-offset:2px; }
+
+/* Preview stage */
+.stage {
+  position:relative; display:flex; align-items:center; justify-content:center;
+  height:min(60vh, 620px); border-radius:18px; overflow:hidden;
+  background:radial-gradient(ellipse at center, rgba(0,0,0,.18), rgba(0,0,0,.32));
+  cursor:pointer; user-select:none;
+}
+.stage canvas {
+  max-width:100%; max-height:100%; border-radius:14px;
+  box-shadow:0 14px 34px rgba(0,0,0,.4); background:#000;
+}
+/* Pinned by layoutStage() to the video's bottom corner, clear of the centred ayah text. */
+.stage-play {
+  position:absolute; width:52px; height:52px; border-radius:50%;
+  border:none; background:rgba(0,0,0,.45); color:#fff; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  transition:transform .2s, opacity .2s; box-shadow:0 6px 20px rgba(0,0,0,.35);
+}
+.stage-play svg { width:24px; height:24px; margin-left:3px; }
+/* Full-screen toggle, pinned by layoutStage() to the video's bottom-right corner. */
+.stage-fs {
+  position:absolute; width:40px; height:40px; border-radius:12px; border:none; cursor:pointer;
+  background:rgba(0,0,0,.45); color:#fff; display:flex; align-items:center; justify-content:center;
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); transition:transform .15s;
+}
+.stage-fs:active { transform:scale(.9); }
+.stage-fs svg { width:20px; height:20px; }
+.stage-fs .fs-exit { display:none; }
+.stage.is-fs .stage-fs .fs-enter { display:none; }
+.stage.is-fs .stage-fs .fs-exit { display:block; }
+/* Real full screen, or the fixed fallback where element full screen isn't supported (iPhone). */
+.stage:fullscreen { height:100vh; border-radius:0; background:#000; }
+.stage:-webkit-full-screen { height:100vh; border-radius:0; background:#000; }
+.stage.pseudo-fs {
+  position:fixed; inset:0; z-index:10001; height:100dvh; border-radius:0; background:#000;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.stage.is-fs canvas { border-radius:0; box-shadow:none; }
+/* A backdrop-filter or sticky ancestor would trap the fixed stage inside the card
+   (containing block / stacking context), so neutralise them while it's full screen. */
+body.vm-pseudo-fs .preview-col { position:static; }
+body.vm-pseudo-fs .preview-col .card { backdrop-filter:none; -webkit-backdrop-filter:none; }
+body.vm-pseudo-fs .action-bar { display:none; }
+.stage:hover .stage-play { transform:scale(1.08); }
+.stage-badge {
+  position:absolute; top:12px; inset-inline-start:12px;
+  background:rgba(0,0,0,.6); color:#fff; font-size:12px; font-weight:700; padding:5px 11px; border-radius:20px;
+  display:flex; align-items:center; gap:6px;
+}
+.stage-badge.rec::before { content:''; width:8px; height:8px; border-radius:50%; background:var(--rec); animation:blink 1s infinite; }
+@keyframes blink { 50% { opacity:.2; } }
+.stage-progress { position:absolute; left:0; right:0; bottom:0; height:4px; background:rgba(255,255,255,.15); }
+.stage-progress > div { height:100%; width:0; background:var(--accent-fill, var(--accent-main)); transition:width .15s linear; }
+
+.seek { display:flex; align-items:center; gap:10px; direction:ltr; margin-top:-2px; }
+.seek input { flex:1; min-width:0; min-height:40px; accent-color:var(--accent-main); }
+.seek-t { flex:none; min-width:38px; font-size:12.5px; font-weight:800; color:var(--text-secondary); font-variant-numeric:tabular-nums; text-align:center; }
+.meta-row { display:flex; flex-wrap:nowrap; gap:8px; justify-content:center; align-items:center; }
+.meta-row .chip { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hist-btn { flex:none; width:44px; height:44px; border-radius:50%; border:1px solid var(--glass-border); background:var(--field-bg); color:var(--text-primary); cursor:pointer;
+  display:flex; align-items:center; justify-content:center; padding:0; }
+.hist-btn svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+[dir="rtl"] .hist-btn svg { transform:scaleX(-1); }   /* back points to the right in Arabic */
+.hist-btn:disabled { opacity:.4; cursor:default; }
+.hist-btn:not(:disabled):active { transform:scale(.92); }
+.chip {
+  font-size:12.5px; font-weight:700; padding:5px 12px; border-radius:20px;
+  background:var(--accent-muted); color:var(--text-primary);
+}
+.status { font-size:13px; color:var(--text-secondary); text-align:center; }
+.status:empty { margin-top:-12px; }   /* no blank line under the summary (it stays in the page for screen readers) */
+.status.error { color:var(--danger); font-weight:700; }
+.progress { height:6px; border-radius:6px; background:var(--accent-muted); overflow:hidden; }
+.progress > div { height:100%; width:0; background:var(--accent-fill, var(--accent-main)); transition:width .2s linear; }
+
+/* Background thumbnails */
+.bg-strip { display:flex; gap:10px; overflow-x:auto; padding:4px 2px 8px; scroll-snap-type:x proximity; scrollbar-width:thin; }
+.bg-thumb {
+  position:relative; flex:0 0 auto; width:64px; height:100px; border-radius:12px; cursor:pointer;
+  border:2px solid transparent; background-size:cover; background-position:center; padding:0;
+  scroll-snap-align:start; transition:transform .15s, border-color .15s, box-shadow .15s;
+}
+.bg-thumb:active { transform:scale(.94); }
+.bg-thumb.active { border-color:var(--accent-ink, var(--accent-main)); box-shadow:0 0 0 3px var(--accent-muted); }
+.bg-thumb.active::before {
+  content:attr(data-order); position:absolute; top:4px; inset-inline-start:4px; width:18px; height:18px; border-radius:50%;
+  background:var(--accent-fill, var(--accent-main)); color:#fff; font-size:11px; font-weight:800; line-height:18px; text-align:center;
+}
+.bg-thumb.active:not([data-order])::before { content:'✓'; }
+/* Multi-picture mode: only pictures can be picked. */
+.bg-thumb.off-in-multi { opacity:.35; filter:grayscale(.6); pointer-events:none; }
+.bg-thumb.is-video::after {
+  content:'▶'; position:absolute; bottom:5px; inset-inline-end:6px;
+  color:#fff; font-size:12px; text-shadow:0 1px 3px #000;
+}
+
+/* "+" tile and the user's own backgrounds */
+.bg-add { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  border:2px dashed var(--accent-main); background:var(--accent-muted); color:var(--accent-ink, var(--accent-main));
+  font-family:inherit; font-size:12.5px; font-weight:800; }
+.bg-add svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; }
+.bg-thumb.is-user .bg-del::after { content:''; position:absolute; inset:-8px; }   /* a finger-sized target */
+.bg-thumb.is-user .bg-del {
+  position:absolute; top:3px; inset-inline-end:3px; width:28px; height:28px; border-radius:50%;
+  background:rgba(0,0,0,.6); color:#fff; font-size:17px; line-height:27px; text-align:center; cursor:pointer;
+}
+.bg-thumb.is-user .bg-del::after { content:''; position:absolute; inset:-8px; }   /* larger tap area */
+.bg-private { font-size:12.5px; color:var(--text-secondary); margin:-2px 2px 6px; }
+
+/* Format picker with aspect-shaped icons */
+.formats { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+.formats button {
+  display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer;
+  min-height:44px; justify-content:center; padding:10px 4px; border-radius:14px; border:1.5px solid var(--glass-border);
+  background:var(--field-bg); color:var(--text-secondary); font-size:12.5px; font-weight:700;
+  transition:border-color .2s, color .2s, background .2s;
+}
+.formats button.active { border-color:var(--accent-ink, var(--accent-main)); color:var(--accent-ink, var(--accent-main)); background:var(--accent-muted); }
+.formats .shape { border:2px solid currentColor; border-radius:4px; }
+.formats [data-fmt="story"] .shape { width:16px; height:28px; }
+.formats [data-fmt="square"] .shape { width:24px; height:24px; }
+.formats [data-fmt="wide"] .shape { width:30px; height:17px; margin-block:5px; }
+.formats small { font-size:12px; font-weight:600; opacity:.8; direction:ltr; }
+.formats.fx { grid-template-columns:repeat(2, 1fr); }
+.formats.fx button { flex-direction:row; justify-content:center; padding:11px 6px; }
+
+/* Shorts / long video tabs (upper toggle). Long mode hides the shorts-only
+   controls and shows its own (template picker, length hint). */
+body.mode-long .only-short, body:not(.mode-long) .only-long { display:none !important; }
+body.mode-long .stage:not(.is-fs) { height:auto; aspect-ratio:16 / 9; }
+.mode-tabs {
+  display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:4px; padding:4px; border-radius:16px;
+  background:var(--glass); border:1px solid var(--glass-border); box-shadow:var(--glass-shadow);
+  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+}
+.mode-tabs button {
+  display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:8px 10px;
+  border:none; border-radius:12px; background:transparent; color:var(--text-secondary);
+  font:inherit; font-size:14px; font-weight:800; cursor:pointer; transition:background .2s, color .2s;
+}
+.mode-tabs button svg { width:18px; height:18px; flex-shrink:0; }
+.mode-tabs button span { min-width:0; text-align:center; line-height:1.25; }
+@media (max-width:420px) { .mode-tabs button { flex-direction:column; gap:3px; padding:6px 4px; font-size:12.5px; } }
+/* «خاطرة»: the word-by-word tab (Shorts controls, plus its own font picker and notes) */
+body.mode-khatira .not-khatira, body:not(.mode-khatira) .only-khatira { display:none !important; }
+/* «خاطرة» with your own words: the Quran controls step aside for the text fields */
+body.kh-text .not-ktext:not(.kq-show), body.kh-text:not(.kt-quran) .not-ktext.kq-show, body:not(.kh-text) .only-ktext { display:none !important; }
+body.kh-text.kh-own .kt-silent { display:none !important; }
+/* own words over a recitation («آيات»): the surah, range and reciter show (in «الصوت») */
+body:not(.kt-quran) .only-kq, body.kt-quran .kt-silent, body.kt-quran #vmReciterBox .kh-note { display:none !important; }
+.kq-box { display:flex; flex-direction:column; gap:12px; margin-top:12px; }
+.kt-box { display:flex; flex-direction:column; gap:10px; }
+.kt-list { display:flex; flex-direction:column; gap:10px; }
+.kt-row { display:flex; flex-direction:column; gap:4px; position:relative; }
+.kt-row .kt-label { font-size:12.5px; font-weight:800; color:var(--text-secondary); }
+.kt-row textarea { width:100%; min-height:64px; resize:vertical; padding:10px 40px 10px 12px; border-radius:12px; border:1px solid var(--glass-border);
+  background:var(--field-bg); color:var(--text-primary); font:inherit; font-size:16px; line-height:1.6; }
+[dir="rtl"] .kt-row textarea { padding:10px 12px 10px 40px; }
+.kt-row textarea:focus { outline:none; border-color:var(--accent-ink, var(--accent-main)); box-shadow:0 0 0 2px var(--accent-muted); }
+.kt-row .kt-del { position:absolute; top:24px; inset-inline-end:2px; width:44px; height:44px; border:none; border-radius:10px; background:transparent;
+  color:var(--text-secondary); font-size:20px; cursor:pointer; }
+.kt-row .kt-del:hover { background:var(--accent-muted); color:var(--danger); }
+.kt-add { display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; border:2px dashed var(--accent-main); border-radius:12px;
+  background:var(--accent-muted); color:var(--accent-ink, var(--accent-main)); font:inherit; font-size:14.5px; font-weight:800; cursor:pointer; }
+.kt-add svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; }
+.kt-add:disabled { opacity:.45; cursor:default; }
+.kh-note { display:flex; gap:8px; align-items:flex-start; font-size:12.5px; color:var(--text-secondary); line-height:1.6; margin-top:8px; }
+.kh-note svg { width:16px; height:16px; flex-shrink:0; margin-top:3px; }
+.kfonts { display:grid; grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); gap:8px; }
+.kfonts button { position:relative; }
+.kfonts .kf-del { position:absolute; top:4px; inset-inline-end:4px; width:24px; height:24px; border-radius:50%; background:rgba(0,0,0,.55); color:#fff;
+  font-size:16px; line-height:23px; text-align:center; cursor:pointer; }
+.kfonts .kf-del::after { content:''; position:absolute; inset:-8px; }
+.kfonts .kf-add { border:2px dashed var(--accent-main); background:var(--accent-muted); color:var(--accent-ink, var(--accent-main)); }
+.kfonts .kf-add svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; }
+.kfonts .kf-add span { font-size:12px; font-weight:800; text-align:center; }
+.kfonts button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:76px; padding:6px 6px 8px;
+  border:1.5px solid var(--glass-border); border-radius:14px; background:var(--field-bg); color:var(--text-primary); font:inherit; cursor:pointer; }
+.kfonts button.active { border-color:var(--accent-ink, var(--accent-main)); background:var(--accent-muted); }
+.kfonts .kf-sample { font-size:28px; line-height:1.5; direction:rtl; white-space:nowrap; }
+.kfonts .kf-name { font-size:12px; font-weight:700; color:var(--text-secondary); }
+.kfonts button.active .kf-name { color:var(--accent-ink, var(--accent-main)); }
+.mode-tabs button.active { background:var(--accent-fill, var(--accent-main)); color:#fff; box-shadow:0 6px 16px rgba(0,0,0,.18); }
+.mode-tabs button:disabled { cursor:default; opacity:.6; }
+.long-hint { display:flex; gap:8px; align-items:flex-start; font-size:12px; color:var(--text-secondary); line-height:1.6; margin-top:2px; }
+.long-hint svg { width:16px; height:16px; flex-shrink:0; margin-top:2px; }
+/* The user's own recording («تسجيلي») */
+.text-input {
+  width:100%; font-family:inherit; font-size:15px; color:var(--text-primary);
+  background:var(--field-bg); border:1px solid var(--glass-border); border-radius:14px;
+  padding:11px 12px; outline:none; transition:border-color .2s, box-shadow .2s;
+}
+.text-input:focus { border-color:var(--accent-ink, var(--accent-main)); box-shadow:0 0 0 3px var(--accent-muted); }
+.own-pick {
+  width:100%; display:flex; align-items:center; justify-content:center; gap:10px; min-height:50px; cursor:pointer;
+  padding:10px 14px; border-radius:14px; border:1.5px dashed var(--accent-main);
+  background:var(--accent-muted); color:var(--accent-ink, var(--accent-main)); font:inherit; font-size:15px; font-weight:800;
+}
+.own-pick svg { width:20px; height:20px; flex:none; }
+.own-pick:active { transform:scale(.99); }
+.own-info { display:flex; align-items:center; gap:10px; margin-top:8px; padding:10px 12px; border-radius:14px; background:var(--field-bg); border:1px solid var(--glass-border); }
+.own-file { display:flex; flex-direction:column; min-width:0; flex:1; gap:2px; }
+.own-file b { font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; unicode-bidi:isolate; text-align:start; }
+.own-file small { font-size:12px; color:var(--text-secondary); }
+.own-del { width:30px; height:30px; border-radius:50%; border:none; background:rgba(150,150,150,.2); color:var(--text-secondary); font-size:18px; line-height:1; cursor:pointer; flex:none; }
+.own-sync-btn { flex:none; width:100%; margin-top:8px; padding:11px 10px; font-size:14.5px; }
+.own-status { font-size:12.5px; font-weight:700; margin:8px 2px 0; min-height:1em; }
+.own-status.ok { color:var(--accent-ink, var(--accent-main)); }
+.own-status.warn { color:#b45309; }
+.own-private { font-size:12.5px; color:var(--text-secondary); margin:4px 2px 2px; }
+#vmOwnBox, #vmReciterBox { margin-top:2px; }
+/* Record / upload buttons side by side */
+.own-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.own-actions .own-pick { font-size:14px; padding:10px 8px; }
+#vmOwnRec { border-style:solid; background:var(--rec); border-color:var(--rec); color:var(--on-rec); }
+/* Audio effects panel */
+.fx-box { margin-top:10px; border-radius:16px; border:1px solid var(--glass-border); background:var(--field-bg); padding:10px 12px; display:flex; flex-direction:column; gap:8px; }
+.fx-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.fx-title { display:flex; align-items:center; gap:8px; font-weight:800; font-size:14.5px; }
+.fx-title svg { width:18px; height:18px; color:var(--accent-ink, var(--accent-main)); }
+.fx-body { display:flex; flex-direction:column; gap:10px; transition:opacity .2s; }
+.fx-body.off { opacity:.45; }
+.fx-group { display:flex; flex-direction:column; gap:6px; padding-top:8px; border-top:1px solid var(--glass-border); }
+.fx-sub { display:flex; align-items:center; justify-content:space-between; font-weight:800; font-size:13.5px; color:var(--text-primary); }
+.fx-rows { display:flex; flex-direction:column; gap:4px; transition:opacity .2s; }
+.fx-rows.off { opacity:.45; pointer-events:none; }
+.fx-row { display:grid; grid-template-columns:minmax(84px, 34%) 1fr 64px; align-items:center; gap:8px; font-size:13px; color:var(--text-secondary); font-weight:700; }
+.fx-row output { font-size:12px; text-align:end; font-variant-numeric:tabular-nums; color:var(--text-primary); }
+.fx-row.fx-check { grid-template-columns:1fr auto; }
+.fx-rooms { display:flex; gap:6px; flex-wrap:wrap; }
+.fx-rooms button { border:1px solid var(--glass-border); background:var(--list-hover); color:var(--text-secondary); border-radius:12px; padding:7px 12px; font:inherit; font-size:13px; font-weight:800; cursor:pointer; }
+.fx-rooms button.active { background:var(--accent-fill, var(--accent-main)); border-color:var(--accent-ink, var(--accent-main)); color:#fff; }
+.fx-listen { flex:none; width:100%; padding:11px 10px; font-size:14.5px; }
+/* Recorder sheet */
+.rec-sheet { max-width:620px; height:calc(var(--vvh, 100dvh) - 24px); max-height:none; }
+.rec-sheet .sheet-content { gap:12px; }
+.rec-top { display:flex; align-items:center; justify-content:space-between; font-weight:800; }
+.rec-count { color:var(--accent-ink, var(--accent-main)); font-size:15px; }
+.rec-time { font-variant-numeric:tabular-nums; font-size:15px; color:var(--text-secondary); }
+.rec-dots { display:flex; gap:4px; flex-wrap:wrap; }
+.rec-dots i { flex:1 1 6px; max-width:24px; height:5px; border-radius:3px; background:var(--glass-border); }
+.rec-dots i.done { background:var(--accent-fill, var(--accent-main)); }
+.rec-dots i.cur { background:var(--rec); }
+.rec-prompt { position:relative; flex:1; min-height:200px; display:flex; flex-direction:column; justify-content:center; gap:14px; padding:18px 16px; border-radius:20px;
+  background:var(--field-bg); border:1.5px solid var(--glass-border); cursor:default; overflow-y:auto; user-select:none; transition:border-color .2s; }
+.rec-prompt.live { cursor:pointer; border-color:var(--rec); }
+.rec-prompt.flash { animation:recFlash .35s ease; }
+@keyframes recFlash { from { background:var(--accent-muted); } }
+.rec-ayah { font-size:clamp(30px, 8.4vw, 50px); line-height:2; text-align:center; color:var(--text-primary); }
+.rec-next { font-size:clamp(18px, 4.6vw, 26px); line-height:1.9; text-align:center; color:var(--text-secondary); opacity:.6; border-top:1px dashed var(--glass-border); padding-top:10px; }
+.rec-countdown { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:96px; font-weight:900; color:var(--rec); background:color-mix(in srgb, var(--field-bg) 82%, transparent); border-radius:20px; }
+.rec-meter { height:8px; border-radius:6px; background:var(--glass-border); overflow:hidden; flex-shrink:0; }
+.rec-meter span { display:block; height:100%; width:0; background:var(--accent-fill, var(--accent-main)); transition:width .06s linear; }
+.rec-meter span.hot { background:var(--rec); }
+.rec-status { min-height:1.2em; font-size:13px; font-weight:700; color:var(--text-secondary); text-align:center; }
+.rec-status.warn { color:#b45309; }
+.rec-controls { display:grid; grid-template-columns:1fr 1.3fr 1fr; gap:10px; align-items:stretch; }
+.rec-side, .rec-main { display:flex; align-items:center; justify-content:center; gap:8px; min-height:58px; border-radius:18px; font:inherit; font-size:16px; font-weight:800; cursor:pointer; border:1px solid var(--glass-border); background:var(--field-bg); color:var(--text-primary); }
+.rec-side svg { width:20px; height:20px; }
+.rec-side:disabled, .rec-main:disabled { opacity:.4; cursor:default; }
+.rec-next-btn:not(:disabled) { background:var(--accent-fill, var(--accent-main)); border-color:var(--accent-ink, var(--accent-main)); color:var(--on-accent); }
+.rec-main { background:var(--rec); border-color:var(--rec); color:var(--on-rec); }
+.rec-main .rec-dot { width:14px; height:14px; border-radius:50%; background:#fff; }
+.rec-main.on .rec-dot { border-radius:3px; animation:recPulse 1s ease-in-out infinite; }
+@keyframes recPulse { 50% { opacity:.35; } }
+.rec-hint { font-size:12.5px; color:var(--text-secondary); text-align:center; line-height:1.6; }
+.rec-cancel { align-self:center; border:none; background:none; color:var(--danger); font:inherit; font-size:13.5px; font-weight:700; cursor:pointer; text-decoration:underline; }
+@media (prefers-reduced-motion:reduce) { .rec-main.on .rec-dot, .rec-prompt.flash { animation:none; } }
+/* Sync sheet: the guided pass (one ayah, then the next, to the end of the track) */
+.sync-focus { display:flex; flex-direction:column; gap:10px; padding:12px; border-radius:16px; background:var(--surface-2); }
+.sf-top { display:flex; align-items:center; justify-content:space-between; }
+.sf-count { font-family:var(--font-display); font-weight:700; font-size:15px; color:var(--accent-ink, var(--accent-main)); }
+.sf-ayah { font-family:'QuranFont','QuranFallback',serif; font-size:24px; line-height:1.9; text-align:center; color:var(--text-primary);
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:0; }
+.sf-ayah:empty { display:none; }
+.sf-start { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.sf-start-label { font-size:13.5px; font-weight:500; color:var(--text-secondary); }
+.sf-mark { min-height:56px; border:none; border-radius:14px; background:var(--cta); color:var(--cta-ink); font-family:var(--font-display); font-size:17px; font-weight:700; cursor:pointer; padding:0 12px; }
+.sf-mark:active { transform:scale(.98); }
+.sf-mark[hidden] { display:none; }
+.sf-follow { display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 12px; border:1px solid var(--line); border-radius:12px; background:transparent; color:var(--text-primary); font-family:var(--font-display); font-size:14px; font-weight:600; cursor:pointer; }
+.sf-follow svg { width:18px; height:18px; flex:none; }
+.sf-follow[hidden], .sf-note[hidden] { display:none; }
+.sf-note { font-size:13px; font-weight:600; color:var(--accent-ink, var(--accent-main)); text-align:center; }
+.sf-nav { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr); gap:8px; }
+.sf-nav button { display:flex; align-items:center; justify-content:center; gap:6px; min-height:48px; padding:0 8px; border:none; border-radius:12px; background:var(--surface-3); color:var(--text-primary); font-family:var(--font-display); font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; }
+.sf-nav button svg { width:18px; height:18px; flex:none; }
+.sf-nav button span { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+@media (max-width:360px) { .sf-nav { gap:6px; } .sf-nav button { font-size:13px; padding:0 6px; gap:4px; } }
+.sf-nav button:disabled { opacity:.4; cursor:default; }
+.sf-nav .sf-next { background:var(--seg-on); color:var(--seg-on-ink); }
+/* chevrons point the way the reading goes */
+[dir="ltr"] .sf-prev svg, [dir="ltr"] .sf-next svg { transform:scaleX(-1); }
+.sync-all > summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-family:var(--font-display); font-weight:600; font-size:14px; color:var(--text-secondary); list-style:none; }
+.sync-all > summary::-webkit-details-marker { display:none; }
+.sync-all > summary::after { content:''; width:8px; height:8px; margin-inline-start:10px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg) translateY(-2px); }
+.sync-all[open] > summary::after { transform:rotate(225deg); }
+.sync-all .sync-list { margin-top:6px; }
+.sync-row.playing .sr-num::after { content:'♪'; margin-inline-start:4px; color:var(--accent-ink, var(--accent-main)); }
+.sf-start .sr-ctl input[type="number"] { width:70px; }
+/* Sync sheet */
+.sync-sheet { max-width:560px; }
+.sync-hint { font-size:12.5px; color:var(--text-secondary); line-height:1.6; }
+.sync-status { font-size:13px; font-weight:800; color:var(--accent-ink, var(--accent-main)); }
+.sync-status.warn { color:var(--sync-warn); }
+/* Uncertain boundaries: one amber for them everywhere in the sheet (list, waveform, focus) */
+.sync-sheet { --sync-warn:#b45309; }
+[data-theme="dark"] .sync-sheet { --sync-warn:#f59e0b; }
+[data-theme="sepia"] .sync-sheet { --sync-warn:#9a4a0b; }
+.sync-review { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 8px 8px 12px; border-radius:12px;
+  background:color-mix(in srgb, var(--sync-warn) 12%, transparent); color:var(--sync-warn); font-size:13.5px; font-weight:700; }
+[dir="rtl"] .sync-review { padding:8px 12px 8px 8px; }
+.sync-review[hidden] { display:none; }
+.sync-review-btn { flex:none; min-height:40px; padding:0 14px; border:none; border-radius:10px; background:var(--sync-warn); color:#fff; font:inherit; font-size:13.5px; font-weight:700; cursor:pointer; }
+.sync-tools { display:flex; gap:4px; }
+.sync-tool { width:40px; height:40px; display:flex; align-items:center; justify-content:center; border:1px solid var(--glass-border); border-radius:10px;
+  background:var(--field-bg); color:var(--text-primary); font:inherit; font-size:13px; font-weight:800; cursor:pointer; padding:0; }
+.sync-tool svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.sync-tool:disabled { opacity:.35; cursor:default; }
+.sync-speed { width:auto; min-width:44px; padding:0 8px; font-variant-numeric:tabular-nums; }
+.sync-speed.slow { background:var(--accent-muted); border-color:var(--accent-ink, var(--accent-main)); color:var(--accent-ink, var(--accent-main)); }
+.sf-unsure { display:inline-flex; align-items:center; gap:4px; color:var(--sync-warn); font-size:12.5px; font-weight:800; }
+.sf-unsure[hidden] { display:none; }
+.sf-unsure svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.sf-check { display:flex; gap:8px; }
+.sf-check button { flex:1; display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:0 10px; border-radius:12px; font:inherit; font-size:13.5px; font-weight:700; cursor:pointer; }
+.sf-check button[hidden] { display:none; }
+.sf-check svg { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.sf-join { border:1px solid var(--glass-border); background:transparent; color:var(--text-primary); }
+.sf-confirm { border:1px solid var(--sync-warn); background:color-mix(in srgb, var(--sync-warn) 12%, transparent); color:var(--sync-warn); }
+.sync-row.unsure .sr-num { color:var(--sync-warn); }
+.sync-row.unsure .sr-num::before { content:'⚠'; margin-inline-end:3px; font-size:11px; }
+.sync-wave { width:100%; height:96px; border-radius:14px; background:var(--field-bg); border:1px solid var(--glass-border); touch-action:none; cursor:pointer; flex-shrink:0; }
+.sync-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.sync-play { width:44px; height:44px; border-radius:50%; border:none; background:var(--accent-fill, var(--accent-main)); color:#fff; font-size:16px; cursor:pointer; flex:none; }
+.sync-time { font-size:13px; font-weight:700; color:var(--text-secondary); font-variant-numeric:tabular-nums; }
+.sync-zoom { display:flex; gap:4px; margin-inline-start:auto; }
+.sync-zoom button { border:1px solid var(--glass-border); background:var(--field-bg); color:var(--text-secondary); border-radius:10px; padding:6px 9px; font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+.sync-zoom button.active { background:var(--accent-fill, var(--accent-main)); border-color:var(--accent-ink, var(--accent-main)); color:#fff; }
+.sync-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.sync-list { gap:6px; }
+.sync-row { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:14px; background:var(--list-hover); border:1.5px solid transparent; flex-wrap:wrap; }
+.sync-row.sel { border-color:var(--accent-ink, var(--accent-main)); background:var(--accent-muted); }
+.sync-row.end .sr-text { color:var(--danger); }
+.sr-num { min-width:2.2em; text-align:center; font-weight:800; color:var(--accent-ink, var(--accent-main)); font-size:15px; }
+.sr-text { flex:1; min-width:6em; font-size:15px; font-family:'QuranFont','QuranFallback',serif; line-height:1.9; }
+.sr-ctl { display:flex; align-items:center; gap:4px; margin-inline-start:auto; direction:ltr; }
+.sr-ctl button { width:34px; height:34px; border-radius:10px; border:1px solid var(--glass-border); background:var(--field-bg); color:var(--text-primary); font-size:15px; font-weight:800; cursor:pointer; padding:0; }
+.sr-ctl input[type="number"] { width:64px; padding:7px 4px; text-align:center; font-size:14px; border-radius:10px; }
+.sync-done { flex:none; width:100%; margin-top:4px; }
+.tpl-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; max-height:520px; overflow-y:auto; padding:2px; }
+@media (min-width: 880px) { .tpl-grid { grid-template-columns:repeat(3, 1fr); } }
+.tpl-thumb {
+  display:flex; flex-direction:column; gap:6px; padding:6px; border-radius:14px; cursor:pointer;
+  border:1.5px solid var(--glass-border); background:var(--field-bg); color:var(--text-secondary);
+  font:inherit; font-size:12.5px; font-weight:700; transition:border-color .2s, color .2s;
+}
+.tpl-thumb canvas { width:100%; aspect-ratio:16 / 9; height:auto; border-radius:9px; display:block; background:#000; }
+.tpl-thumb.active { border-color:var(--accent-ink, var(--accent-main)); color:var(--accent-ink, var(--accent-main)); background:var(--accent-muted); }
+
+/* Font size slider with small/large glyph hints */
+.range-row { display:flex; align-items:center; gap:10px; }
+.range-row .gap-ic { width:20px; height:20px; flex:none; fill:none; stroke:var(--text-secondary); stroke-width:2.2; stroke-linecap:round; }
+.range-row .a-sm { font-size:13px; font-weight:800; color:var(--text-secondary); }
+.range-row .a-lg { font-size:20px; font-weight:800; color:var(--text-secondary); }
+input[type="range"] { width:100%; min-height:44px; margin:0; accent-color:var(--accent-ink, var(--accent-main)); cursor:pointer; }
+
+.color-row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.swatch {
+  width:40px; height:40px; border-radius:50%; border:2px solid rgba(0,0,0,.12); cursor:pointer; padding:0;
+  transition:transform .15s; position:relative;
+}
+.swatch:active { transform:scale(.9); }
+.swatch.active { outline:2.5px solid var(--accent-main); outline-offset:2px; }
+.custom-color { position:relative; width:40px; height:40px; border-radius:50%; overflow:hidden;
+  background:conic-gradient(red, yellow, lime, cyan, blue, magenta, red); border:2px solid rgba(0,0,0,.12); }
+.custom-color input { position:absolute; inset:-8px; width:48px; height:48px; opacity:0; cursor:pointer; }
+/* "Automatic" glow/shadow colour: half dark, half light. */
+.swatch.auto { background:linear-gradient(135deg, #111 0 50%, #fff 50% 100%); position:relative; }
+.swatch.auto::after { content:'A'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font:800 12px/1 system-ui, sans-serif; color:#888; }
+
+/* Fixed action bar */
+.mini-prev { position:fixed; z-index:30;   /* over the sticky tab bar and the bottom bar (20), under sheets (40) */  inset-inline-start:12px; bottom:calc(env(safe-area-inset-bottom) + 92px); border-radius:14px; box-shadow:0 10px 28px rgba(0,0,0,.45), 0 0 0 1px var(--glass-border); background:#000; animation:miniIn .22s ease-out; }
+.mini-prev[hidden] { display:none; }
+@keyframes miniIn { from { opacity:0; transform:translateY(12px) scale(.94); } }
+.mini-view { display:block; padding:0; border:none; background:none; cursor:pointer; border-radius:14px; overflow:hidden; }
+.mini-view canvas { display:block; width:100%; height:100%; }
+.mini-btn { position:absolute; width:34px; height:34px; border:none; border-radius:50%; background:rgba(0,0,0,.6); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:20px; line-height:1; }
+.mini-btn::after { content:''; position:absolute; inset:-5px; }
+.mini-btn svg { width:16px; height:16px; }
+.mini-play { bottom:6px; inset-inline-start:6px; }
+.mini-play .i-stop, .mini-prev.playing .mini-play .i-play { display:none; }
+.mini-prev.playing .mini-play .i-stop { display:block; }
+.mini-close { top:-10px; inset-inline-end:-10px; width:28px; height:28px; background:var(--field-bg); color:var(--text-primary); box-shadow:0 2px 8px rgba(0,0,0,.35); border:1px solid var(--glass-border); }
+body.vm-pseudo-fs .mini-prev { display:none; }
+/* shrunk (×): only a round button that opens it again */
+.mini-open { display:none; width:52px; height:52px; border-radius:50%; border:2px solid #fff; padding:0; cursor:pointer;
+  background:var(--accent-fill, var(--accent-main)); color:#fff; align-items:center; justify-content:center; }
+.mini-open svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round; }
+.mini-prev.min { background:transparent; box-shadow:none; border-radius:50%; }
+.mini-prev.min .mini-view, .mini-prev.min .mini-btn { display:none; }
+.mini-prev.min .mini-open { display:flex; box-shadow:0 6px 18px rgba(0,0,0,.4); }
+@media (prefers-reduced-motion: reduce) { .mini-prev { animation:none; } }
+.action-bar {
+  position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; justify-content:center;
+  padding:10px 16px calc(env(safe-area-inset-bottom) + 10px);
+  background:var(--bar-bg); border-top:1px solid var(--glass-border);
+  backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+}
+.action-inner { width:100%; max-width:1040px; display:flex; gap:10px; }
+.btn {
+  flex:1; font-size:16px; font-weight:800; cursor:pointer;
+  border-radius:16px; padding:14px 10px; border:1px solid var(--glass-border);
+  background:var(--field-bg); color:var(--text-primary); transition:transform .15s, opacity .15s, box-shadow .2s;
+  display:flex; align-items:center; justify-content:center; gap:8px; text-decoration:none;
+}
+.btn svg { width:18px; height:18px; flex-shrink:0; }
+.btn:active { transform:scale(.97); }
+.action-bar .btn:not(.primary) { border:1.5px solid var(--accent-main); color:var(--accent-ink, var(--accent-main)); font-weight:800; }
+.btn.primary { flex:1.4; background:var(--accent-fill, var(--accent-main)); color:#fff; border-color:transparent; box-shadow:0 8px 20px rgba(16,185,129,.35); }
+.btn:disabled { opacity:.5; pointer-events:none; }
+.btn.danger { color:var(--danger); }
+
+/* Result bottom sheet */
+.sheet-overlay { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:40; animation:fadeIn .2s ease; }
+.sheet {
+  position:fixed; left:0; right:0; bottom:0; z-index:41; margin:0 auto; max-width:560px;
+  background:var(--sheet-bg); border-radius:24px 24px 0 0; box-shadow:0 -12px 40px rgba(0,0,0,.3);
+  padding:10px 18px calc(env(safe-area-inset-bottom) + 18px);
+  display:flex; flex-direction:column; gap:12px; max-height:92dvh; overflow-y:auto;
+  animation:sheetUp .3s cubic-bezier(.22,1,.36,1);
+}
+.sheet-handle { width:42px; height:5px; border-radius:5px; background:rgba(150,150,150,.45); margin:0 auto 4px; }
+.sheet-head { display:flex; align-items:center; justify-content:space-between; }
+.sheet-title { font-size:17px; font-weight:800; display:flex; align-items:center; gap:8px; }
+.sheet-title::before { content:'✓'; width:24px; height:24px; border-radius:50%; background:var(--accent-fill, var(--accent-main)); color:#fff; font-size:13px; display:flex; align-items:center; justify-content:center; }
+.sheet video { width:100%; max-height:56dvh; border-radius:14px; background:#000; }
+.hint { font-size:12px; color:var(--text-secondary); text-align:center; }
+.share-note { font-size:12px; color:var(--text-secondary); text-align:center; direction:ltr; }
+@keyframes fadeIn { from { opacity:0; } }
+@keyframes sheetUp { from { transform:translateY(100%); } }
+@media (prefers-reduced-motion:reduce) { .sheet, .sheet-overlay { animation:none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <a href="../index.html" class="icon-btn" title="الرئيسية" style="text-decoration:none;" data-i18n-title="home"><img src="../img/SVG/home.svg" class="action-icon" style="width:1em;height:1em;" alt=""></a>
+    <h1 class="header-title" data-i18n="vm_title_short">فيديو الآيات</h1>
+    <div class="header-actions">
+      <button class="icon-btn theme-btn" id="vmThemeBtn" type="button" data-t="light" aria-label="تغيير المظهر" title="تغيير المظهر" data-i18n-aria="radio_toggle_theme" data-i18n-title="radio_toggle_theme">
+        <svg class="ti ti-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>
+        <svg class="ti ti-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="ti ti-sepia" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </button>
+      <button class="icon-btn" id="vmSettingsBtn" type="button" aria-haspopup="dialog" aria-label="الإعدادات" title="الإعدادات" data-i18n-aria="settings" data-i18n-title="settings">
+        <svg class="action-icon" viewBox="0 0 24 24" style="width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mode-tabs" id="vmModeTabs" role="tablist">
+    <button type="button" role="tab" data-mode="short" class="active" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+      <span data-i18n="vm_mode_short">قصير / ريلز</span>
+    </button>
+    <button type="button" role="tab" data-mode="long" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/></svg>
+      <span data-i18n="vm_mode_long">فيديو طويل</span>
+    </button>
+    <button type="button" role="tab" data-mode="khatira" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6"/><path d="M17 15l2 2 3-4"/></svg>
+      <span data-i18n="vm_mode_khatira">خاطرة</span>
+    </button>
+  </div>
+
+  <div class="layout">
+    <div class="preview-col">
+      <div class="card">
+        <div class="stage" id="vmStage">
+          <canvas id="vmCanvas" width="1080" height="1920"></canvas>
+          <button type="button" class="stage-play" id="vmStagePlay" data-i18n-aria="vm_preview" aria-label="معاينة" data-i18n-title="vm_preview" title="معاينة">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+          </button>
+          <button type="button" class="stage-fs" id="vmFullscreen" data-i18n-title="vm_fullscreen" title="ملء الشاشة" data-i18n-aria="vm_fullscreen" aria-label="ملء الشاشة">
+            <svg class="fs-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+            <svg class="fs-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+          </button>
+          <div class="st-box" id="vmStickerBox" hidden>
+            <span class="st-handle" id="vmStHandle" aria-hidden="true"></span>
+            <span class="st-handle st-handle-top" id="vmStHandle2" aria-hidden="true"></span>
+            <button type="button" class="st-x" id="vmStBoxDel" data-i18n-aria="vm_st_delete" aria-label="حذف" data-i18n-title="vm_st_delete" title="حذف">×</button>
+          </div>
+          <div class="stage-badge" id="vmBadge" hidden></div>
+          <div class="stage-progress"><div id="vmStageBar"></div></div>
+        </div>
+        <div class="seek" id="vmSeekRow">
+          <span class="seek-t" id="vmSeekNow" dir="ltr">0:00</span>
+          <input type="range" id="vmSeek" min="0" max="1000" step="1" value="0" dir="ltr" data-i18n-aria="vm_seek" aria-label="موضع المعاينة">
+          <span class="seek-t" id="vmSeekTotal" dir="ltr">–:––</span>
+        </div>
+        <div class="meta-row">
+          <button type="button" class="hist-btn" id="vmUndo" disabled data-i18n-aria="vm_undo" aria-label="تراجع" data-i18n-title="vm_undo" title="تراجع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+          <span class="chip" id="vmSummary"></span>
+          <button type="button" class="hist-btn" id="vmRedo" disabled data-i18n-aria="vm_redo" aria-label="إعادة" data-i18n-title="vm_redo" title="إعادة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+        </div>
+        <div class="progress" id="vmProgress" hidden><div id="vmProgressBar"></div></div>
+        <div class="status" id="vmStatus" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="controls-col">
+      <!-- Sections as tabs: one at a time, in any order, the create bar always there. -->
+      <div class="sec-tabs" id="vmSecTabs" role="tablist" aria-label="أقسام الإعدادات" data-i18n-aria="vm_sections">
+        <button type="button" role="tab" id="vmTab-ayat" data-sec="ayat" aria-selected="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c2.6-1.4 5.4-1.4 8 0V19c-2.6-1.4-5.4-1.4-8 0zM21 5.5c-2.6-1.4-5.4-1.4-8 0V19c2.6-1.4 5.4-1.4 8 0z"/></svg>
+          <span class="not-khatira" data-i18n="vm_step_ayat">الآيات</span><span class="only-khatira" data-i18n="vm_sec_content">المحتوى</span>
+        </button>
+        <button type="button" role="tab" id="vmTab-audio" data-sec="audio" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          <span data-i18n="vm_sec_audio">الصوت</span>
+        </button>
+        <button type="button" role="tab" id="vmTab-look" data-sec="look" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg>
+          <span data-i18n="vm_sec_look">المظهر</span>
+        </button>
+        <button type="button" role="tab" id="vmTab-text" data-sec="text" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4.5h14V6M12 4.5v15M9 19.5h6"/></svg>
+          <span data-i18n="vm_sec_text">النص</span>
+        </button>
+      </div>
+      <section data-sec="ayat" role="tabpanel" aria-labelledby="vmTab-ayat" class="card">
+        <div class="step-head">
+          <span class="step-num">1</span><span class="step-title not-khatira" data-i18n="vm_step_ayat">الآيات</span><span class="step-title only-khatira" data-i18n="vm_sec_content">المحتوى</span>
+          <button type="button" class="search-btn not-ktext" id="vmSearchBtn" aria-haspopup="dialog" data-i18n-title="vm_search" data-i18n-aria="vm_search" title="بحث في القرآن" aria-label="بحث في القرآن"><img src="../img/SVG/search.svg" alt="" style="width:18px;height:18px;"></button>
+          <button type="button" class="popular-btn not-ktext" id="vmPopularBtn" aria-haspopup="dialog">
+            <svg class="spark" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c.6 6.6 5.4 11.4 12 12-6.6.6-11.4 5.4-12 12-.6-6.6-5.4-11.4-12-12C6.6 11.4 11.4 6.6 12 0z"/></svg><span data-i18n="vm_popular">الأكثر استخداماً</span>
+          </button>
+        </div>
+        <!-- «خاطرة»: your own words, or ayat -->
+        <div class="formats fx only-khatira" id="vmKContent" role="group">
+          <button type="button" data-kc="text" class="active" aria-pressed="true" data-i18n="vm_kc_text">نص من كتابتك</button>
+          <button type="button" data-kc="quran" aria-pressed="false" data-i18n="vm_kc_quran">آيات من القرآن</button>
+        </div>
+        <div class="kt-box only-ktext">
+          <div class="sc-box" id="vmScBox">
+            <div class="sc-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span data-i18n="vm_sc_title">سيناريو الفيديو</span></div>
+            <div class="sc-hint" data-i18n="vm_sc_hint">الفيديو كاملاً في ملف نصي: السطور وتوقيتها وخطوطها وأحجامها وملصقاتها. نزّل القالب وأعطه لمساعد ذكاء اصطناعي مع موضوعك، ثم ارفع ما يكتبه.</div>
+            <div class="sc-actions">
+              <button type="button" class="sc-btn sc-main" id="vmScUpload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg><span data-i18n="vm_sc_upload">رفع سيناريو</span></button>
+              <button type="button" class="sc-btn" id="vmScPasteBtn" aria-expanded="false" aria-controls="vmScPaste"><span data-i18n="vm_sc_paste">لصق سيناريو</span></button>
+              <button type="button" class="sc-btn" id="vmScTemplate"><span data-i18n="vm_sc_template">تحميل القالب</span></button>
+              <button type="button" class="sc-btn" id="vmScCopy"><span data-i18n="vm_sc_copy">نسخ القالب للذكاء الاصطناعي</span></button>
+              <button type="button" class="sc-btn sc-wide" id="vmScExport"><span data-i18n="vm_sc_export">تنزيل سيناريو الفيديو الحالي</span></button>
+            </div>
+            <input type="file" id="vmScFile" accept=".txt,.srt,.vtt,text/plain" hidden>
+            <div class="sc-paste" id="vmScPaste" hidden>
+              <textarea id="vmScText" rows="7" dir="auto" data-i18n-placeholder="vm_sc_paste_ph" placeholder="[0:00 - 0:04] نص السطر الأول &lt;sticker 1&gt;" data-i18n-aria="vm_sc_paste" aria-label="لصق سيناريو"></textarea>
+              <div class="sc-actions">
+                <button type="button" class="sc-btn sc-main" id="vmScApply" data-i18n="vm_sc_apply">استيراد</button>
+                <button type="button" class="sc-btn" id="vmScCancel" data-i18n="vm_sc_cancel">إلغاء</button>
+              </div>
+            </div>
+            <ul class="sc-warn" id="vmScWarn" hidden></ul>
+          </div>
+          <div class="kt-list" id="vmKTexts"></div>
+          <button type="button" class="kt-add" id="vmKTextAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="vm_kt_add">أضف نصاً</span></button>
+          <div class="kh-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.01"/></svg><span data-i18n="vm_kt_note">كل نص يظهر كلمة كلمة. مع تسجيلك يُضبط كل نص على مقطعه من الصوت، وبدون صوت يظهر بقدر طوله.</span></div>
+        </div>
+        <div class="field not-ktext kq-show" id="vmSurahField">
+          <span class="label" data-i18n="vm_surah">السورة</span>
+          <button type="button" class="picker-btn" id="vmSurahBtn" aria-haspopup="dialog">
+            <span class="picker-main"><span class="picker-name" id="vmSurahLabel"></span></span>
+          </button>
+          <select id="vmSurah" hidden aria-hidden="true" tabindex="-1"></select>
+        </div>
+        <div class="row not-ktext kq-show" id="vmRangeRow">
+          <div class="field">
+            <label class="label" for="vmFrom" data-i18n="vm_from">من آية</label>
+            <div class="stepper">
+              <button type="button" data-step="1" data-for="vmFrom" aria-label="زيادة واحد" data-i18n-aria="vm_step_up">+</button>
+              <input type="number" id="vmFrom" min="1" value="1" inputmode="numeric">
+              <button type="button" data-step="-1" data-for="vmFrom" aria-label="إنقاص واحد" data-i18n-aria="vm_step_down">−</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="label" for="vmTo" data-i18n="vm_to">إلى آية</label>
+            <div class="stepper">
+              <button type="button" data-step="1" data-for="vmTo" aria-label="زيادة واحد" data-i18n-aria="vm_step_up">+</button>
+              <input type="number" id="vmTo" min="1" value="1" inputmode="numeric">
+              <button type="button" data-step="-1" data-for="vmTo" aria-label="إنقاص واحد" data-i18n-aria="vm_step_down">−</button>
+            </div>
+          </div>
+        </div>
+        <label class="switch-row not-ktext" id="vmBasmalaRow">
+          <span class="sw-text"><span class="sw-title" data-i18n="vm_basmala">البدء بالبسملة</span></span>
+          <input type="checkbox" class="switch" id="vmBasmala" checked>
+        </label>
+        <div class="long-hint only-long">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span data-i18n="vm_long_hint">كلما زادت الآيات طال وقت الإنشاء وكبر حجم الملف</span>
+        </div>
+      </section>
+
+      <section data-sec="audio" role="tabpanel" aria-labelledby="vmTab-audio" class="card">
+        <div class="step-head"><span class="step-num">2</span><span class="step-title not-ktext" data-i18n="vm_reciter">القارئ</span><span class="step-title only-ktext" data-i18n="vm_sec_audio">الصوت</span></div>
+        <div class="formats fx" id="vmSource">
+          <button type="button" data-src="reciter" class="active"><span class="not-ktext" data-i18n="vm_src_reciter">قارئ من القائمة</span><span class="only-ktext" data-i18n="vm_src_none">بدون صوت</span></button>
+          <button type="button" data-src="quran" class="only-ktext" data-i18n="vm_src_quran">آيات</button>
+          <button type="button" data-src="own" data-i18n="vm_src_own">تسجيلي الخاص</button>
+        </div>
+        <!-- own words over a recitation: the surah and ayat (moved here from «المحتوى») and the reciter -->
+        <div class="kq-box only-kq" id="vmKqBox">
+          <div class="kh-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span data-i18n="vm_kq_note">تُتلى الآيات التي تختارها تحت نصوصك، وتتوزع النصوص على مدة التلاوة ما لم يحدد السيناريو توقيتها.</span></div>
+        </div>
+        <div class="kh-note only-ktext kt-silent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="vm_kt_silent">بدون صوت: يظهر كل نص بقدر طوله. لتضبطه على صوتك اختر «تسجيلي الخاص» وارفع ملفاً أو سجّل.</span></div>
+        <div id="vmReciterBox" class="not-ktext kq-show">
+          <button type="button" class="picker-btn" id="vmReciterBtn" aria-haspopup="dialog">
+            <span class="picker-main" id="vmReciterLabel"></span>
+          </button>
+          <select id="vmReciter" hidden aria-hidden="true" tabindex="-1"></select>
+          <div class="kh-note only-khatira"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="vm_kh_reciters">قرّاء معهم توقيت لكل كلمة، فتظهر الكلمة حين تُتلى.</span></div>
+        </div>
+        <div id="vmOwnBox" hidden>
+          <input type="file" id="vmOwnFile" accept="audio/*,video/mp4,video/webm,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac,.weba" hidden>
+          <div class="own-actions">
+            <button type="button" class="own-pick" id="vmOwnRec">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>
+              <span data-i18n="vm_rec_now">سجّل الآن</span>
+            </button>
+            <button type="button" class="own-pick" id="vmOwnPick">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
+              <span class="own-pick-text" data-i18n="vm_own_pick">ارفع تسجيلك الصوتي</span>
+            </button>
+          </div>
+          <div class="own-info" id="vmOwnInfo" hidden>
+            <span class="own-file"><b id="vmOwnName"></b><small id="vmOwnMeta"></small></span>
+            <button type="button" class="own-del" id="vmOwnDel" data-i18n-title="vm_bg_delete" title="حذف" data-i18n-aria="vm_bg_delete" aria-label="حذف">×</button>
+          </div>
+          <button type="button" class="btn own-sync-btn" id="vmOwnSync" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l2-6 4 12 3-9 2 3h4"/></svg>
+            <span data-i18n="vm_own_sync">ضبط توقيت الآيات</span>
+          </button>
+          <div class="own-status" id="vmOwnStatus" aria-live="polite"></div>
+          <div class="fx-box" id="vmFxBox" hidden>
+            <div class="fx-head">
+              <span class="fx-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span data-i18n="vm_fx_title">مؤثرات صوتية احترافية</span></span>
+              <input type="checkbox" class="switch" id="vmFxOn" data-i18n-aria="vm_fx_master" aria-label="تشغيل المؤثرات">
+            </div>
+            <div class="fx-body" id="vmFxBody">
+              <div class="fx-group">
+                <label class="fx-sub"><span data-i18n="vm_fx_polish">تحسين الصوت</span><input type="checkbox" class="switch" id="vmFxPolish"></label>
+                <div class="fx-rows" id="vmFxPolishRows">
+            <label class="fx-row"><span class="fx-name" data-i18n="vm_fx_gate"></span><input type="range" id="vmFxGate" min="0" max="100" step="1"><output id="vmFxGateVal" dir="ltr"></output></label>
+            <label class="fx-row"><span class="fx-name" data-i18n="vm_fx_warmth"></span><input type="range" id="vmFxWarmth" min="0" max="8" step="0.5"><output id="vmFxWarmthVal" dir="ltr"></output></label>
+            <label class="fx-row"><span class="fx-name" data-i18n="vm_fx_clarity"></span><input type="range" id="vmFxClarity" min="0" max="8" step="0.5"><output id="vmFxClarityVal" dir="ltr"></output></label>
+            <label class="fx-row"><span class="fx-name" data-i18n="vm_fx_comp"></span><input type="range" id="vmFxComp" min="0" max="100" step="1"><output id="vmFxCompVal" dir="ltr"></output></label>
+                  <label class="fx-row fx-check"><span class="fx-name" data-i18n="vm_fx_norm">رفع الصوت إلى مستوى ثابت</span><input type="checkbox" class="switch" id="vmFxNorm"></label>
+                </div>
+              </div>
+              <div class="fx-group">
+                <div class="fx-sub"><span data-i18n="vm_fx_reverb">صدى المكان</span></div>
+                <div class="fx-rooms" id="vmFxRooms">
+                  <button type="button" data-room="none" data-i18n="vm_fx_room_none">بدون</button>
+                  <button type="button" data-room="room" data-i18n="vm_fx_room_room">غرفة</button>
+                  <button type="button" data-room="mosque" data-i18n="vm_fx_room_mosque">مسجد</button>
+                  <button type="button" data-room="hall" data-i18n="vm_fx_room_hall">قاعة</button>
+                  <button type="button" data-room="haram" data-i18n="vm_fx_room_haram">الحرم</button>
+                </div>
+                <div class="fx-rows" id="vmFxRevRows">
+            <label class="fx-row"><span class="fx-name" data-i18n="vm_fx_amount"></span><input type="range" id="vmFxRevMix" min="0" max="0.6" step="0.01"><output id="vmFxRevMixVal" dir="ltr"></output></label>
+            <label class="fx-row"><span class="fx-name" data-i18n="vm_fx_decay"></span><input type="range" id="vmFxRevDecay" min="0.3" max="8" step="0.1"><output id="vmFxRevDecayVal" dir="ltr"></output></label>
+                </div>
+              </div>
+              <div class="fx-group">
+                <div class="fx-sub"><span data-i18n="vm_fx_echo">الترديد</span></div>
+                <div class="fx-rows">
+            <label class="fx-row"><span class="fx-name" data-i18n="vm_fx_amount"></span><input type="range" id="vmFxEchoMix" min="0" max="0.6" step="0.01"><output id="vmFxEchoMixVal" dir="ltr"></output></label>
+            <label class="fx-row"><span class="fx-name" data-i18n="vm_fx_delay"></span><input type="range" id="vmFxEchoDelay" min="0.06" max="0.8" step="0.01"><output id="vmFxEchoDelayVal" dir="ltr"></output></label>
+            <label class="fx-row"><span class="fx-name" data-i18n="vm_fx_repeats"></span><input type="range" id="vmFxEchoFb" min="0" max="0.75" step="0.01"><output id="vmFxEchoFbVal" dir="ltr"></output></label>
+                </div>
+              </div>
+              <button type="button" class="btn fx-listen" id="vmFxListen">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 11v2"/></svg>
+                <span id="vmFxListenLabel" data-i18n="vm_fx_listen">استمع إلى المؤثرات</span>
+              </button>
+            </div>
+          </div>
+          <div class="own-private" data-i18n="vm_own_private">تسجيلك يبقى على جهازك ولا يُرفع إلى أي مكان.</div>
+          <div class="kh-note only-khatira"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.01"/></svg><span data-i18n="vm_kh_own_note">في تسجيلك تُوزَّع الكلمات على زمن كل آية بحسب طولها، فتوقيتها تقريبي.</span></div>
+        </div>
+        <div class="field">
+          <label class="label" for="vmSheikh"><span class="not-ktext" data-i18n="vm_sheikh_name">اسم القارئ المعروض</span><span class="only-ktext" data-i18n="vm_kt_name">الاسم المعروض</span></label>
+          <input type="text" id="vmSheikh" class="text-input" maxlength="60" autocomplete="off" dir="auto">
+        </div>
+        <div class="dur-row" id="vmDuration" aria-live="polite">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span class="dur-label" data-i18n="vm_duration">مدة الفيديو</span>
+          <b class="dur-val" id="vmDurValue">…</b>
+        </div>
+      </section>
+
+      <section data-sec="look" role="tabpanel" aria-labelledby="vmTab-look" class="card only-long">
+        <div class="step-head"><span class="step-num">3</span><span class="step-title" data-i18n="vm_template">القالب</span></div>
+        <div class="tpl-grid" id="vmTemplates"></div>
+      </section>
+
+      <section data-sec="look" role="tabpanel" aria-labelledby="vmTab-look" class="card" id="vmBgCard">
+        <div class="step-head"><span class="step-num" id="vmBgNum">3</span><span class="step-title" data-i18n="vm_background">الخلفية</span></div>
+        <div class="bg-strip" id="vmBgs"></div>
+        <input type="file" id="vmBgFile" accept="image/*,video/*" multiple hidden>
+        <div class="bg-private" data-i18n="vm_bg_private">صورك وفيديوهاتك تبقى على جهازك ولا تُرفع إلى أي مكان.</div>
+        <label class="switch-row only-short">
+          <span class="sw-text">
+            <span class="sw-title" data-i18n="vm_multi_bg">عدة صور ومقاطع</span>
+            <span class="sw-desc" data-i18n="vm_multi_bg_desc">اختر أكثر من صورة أو فيديو لتتبدّل خلال الفيديو</span>
+          </span>
+          <input type="checkbox" class="switch" id="vmMultiBg">
+        </label>
+        <label class="switch-row only-short">
+          <span class="sw-text">
+            <span class="sw-title" data-i18n="vm_motion">حركة الخلفية</span>
+            <span class="sw-desc" data-i18n="vm_motion_desc">تقريب وتحريك عشوائي للخلفية في كل فيديو</span>
+          </span>
+          <input type="checkbox" class="switch" id="vmMotion" checked>
+        </label>
+      </section>
+
+      <!-- the background's colours: a look and fine adjustments (folds away; under the background it changes) -->
+      <section data-sec="look" role="tabpanel" aria-labelledby="vmTab-look" class="card only-short gr-card" id="vmGradeCard">
+        <button type="button" class="gr-head" id="vmGradeToggle" aria-expanded="false" aria-controls="vmGradeBody">
+          <svg class="gr-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>
+          <span class="gr-title" data-i18n="vm_grade">ألوان الفيديو</span>
+          <span class="gr-now" id="vmGradeNow"></span>
+          <svg class="gr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="gr-body" id="vmGradeBody" hidden>
+          <div class="gr-looks" id="vmGradeLooks" role="group" data-i18n-aria="vm_grade" aria-label="ألوان الفيديو"></div>
+          <div class="gr-sliders">
+            <label class="gr-row"><span data-i18n="vm_gr_bright">السطوع</span><input type="range" data-g="bright" min="-1" max="1" step="0.01" value="0"></label>
+            <label class="gr-row"><span data-i18n="vm_gr_contrast">التباين</span><input type="range" data-g="contrast" min="-1" max="1" step="0.01" value="0"></label>
+            <label class="gr-row"><span data-i18n="vm_gr_sat">التشبع</span><input type="range" data-g="sat" min="-1" max="1" step="0.01" value="0"></label>
+            <label class="gr-row"><span data-i18n="vm_gr_warm">الحرارة</span><input type="range" data-g="warm" min="-1" max="1" step="0.01" value="0"></label>
+            <label class="gr-row"><span data-i18n="vm_gr_fade">التلاشي</span><input type="range" data-g="fade" min="0" max="1" step="0.01" value="0"></label>
+            <label class="gr-row"><span data-i18n="vm_gr_vignette">الإطار المظلم</span><input type="range" data-g="vignette" min="0" max="1" step="0.01" value="0"></label>
+          </div>
+          <button type="button" class="st-act gr-reset" id="vmGradeReset" data-i18n="vm_gr_reset">إعادة الألوان الأصلية</button>
+        </div>
+      </section>
+
+      <section data-sec="look" role="tabpanel" aria-labelledby="vmTab-look" class="card only-short" id="vmStickerCard">
+        <div class="step-head"><span class="step-num">4</span><span class="step-title" data-i18n="vm_st_title">ملصقات</span><span class="st-count" id="vmStCount" dir="ltr"></span></div>
+        <div class="st-hint" data-i18n="vm_st_hint">اضغط ملصقاً ليُضاف إلى الفيديو، ثم حرّكه على المعاينة أو بالمنزلقات.</div>
+        <button type="button" class="st-pack" id="vmStPack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i18n="vm_st_pack">تحميل حزمة الملصقات</span></button>
+        <div class="st-slots" id="vmStSlots" hidden>
+          <div class="st-slots-title" data-i18n="vm_st_slots">ملصقات السيناريو</div>
+          <div class="st-slot-list" id="vmStSlotList" role="group" data-i18n-aria="vm_st_slots" aria-label="ملصقات السيناريو"></div>
+          <div class="st-slot-hint" id="vmStSlotHint" aria-live="polite"></div>
+        </div>
+        <button type="button" class="st-pick-toggle" id="vmStPickToggle" aria-expanded="true" aria-controls="vmStGrid"><span data-i18n="vm_st_pick">اختر ملصقاً</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="st-grid" id="vmStGrid" role="group" data-i18n-aria="vm_st_title" aria-label="ملصقات"></div>
+        <input type="file" id="vmStOwnFile" accept="image/png,image/webp,image/jpeg,image/gif,image/avif,image/svg+xml" multiple hidden>
+        <div class="field">
+          <div class="label" data-i18n="vm_st_added">المضافة</div>
+          <div class="st-added" id="vmStAdded" role="group"></div>
+          <div class="st-empty" id="vmStEmpty" data-i18n="vm_st_empty">لم تُضف ملصقات بعد</div>
+        </div>
+        <div class="st-controls" id="vmStControls" hidden>
+          <div class="st-name" id="vmStName"></div>
+          <label class="st-row"><span data-i18n="vm_st_size">الحجم</span><input type="range" id="vmStSize" min="0.08" max="1.3" step="0.01"></label>
+          <label class="st-row"><span data-i18n="vm_st_x">أفقياً</span><input type="range" id="vmStX" min="0" max="1" step="0.005" dir="ltr"></label>
+          <label class="st-row"><span data-i18n="vm_st_y">رأسياً</span><input type="range" id="vmStY" min="0" max="1" step="0.005"></label>
+          <label class="st-row" id="vmStWithRow"><span data-i18n="vm_st_when">الظهور</span>
+            <select id="vmStWith" class="st-with"></select>
+          </label>
+          <div class="st-row" id="vmStUntilRow" hidden><label for="vmStUntil" data-i18n="vm_st_until">حتى</label>
+            <div class="st-until">
+              <select id="vmStUntil" class="st-with">
+                <option value="line" data-i18n="vm_st_until_line">نهاية هذا النص</option>
+                <option value="next" data-i18n="vm_st_until_next">ظهور الملصق التالي</option>
+                <option value="end" data-i18n="vm_st_until_end">نهاية الفيديو</option>
+                <option value="time" data-i18n="vm_st_until_time">ثانية محددة</option>
+              </select>
+              <input type="number" id="vmStUntilAt" min="0" step="0.1" inputmode="decimal" dir="ltr" data-i18n-aria="vm_st_until_time" aria-label="ثانية محددة" hidden>
+            </div>
+          </div>
+          <div class="st-row" id="vmStTimes"><span></span>
+            <div class="st-times">
+              <label class="st-time"><span data-i18n="vm_st_from">من</span><input type="number" id="vmStFrom" min="0" step="0.1" inputmode="decimal" placeholder="0" dir="ltr"><button type="button" class="st-now" id="vmStFromNow" data-i18n="vm_st_now" data-i18n-title="vm_st_now_aria" title="وقت المعاينة الحالي">الآن</button></label>
+              <label class="st-time"><span data-i18n="vm_st_to">إلى</span><input type="number" id="vmStTo" min="0" step="0.1" inputmode="decimal" data-i18n-placeholder="vm_st_end" placeholder="النهاية" dir="ltr"><button type="button" class="st-now" id="vmStToNow" data-i18n="vm_st_now" data-i18n-title="vm_st_now_aria" title="وقت المعاينة الحالي">الآن</button></label>
+            </div>
+          </div>
+          <div class="st-row"><span data-i18n="vm_st_fx">التأثير</span>
+            <div class="st-fx" id="vmStFx" role="group" data-i18n-aria="vm_st_fx" aria-label="التأثير">
+              <button type="button" data-fx="pop" aria-pressed="true" class="active" data-i18n="vm_st_fx_pop">قفزة</button>
+              <button type="button" data-fx="fade" aria-pressed="false" data-i18n="vm_st_fx_fade">تلاشٍ</button>
+              <button type="button" data-fx="slide" aria-pressed="false" data-i18n="vm_st_fx_slide">انزلاق</button>
+              <button type="button" data-fx="zoom" aria-pressed="false" data-i18n="vm_st_fx_zoom">تكبير</button>
+              <button type="button" data-fx="float" aria-pressed="false" data-i18n="vm_st_fx_float">طفو</button>
+              <button type="button" data-fx="none" aria-pressed="false" data-i18n="vm_st_fx_none">بدون</button>
+            </div>
+          </div>
+          <button type="button" class="st-all" id="vmStAll"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span data-i18n="vm_st_all">تطبيق المكان والحجم والتأثير على كل الملصقات</span></button>
+          <div class="st-actions">
+            <button type="button" id="vmStFlip" class="st-act" data-i18n="vm_st_flip">قلب</button>
+            <button type="button" id="vmStFront" class="st-act" data-i18n="vm_st_front">للأمام</button>
+            <button type="button" id="vmStDel" class="st-act st-del" data-i18n="vm_st_delete">حذف</button>
+            <button type="button" id="vmStDone" class="st-act st-ok" data-i18n="vm_st_done">تم</button>
+          </div>
+        </div>
+      </section>
+
+      <section data-sec="text" role="tabpanel" aria-labelledby="vmTab-text" class="card">
+        <div class="step-head"><span class="step-num" id="vmStyleNum">4</span><span class="step-title" data-i18n="vm_step_style">التنسيق</span></div>
+        <!-- Shorts: the ayah all at once, line by line or word by word, as it is recited -->
+        <div class="field only-short not-khatira">
+          <div class="label" data-i18n="vm_av">عرض الآية</div>
+          <div class="formats ta" id="vmAyahView" role="group" data-i18n-aria="vm_av" aria-label="عرض الآية">
+            <button type="button" data-av="full" aria-pressed="true" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 11h14M5 15h14"/></svg><span data-i18n="vm_av_full">كاملة</span></button>
+            <button type="button" data-av="line" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14" opacity=".45"/><path d="M5 13h9"/><path d="M15.5 13h3.5" stroke-width="3.2"/></svg><span data-i18n="vm_av_line">سطراً سطراً</span></button>
+            <button type="button" data-av="word" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12h8" stroke-width="3.2"/></svg><span data-i18n="vm_av_word">كلمة كلمة</span></button>
+          </div>
+          <div class="kh-note" id="vmAvNote" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="vmAvNoteText"></span></div>
+        </div>
+        <!-- a translation under the ayat (the Quran reader's, from Tanzil) -->
+        <div class="field only-short not-ktext">
+          <div class="label" data-i18n="vm_tr">ترجمة الآيات</div>
+          <div class="trans-row" id="vmTrans" role="group" data-i18n-aria="vm_tr" aria-label="ترجمة الآيات">
+            <button type="button" data-trans="" aria-pressed="true" class="active" data-i18n="vm_tr_none">بدون</button>
+            <button type="button" data-trans="en.sahih" aria-pressed="false" lang="en">English</button>
+            <button type="button" data-trans="tr.diyanet" aria-pressed="false" lang="tr">Türkçe</button>
+            <button type="button" data-trans="ur.junagarhi" aria-pressed="false" lang="ur">اردو</button>
+            <button type="button" data-trans="ku.asan" aria-pressed="false" lang="ckb">کوردی</button>
+            <button type="button" data-trans="ar.muyassar" aria-pressed="false" data-i18n="vm_tr_muyassar">التفسير الميسر</button>
+          </div>
+          <div class="bg-private" data-i18n="vm_tr_note">من مشروع Tanzil، كما في قارئ القرآن. تُحمَّل مرة وتعمل بلا اتصال بعدها.</div>
+        </div>
+        <div class="field only-short">
+          <div class="label" data-i18n="vm_format">المقاس</div>
+          <div class="formats" id="vmFormat">
+            <button type="button" data-fmt="story" class="active"><span class="shape"></span><span data-i18n="vm_format_story">حالة / ستوري</span><small>9:16</small></button>
+            <button type="button" data-fmt="square"><span class="shape"></span><span data-i18n="vm_format_square">مربع</span><small>1:1</small></button>
+            <button type="button" data-fmt="wide"><span class="shape"></span><span data-i18n="vm_format_wide">عريض</span><small>16:9</small></button>
+          </div>
+        </div>
+
+        <div class="field only-short">
+          <div class="label" data-i18n="vm_tpos">موضع النص</div>
+          <div class="formats ta" id="vmTextAlign" role="group" data-i18n-aria="vm_tpos" aria-label="موضع النص">
+            <button type="button" data-ta="top" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14M8 9h8M8 13h8"/></svg><span data-i18n="vm_ta_top">أعلى</span></button>
+            <button type="button" data-ta="middle" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10h8M8 14h8"/><path d="M5 4h14M5 20h14" opacity=".45"/></svg><span data-i18n="vm_ta_middle">الوسط</span></button>
+            <button type="button" data-ta="bottom" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11h8M8 15h8M5 20h14"/></svg><span data-i18n="vm_ta_bottom">أسفل</span></button>
+          </div>
+          <div class="range-row tpos-slider">
+            <svg class="gap-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14M8 8h8"/></svg>
+            <input type="range" id="vmTextY" min="0" max="1" step="0.01" value="0" data-i18n-aria="vm_tpos_slider" aria-label="موضع النص رأسياً">
+            <svg class="gap-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16h8M5 20h14"/></svg>
+          </div>
+          <span class="st-hint" data-i18n="vm_tpos_hint">اضغط مطولاً على المعاينة ثم اسحب لتحريك النص.</span>
+        </div>
+
+        <div class="field">
+          <label class="label" for="vmFont" data-i18n="vm_font_size">حجم الخط</label>
+          <div class="range-row">
+            <span class="a-sm">ع</span>
+            <input type="range" id="vmFont" min="0.7" max="1.4" step="0.05" value="1">
+            <span class="a-lg">ع</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="vmLineGap" data-i18n="vm_line_gap">تباعد الأسطر</label>
+          <div class="range-row">
+            <svg class="gap-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 12h14M5 15h14"/></svg>
+            <input type="range" id="vmLineGap" min="1.1" max="2.4" step="0.05" value="1.5">
+            <svg class="gap-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h14"/></svg>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="label" data-i18n="vm_text_color">لون النص</div>
+          <div class="color-row" id="vmColors">
+            <button type="button" class="swatch active" data-color="#ffffff" style="background:#ffffff" aria-label="#ffffff"></button>
+            <button type="button" class="swatch" data-color="#f5e6b8" style="background:#f5e6b8" aria-label="#f5e6b8"></button>
+            <button type="button" class="swatch" data-color="#e6c068" style="background:#e6c068" aria-label="#e6c068"></button>
+            <button type="button" class="swatch" data-color="#a7f3d0" style="background:#a7f3d0" aria-label="#a7f3d0"></button>
+            <button type="button" class="swatch" data-color="#bfdbfe" style="background:#bfdbfe" aria-label="#bfdbfe"></button>
+            <span class="custom-color" title="Custom"><input type="color" id="vmColor" value="#ffffff" aria-label="Custom color"></span>
+          </div>
+        </div>
+
+        <div class="field only-khatira">
+          <div class="label" data-i18n="vm_ks_label">طريقة ظهور النص</div>
+          <div class="formats fx" id="vmKStyle" role="group">
+            <button type="button" data-ks="line" class="active" aria-pressed="true" data-i18n="vm_ks_line">السطر كاملاً</button>
+            <button type="button" data-ks="build" aria-pressed="false" data-i18n="vm_ks_build">تظهر الكلمات مع التلاوة</button>
+            <button type="button" data-ks="word" aria-pressed="false" data-i18n="vm_ks_word">كلمة كلمة</button>
+          </div>
+        </div>
+
+        <div class="field only-khatira">
+          <div class="label" data-i18n="vm_kh_font">خط الكلمات</div>
+          <div class="kfonts" id="vmKFonts" role="group"></div>
+          <input type="file" id="vmKFontFile" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden>
+          <div class="bg-private" data-i18n="vm_kf_private">الخطوط التي تضيفها تبقى على جهازك ولا تُرفع إلى أي مكان.</div>
+        </div>
+
+        <div class="field">
+          <div class="label" data-i18n="vm_text_fx">تأثير النص</div>
+          <div class="formats fx" id="vmTextFx">
+            <button type="button" data-fx="strokeglow" class="active" data-i18n="vm_fx_strokeglow">حدّ + توهج</button>
+            <button type="button" data-fx="glow" data-i18n="vm_fx_glow">توهج</button>
+            <button type="button" data-fx="shadow" data-i18n="vm_fx_shadow">ظل</button>
+            <button type="button" data-fx="none" data-i18n="vm_fx_none">بدون</button>
+          </div>
+        </div>
+
+        <div class="field" id="vmHaloField">
+          <div class="label" data-i18n="vm_halo_color">لون التوهج والظل</div>
+          <div class="color-row" id="vmHalos">
+            <button type="button" class="swatch auto active" data-halo="auto" data-i18n-title="vm_halo_auto" title="تلقائي" data-i18n-aria="vm_halo_auto" aria-label="تلقائي"></button>
+            <button type="button" class="swatch" data-halo="#000000" style="background:#000000" aria-label="#000000"></button>
+            <button type="button" class="swatch" data-halo="#ffffff" style="background:#ffffff" aria-label="#ffffff"></button>
+            <button type="button" class="swatch" data-halo="#e6c068" style="background:#e6c068" aria-label="#e6c068"></button>
+            <button type="button" class="swatch" data-halo="#0b2a5b" style="background:#0b2a5b" aria-label="#0b2a5b"></button>
+            <button type="button" class="swatch" data-halo="#0b4d3a" style="background:#0b4d3a" aria-label="#0b4d3a"></button>
+            <button type="button" class="swatch" data-halo="#4a1d5c" style="background:#4a1d5c" aria-label="#4a1d5c"></button>
+            <span class="custom-color" title="Custom"><input type="color" id="vmHalo" value="#000000" aria-label="Custom glow and shadow color"></span>
+          </div>
+        </div>
+
+        <label class="switch-row only-short not-khatira">
+          <span class="sw-text"><span class="sw-title" data-i18n="vm_text_panel">لوحة شفافة خلف الآيات</span></span>
+          <input type="checkbox" class="switch" id="vmPanel" checked>
+        </label>
+        <label class="switch-row">
+          <span class="sw-text"><span class="sw-title" data-i18n="vm_caption">إظهار اسم السورة والقارئ</span></span>
+          <input type="checkbox" class="switch" id="vmCaption" checked>
+        </label>
+        <label class="switch-row">
+          <span class="sw-text"><span class="sw-title" data-i18n="vm_branding">إظهار شعار التطبيق</span></span>
+          <input type="checkbox" class="switch" id="vmBranding" checked>
+        </label>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- a small live copy of the preview, while the preview itself is scrolled out of view -->
+<div class="mini-prev" id="vmMini" hidden>
+  <button type="button" class="mini-view" id="vmMiniView" data-i18n-aria="vm_mini_back" aria-label="العودة إلى المعاينة"><canvas id="vmMiniCanvas" aria-hidden="true"></canvas></button>
+  <button type="button" class="mini-btn mini-play" id="vmMiniPlay" data-i18n-aria="vm_preview" aria-label="معاينة"><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-stop" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+  <button type="button" class="mini-btn mini-close" id="vmMiniClose" data-i18n-aria="vm_mini_close" aria-label="تصغير المعاينة">×</button>
+  <button type="button" class="mini-open" id="vmMiniOpen" data-i18n-aria="vm_mini_open" aria-label="إظهار المعاينة المصغّرة" data-i18n-title="vm_mini_open" title="إظهار المعاينة المصغّرة"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg></button>
+</div>
+
+<div class="action-bar">
+  <div class="action-inner">
+    <button class="btn" id="vmPreview" type="button">
+      <span id="vmPreviewIcon">▶</span><span id="vmPreviewLabel" data-i18n="vm_preview">معاينة</span>
+    </button>
+    <button class="btn danger" id="vmCancel" type="button" hidden data-i18n="cancel">إلغاء</button>
+    <button class="btn primary" id="vmExport" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3z"/></svg>
+      <span data-i18n="vm_export">إنشاء الفيديو</span>
+    </button>
+  </div>
+</div>
+
+<div class="pick-overlay" id="vmPickOverlay"></div>
+<div class="bottom-sheet" id="vmSurahSheet" role="dialog" aria-modal="true" aria-labelledby="vmSurahSheetTitle">
+  <div class="drag-handle"></div>
+  <div class="sheet-header"><h2 id="vmSurahSheetTitle" data-i18n="takrar_choose_surah">اختر السورة</h2><button class="icon-btn" type="button" data-close-pick aria-label="إغلاق" data-i18n-aria="vm_close" data-i18n-title="vm_close" title="إغلاق"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;" alt=""></button></div>
+  <div class="sheet-content">
+    <input type="text" class="sheet-search" id="vmSurahSearch" placeholder="ابحث عن سورة..." data-i18n-placeholder="takrar_search_surah" aria-label="ابحث عن سورة..." data-i18n-aria="takrar_search_surah" autocomplete="off">
+    <div class="sheet-list" id="vmSurahList"></div>
+  </div>
+</div>
+<div class="bottom-sheet" id="vmSearchSheet" role="dialog" aria-modal="true" aria-labelledby="vmSearchSheetTitle">
+  <div class="drag-handle"></div>
+  <div class="sheet-header"><h2 id="vmSearchSheetTitle" data-i18n="vm_search_title">بحث في القرآن</h2><button class="icon-btn" type="button" data-close-pick aria-label="إغلاق" data-i18n-aria="vm_close" data-i18n-title="vm_close" title="إغلاق"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;" alt=""></button></div>
+  <div class="sheet-content">
+    <input type="text" class="sheet-search" id="vmSearchSearch" placeholder="اكتب كلمة أو جزءاً من الآية..." data-i18n-placeholder="vm_search_quran_ph" aria-label="اكتب كلمة أو جزءاً من الآية..." data-i18n-aria="vm_search_quran_ph" autocomplete="off">
+    <div class="sheet-list" id="vmSearchList"></div>
+  </div>
+</div>
+<div class="bottom-sheet" id="vmPopularSheet" role="dialog" aria-modal="true" aria-labelledby="vmPopularSheetTitle">
+  <div class="drag-handle"></div>
+  <div class="sheet-header"><h2 id="vmPopularSheetTitle" data-i18n="vm_popular_title">آيات مختارة</h2><button class="icon-btn" type="button" data-close-pick aria-label="إغلاق" data-i18n-aria="vm_close" data-i18n-title="vm_close" title="إغلاق"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;" alt=""></button></div>
+  <div class="sheet-content">
+    <input type="text" class="sheet-search" id="vmPopularSearch" placeholder="ابحث في الآيات..." data-i18n-placeholder="vm_search_popular" aria-label="ابحث في الآيات..." data-i18n-aria="vm_search_popular" autocomplete="off">
+    <div class="reciter-filter" id="vmPopularFilter">
+      <button type="button" class="filter-chip active" data-cat="all" data-i18n="takrar_style_all">الكل</button>
+      <button type="button" class="filter-chip" data-cat="famous" data-i18n="vm_cat_famous">آيات مشهورة</button>
+      <button type="button" class="filter-chip" data-cat="surahs" data-i18n="vm_cat_surahs">سور قصيرة</button>
+      <button type="button" class="filter-chip" data-cat="duas" data-i18n="vm_cat_duas">أدعية قرآنية</button>
+      <button type="button" class="filter-chip" data-cat="comfort" data-i18n="vm_cat_comfort">طمأنينة وتذكير</button>
+    </div>
+    <div class="sheet-list" id="vmPopularList"></div>
+  </div>
+</div>
+<div class="bottom-sheet rec-sheet" id="vmRecSheet" role="dialog" aria-modal="true" aria-labelledby="vmRecSheetTitle">
+  <div class="drag-handle"></div>
+  <div class="sheet-header"><h2 id="vmRecSheetTitle" data-i18n="vm_rec_title">التسجيل</h2><button class="icon-btn" type="button" data-close-pick aria-label="إغلاق" data-i18n-aria="vm_close" data-i18n-title="vm_close" title="إغلاق"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;" alt=""></button></div>
+  <div class="sheet-content">
+    <div class="rec-top"><span class="rec-count" id="vmRecCount"></span><span class="rec-time" id="vmRecTime" dir="ltr">0:00</span></div>
+    <div class="rec-dots" id="vmRecDots" aria-hidden="true"></div>
+    <div class="rec-prompt" id="vmRecPrompt" role="button" tabindex="0" data-i18n-aria="vm_rec_next" aria-label="التالي">
+      <div class="rec-ayah" id="vmRecAyah" dir="rtl"></div>
+      <div class="rec-next" id="vmRecNext" dir="rtl"></div>
+      <div class="rec-countdown" id="vmRecCountdown" hidden></div>
+    </div>
+    <div class="rec-meter" aria-hidden="true"><span id="vmRecLevel"></span></div>
+    <div class="rec-status" id="vmRecStatus" aria-live="polite"></div>
+    <div class="rec-controls">
+      <button type="button" class="rec-side" id="vmRecBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-5-5 5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span data-i18n="vm_rec_back">رجوع</span></button>
+      <button type="button" class="rec-main" id="vmRecMain"><span class="rec-dot" aria-hidden="true"></span><span id="vmRecMainLabel" data-i18n="vm_rec_start">ابدأ التسجيل</span></button>
+      <button type="button" class="rec-side rec-next-btn" id="vmRecNextBtn"><span id="vmRecNextLabel" data-i18n="vm_rec_next">التالي</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    </div>
+    <div class="rec-hint" data-i18n="vm_rec_hint">اقرأ الآية الظاهرة، واضغط «التالي» أو المس النص عندما تبدأ الآية التالية.</div>
+    <button type="button" class="rec-cancel" id="vmRecCancel" hidden data-i18n="vm_rec_cancel">إلغاء التسجيل</button>
+  </div>
+</div>
+<div class="bottom-sheet sync-sheet" id="vmSyncSheet" role="dialog" aria-modal="true" aria-labelledby="vmSyncSheetTitle">
+  <div class="drag-handle"></div>
+  <div class="sheet-header"><h2 id="vmSyncSheetTitle" data-i18n="vm_sync_title">ضبط توقيت الصوت</h2><button class="icon-btn" type="button" data-close-pick aria-label="إغلاق" data-i18n-aria="vm_close" data-i18n-title="vm_close" title="إغلاق"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;" alt=""></button></div>
+  <div class="sheet-content">
+    <div class="sync-status" id="vmSyncStatus" aria-live="polite"></div>
+    <div class="sync-review" id="vmSyncReview" hidden>
+      <span class="sync-review-text" id="vmSyncReviewText"></span>
+      <button type="button" class="sync-review-btn" id="vmSyncReviewBtn" data-i18n="vm_sync_review">راجع التالي</button>
+    </div>
+    <canvas id="vmSyncWave" class="sync-wave" aria-hidden="true"></canvas>
+    <div class="sync-bar">
+      <button type="button" class="sync-play" id="vmSyncPlay" aria-label="Play">▶</button>
+      <span class="sync-time" id="vmSyncTime" dir="ltr">0:00.0 / 0:00</span>
+      <span class="sync-tools">
+        <button type="button" class="sync-tool" id="vmSyncUndo" disabled aria-label="تراجع" title="تراجع" data-i18n-aria="vm_sync_undo" data-i18n-title="vm_sync_undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <button type="button" class="sync-tool" id="vmSyncRedo" disabled aria-label="إعادة" title="إعادة" data-i18n-aria="vm_sync_redo" data-i18n-title="vm_sync_redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+        <button type="button" class="sync-tool sync-speed" id="vmSyncSpeed" aria-label="سرعة التشغيل" title="سرعة التشغيل" data-i18n-aria="vm_sync_speed" data-i18n-title="vm_sync_speed" dir="ltr">1×</button>
+      </span>
+      <span class="sync-zoom" id="vmSyncZoom" role="group">
+        <button type="button" data-win="10">10s</button>
+        <button type="button" data-win="30" class="active">30s</button>
+        <button type="button" data-win="120">2m</button>
+        <button type="button" data-win="0" data-i18n="vm_sync_all">الكل</button>
+      </span>
+    </div>
+    <div class="sync-focus" id="vmSyncFocus">
+      <div class="sf-top"><span class="sf-count" id="vmSyncFocusCount"></span><span class="sf-unsure" id="vmSyncUnsure" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></svg><span data-i18n="vm_sync_unsure_chip">غير مؤكد</span></span></div>
+      <div class="sf-ayah" id="vmSyncFocusText" dir="rtl"></div>
+      <div class="sf-start">
+        <span class="sf-start-label" id="vmSyncFocusLabel"></span>
+        <span class="sr-ctl">
+          <button type="button" id="vmSyncFMinus" aria-label="−0.1">−</button>
+          <input type="number" step="0.1" min="0" inputmode="decimal" id="vmSyncFTime" data-i18n-aria="vm_sync_time" aria-label="الوقت بالثواني">
+          <button type="button" id="vmSyncFPlus" aria-label="+0.1">+</button>
+          <button type="button" id="vmSyncFHere" data-i18n-title="vm_sync_set_here" title="ضع العلامة عند موضع التشغيل" data-i18n-aria="vm_sync_set_here" aria-label="ضع العلامة عند موضع التشغيل">⌖</button>
+        </span>
+      </div>
+      <div class="sf-check">
+        <button type="button" class="sf-join" id="vmSyncJoin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg><span data-i18n="vm_sync_listen_join">استمع للفاصل</span></button>
+        <button type="button" class="sf-confirm" id="vmSyncConfirm" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="vm_sync_confirm">الفاصل صحيح</span></button>
+      </div>
+      <button type="button" class="sf-mark" id="vmSyncMarkNext"><span id="vmSyncMarkNextLabel" data-i18n="vm_sync_next_here">الآية التالية تبدأ هنا</span></button>
+      <button type="button" class="sf-follow" id="vmSyncFollow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg><span data-i18n="vm_sync_follow">زامن الآيات التالية تلقائياً</span></button>
+      <div class="sf-note" id="vmSyncFollowNote" role="status" hidden></div>
+      <div class="sf-nav">
+        <button type="button" id="vmSyncPrev" class="sf-prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span data-i18n="vm_sync_prev">السابقة</span></button>
+        <button type="button" id="vmSyncFromStart" class="sf-from"><span data-i18n="vm_sync_from_start">استمع من البداية</span></button>
+        <button type="button" id="vmSyncNext" class="sf-next"><span id="vmSyncNextLabel" data-i18n="vm_sync_next">التالية</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      </div>
+    </div>
+    <div class="sync-hint" data-i18n="vm_sync_hint">استمع وحرّك العلامات حتى تبدأ كل آية عند علامتها. اضغط ▶ بجانب أي آية لسماعها.</div>
+    <div class="sync-actions">
+      <button type="button" class="filter-chip" id="vmSyncAuto" data-i18n="vm_sync_auto">تقسيم تلقائي</button>
+      <button type="button" class="filter-chip" id="vmSyncText" data-i18n="vm_sync_text">حسب طول النص</button>
+    </div>
+    <details class="sync-all" id="vmSyncAll">
+      <summary data-i18n="vm_sync_all_ayat">كل الآيات</summary>
+      <div class="sheet-list sync-list" id="vmSyncList"></div>
+    </details>
+    <button type="button" class="btn primary sync-done" id="vmSyncDone" data-i18n="vm_sync_done">تم</button>
+  </div>
+</div>
+<div class="bottom-sheet settings-sheet" id="vmSettingsSheet" role="dialog" aria-modal="true" aria-labelledby="vmSettingsSheetTitle">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header"><h2 id="vmSettingsSheetTitle" data-i18n="settings">الإعدادات</h2><button class="icon-btn" type="button" data-close-pick aria-label="إغلاق" data-i18n-aria="vm_close" data-i18n-title="vm_close" title="إغلاق"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;" alt=""></button></div>
+  <div class="sheet-content">
+    <div class="settings-label" data-i18n="nav_language">اللغة</div>
+    <button type="button" class="settings-row" id="vmLangRow">
+      <svg class="settings-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span class="settings-text"><span class="settings-title" dir="auto">اللغة (Language)</span><span class="settings-sub" id="vmLangSub">العربية</span></span>
+      <svg class="settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="settings-label" data-i18n="vm_project">المشروع</div>
+    <button type="button" class="settings-row" id="vmFileNew">
+      <svg class="settings-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>
+      <span class="settings-text"><span class="settings-title" data-i18n="vm_file_new">جديد</span><span class="settings-sub" data-i18n="vm_file_new_sub">بداية جديدة: النصوص والملصقات والتنسيق من أوله (يمكن التراجع)</span></span>
+    </button>
+    <button type="button" class="settings-row" id="vmFileOpen">
+      <svg class="settings-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-8l-2-3H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1z"/><path d="M12 17v-6M9 14l3-3 3 3"/></svg>
+      <span class="settings-text"><span class="settings-title" data-i18n="vm_file_open">فتح مشروع</span><span class="settings-sub" data-i18n="vm_file_open_sub">من ملف حفظته من قبل، على هذا الجهاز أو غيره</span></span>
+    </button>
+    <button type="button" class="settings-row" id="vmFileSave">
+      <svg class="settings-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg>
+      <span class="settings-text"><span class="settings-title" data-i18n="vm_file_save">حفظ المشروع</span><span class="settings-sub" data-i18n="vm_file_save_sub">ملف صغير فيه الفيديو كله لتكمله لاحقاً أو على جهاز آخر</span></span>
+    </button>
+    <input type="file" id="vmFileInput" accept=".zadvideo,.json,application/json" hidden>
+    <div class="bg-private" data-i18n="vm_file_note">ما أضفته من جهازك (خلفيات، تسجيلات، خطوط) يبقى عليه ولا يدخل في الملف.</div>
+    <div class="settings-label" data-i18n="vm_settings_video">الفيديو</div>
+      <label class="switch-row">
+        <span class="sw-text">
+          <span class="sw-title" data-i18n="vm_pingpong">التكرار العكسي للفيديو</span>
+          <span class="sw-desc" data-i18n="vm_pingpong_desc">يعمل الفيديو للأمام ثم للخلف فلا يظهر قطع عند إعادته</span>
+        </span>
+        <input type="checkbox" class="switch" id="vmPingPong">
+      </label>
+      <label class="switch-row">
+        <span class="sw-text">
+          <span class="sw-title" data-i18n="vm_mini_setting">معاينة مصغّرة عائمة</span>
+          <span class="sw-desc" data-i18n="vm_mini_setting_desc">نسخة صغيرة من الفيديو تظهر حين تنزل إلى الإعدادات، لترى كل تغيير مباشرة</span>
+        </span>
+        <input type="checkbox" class="switch" id="vmMiniToggle">
+      </label>
+  </div>
+</div>
+<div class="bottom-sheet" id="vmReciterSheet" role="dialog" aria-modal="true" aria-labelledby="vmReciterSheetTitle">
+  <div class="drag-handle"></div>
+  <div class="sheet-header"><h2 id="vmReciterSheetTitle" data-i18n="takrar_choose_reciter">اختر القارئ</h2><button class="icon-btn" type="button" data-close-pick aria-label="إغلاق" data-i18n-aria="vm_close" data-i18n-title="vm_close" title="إغلاق"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;" alt=""></button></div>
+  <div class="sheet-content">
+    <input type="text" class="sheet-search" id="vmReciterSearch" placeholder="ابحث عن قارئ..." data-i18n-placeholder="takrar_search_reciter" aria-label="ابحث عن قارئ..." data-i18n-aria="takrar_search_reciter" autocomplete="off">
+    <div class="reciter-filter" id="vmReciterFilter">
+      <button type="button" class="filter-chip active" data-style="all" data-i18n="takrar_style_all">الكل</button>
+      <button type="button" class="filter-chip" data-style="murattal" data-i18n="takrar_style_murattal">مرتل</button>
+      <button type="button" class="filter-chip" data-style="mujawwad" data-i18n="takrar_style_mujawwad">مجوّد</button>
+    </div>
+    <div class="sheet-list" id="vmReciterList"></div>
+  </div>
+</div>
+
+<div class="sheet-overlay" id="vmSheetOverlay" hidden></div>
+<div class="sheet" id="vmResult" hidden role="dialog" aria-modal="true" aria-labelledby="vmResultTitle">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <div class="sheet-title" id="vmResultTitle" data-i18n="vm_done">الفيديو جاهز</div>
+    <button class="icon-btn" id="vmResultClose" type="button" data-i18n-title="vm_close" title="إغلاق" aria-label="إغلاق" data-i18n-aria="vm_close"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;" alt=""></button>
+  </div>
+  <video id="vmVideo" controls playsinline></video>
+  <div class="hint" id="vmFormatNote"></div>
+  <div class="actions" style="display:flex;gap:10px;">
+    <button class="btn primary" id="vmShare" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+      <span data-i18n="vm_share">مشاركة</span>
+    </button>
+    <a class="btn" id="vmDownload">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+      <span data-i18n="vm_download">تنزيل</span>
+    </a>
+  </div>
+  <div class="share-note" id="vmShareNote"></div>
+</div>
+
+<script src="../js/i18n.js"></script>
+<script src="../js/i18n/names.js"></script>
+<script src="../js/theme-manager.js"></script>
+<script src="../js/back-close.js"></script>
+<script src="../js/app-dialog.js"></script>
+<script src="../js/reciters.js"></script>
+<script src="../js/surah-map.js"></script>
+<script src="../js/quran-text-source.js"></script>
+<script src="../js/popular-ayat.js"></script>
+<script src="../js/mp4-faststart.js"></script>
+<script src="../js/vendor/mp4-muxer.js"></script>
+<script src="../js/video-pingpong.js"></script>
+<script src="../js/tv-templates.js"></script>
+<script src="../js/video-maker-long.js"></script>
+<script src="../js/own-recitation.js"></script>
+<script src="../js/video-maker-own.js"></script>
+<script src="../js/audio-fx.js"></script>
+<script src="../js/video-maker-fx.js"></script>
+<script src="../js/video-maker-rec.js"></script>
+<script src="../js/khatira.js"></script>
+<script src="../js/video-stickers.js"></script>
+<script src="../js/video-script.js"></script>
+<script src="../js/zip-store.js"></script>
+<script src="../js/video-maker.js"></script>
+<script>
+
+// The service worker serves pages stale-while-revalidate but scripts cache-first,
+// so right after an update this page can run with an older video-maker.js (e.g.
+// the "multiple pictures" switch shows but does nothing). Drop the stale copy from
+// every cache and reload once. Keep NEED in step with BUILD in js/video-maker.js.
+(function () {
+  var NEED = 20;
+  try {
+    if (window.VM && VM.build >= NEED) { sessionStorage.removeItem('vmHealed'); return; }
+    if (sessionStorage.getItem('vmHealed') || !window.caches) return;   // at most once per tab
+    sessionStorage.setItem('vmHealed', '1');
+  } catch (e) { return; }
+  var url = new URL('../js/video-maker.js', location.href).href;
+  caches.keys().then(function (keys) {
+    return Promise.all(keys.map(function (k) {
+      return caches.open(k).then(function (c) { return c.delete(url, { ignoreSearch: true }); });
+    }));
+  }).then(function () { location.reload(); }, function () { location.reload(); });
+})();
+</script>
+<script src="../js/svg-injector.js"></script>
+<script src="../js/net-status.js"></script>
+</body>
+</html>
