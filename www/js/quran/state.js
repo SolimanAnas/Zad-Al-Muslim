@@ -34,7 +34,7 @@
 
     async function initDatabase() {
       try {
-        const SQL = await initSqlJs({ locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/${file}` });
+        const SQL = await initSqlJs({ locateFile: file => `../js/vendor/${file}` });
         window.SQL = SQL;
         let view;
         if (window.__SQLITE_DATA_B64__) {
@@ -42,7 +42,7 @@
           view = new Uint8Array(binaryStr.length);
           for (let i = 0; i < binaryStr.length; i++) view[i] = binaryStr.charCodeAt(i);
         } else {
-          const response = await fetch('db/quranpages.sqlite');
+          const response = await fetch('../db/quranpages.sqlite');
           if(!response.ok) throw new Error("Main DB not found");
           const buffer = await response.arrayBuffer();
           view = new Uint8Array(buffer);
@@ -82,7 +82,7 @@
         } else {
           const controller = new AbortController();
           const timer = setTimeout(() => controller.abort(), 10000);
-          const res = await fetch('json/medina2_coords.json', { signal: controller.signal });
+          const res = await fetch('../json/medina2_coords.json', { signal: controller.signal });
           clearTimeout(timer);
           data = await res.json();
         }
@@ -141,4 +141,3 @@
       });
       return rects;
     }
-

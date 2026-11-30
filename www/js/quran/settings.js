@@ -139,11 +139,11 @@
       return MUSHAF_VARIANTS.find(v => v.id === variantId) || MUSHAF_VARIANTS[0];
     }
     function getImagePath(variantId, page, ext) {
-      const dir = variantId === 'mushaf-green' ? 'mushaf pages/madina-green'
-                : variantId === 'mushaf-borderd' ? 'mushaf-2'
-                : variantId === 'mushaf-tajweed' ? 'mushaf pages/tajweed'
-                : variantId === 'mushaf-colored' ? 'mushaf pages/madina-1421'
-                : 'mushaf pages/mushaf-madina-1441';
+      const dir = variantId === 'mushaf-green' ? '../mushaf pages/madina-green'
+                : variantId === 'mushaf-borderd' ? '../mushaf-2'
+                : variantId === 'mushaf-tajweed' ? '../mushaf pages/tajweed'
+                : variantId === 'mushaf-colored' ? '../mushaf pages/madina-1421'
+                : '../mushaf pages/mushaf-madina-1441';
       return `${dir}/${page}.${ext}`;
     }
 
@@ -170,7 +170,7 @@
         thumb.className = 'mushaf-card-thumb';
         const img = document.createElement('img');
         const thumbPage = v.id === 'mushaf-tajweed' ? '003' : '001';
-        img.src = v.id === 'mushaf-text' ? 'img/txt.png' : getImagePath(v.id, thumbPage, v.ext);
+        img.src = v.id === 'mushaf-text' ? '../img/txt.png' : getImagePath(v.id, thumbPage, v.ext);
         img.alt = v.nameAr;
         img.loading = 'lazy';
         img.onerror = function() { this.style.display = 'none'; };
@@ -198,5 +198,3 @@
       });
       document.getElementById('mushafSelectorModal').classList.add('active');
     }
-
-

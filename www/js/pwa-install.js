@@ -6,7 +6,7 @@
   const PLAY_STORE_PKG = 'io.github.solimananas.twa';
   const NEVER_KEY  = 'zad_install_never';
   const SNOOZE_KEY = 'zad_install_snooze';
-  const base = location.pathname.includes('/pages/') ? '' : './';
+  const base = location.pathname.includes('/pages/') ? '../' : './';
 
   /* ─── installed / standalone guard ─────────────────────── */
   const isStandalone =
@@ -465,4 +465,3 @@
   }
 
 })();
-

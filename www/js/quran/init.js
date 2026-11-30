@@ -178,6 +178,5 @@
       });
     };
 
-    function goHome() { window.location.href = 'index.html'; }
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.warn);
-
+    function goHome() { window.location.href = '../index.html'; }
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(console.warn);

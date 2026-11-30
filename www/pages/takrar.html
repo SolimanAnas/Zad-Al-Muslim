@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<style>html{touch-action:manipulation}</style>  <!-- pinch-zoom on, double-tap zoom off -->
+<meta name="theme-color" content="#F8FAFC">
+<title>التكرار — زاد المسلم | Ayah Repetition Tool</title>
+  <link rel="stylesheet" href="../css/svg-theme.css">
+<meta name="description" content="أداة تكرار الآيات القرآنية مع التحكم الكامل في عدد التكرار واختيار القارئ والسرعة — الطريقة المثلى لحفظ القرآن الكريم. Quran ayah repetition tool with custom count, reciter choice, and speed control for memorization.">
+<meta name="keywords" content="تكرار الآيات, تكرار القرآن, أداة التكرار, حفظ القرآن بالتكرار, تعلم حفظ القرآن, طريقة حفظ القرآن, تكرار الآيات للحفظ, تكرار السور, حفظ السور بالتكرار, الاستماع المتكرر للقرآن, تحفيظ القرآن, مراجعة القرآن بالصوت, تكرار المقطع الصوتي, تكرار جزء القرآن, تكرار آية, أفضل طريقة لحفظ القرآن, تطبيق حفظ القرآن, برنامج حفظ القرآن, quran repetition, ayah repetition, Quran memorization tool, Quran loop, repeat ayah, Quran learning, Takrar, audio repetition, Quran study tool">
+<meta name="author" content="Anas Soliman">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://solimananas.github.io/Tasbee7/pages/takrar.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="التكرار — زاد المسلم | Ayah Repetition Tool">
+<meta property="og:description" content="أداة تكرار الآيات القرآنية مع التحكم في عدد التكرار والقارئ والسرعة — الطريقة المثلى لحفظ القرآن. Quran ayah repetition tool.">
+<meta property="og:url" content="https://solimananas.github.io/Tasbee7/pages/takrar.html">
+<meta property="og:image" content="https://solimananas.github.io/Tasbee7/og-image.png">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="زاد المسلم">
+<meta property="twitter:card" content="summary_large_image">
+<meta property="twitter:url" content="https://solimananas.github.io/Tasbee7/pages/takrar.html">
+<meta property="twitter:title" content="التكرار — زاد المسلم | Ayah Repetition Tool">
+<meta property="twitter:description" content="أداة تكرار الآيات القرآنية مع التحكم الكامل في عدد التكرار والقارئ والسرعة لحفظ القرآن.">
+<meta property="twitter:image" content="https://solimananas.github.io/Tasbee7/og-image.png">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="../css/fonts.css">
+<style>
+@font-face {
+  font-family: 'Amiri';
+  src: url('../fonts/Amiri.ttf') format('truetype');
+  font-weight: 400 700;
+  font-display: swap;
+}
+/* The text mushaf's own font (quran-text.html's MadinahFont: KFGQPC Hafs Uthmanic
+   script, colour version with its ayah medallions). It is made for the King Fahd
+   Complex "QPC Hafs" encoding (data/quran-qpc.json); Amiri stays as the fallback
+   for the Tanzil text of data/quran.json if that file cannot be loaded. */
+@font-face {
+  font-family: 'MushafFont';
+  src: url('../fonts/uthmani-colored.ttf') format('truetype'),
+       url('../fonts/UthmanicHafs_V20.ttf') format('truetype');
+  font-display: swap;
+}
+:root {
+  --bg-image: url('../images/Background-light.webp');
+  --bg-surface: rgba(255, 255, 255, 0.45);
+  --text-primary: #0F172A; --text-secondary: #475569;
+  --accent-main: #10B981; --accent-muted: rgba(16, 185, 129, 0.15);
+  --glass: rgba(255, 255, 255, 0.6); --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+  --overlay: rgba(255, 255, 255, 0.2); --modal-overlay: rgba(0, 0, 0, 0.3);
+  --list-hover: rgba(0, 0, 0, 0.05); --gold: #9a7b1f; --gold-soft: rgba(154,123,31,.12);
+  --danger: #ef4444;
+  --play-glow: rgba(16, 185, 129, 0.45);
+  --dock-bg: rgba(255, 255, 255, 0.86);
+}
+[data-theme="dark"] {
+  --bg-image: url('../images/Background-dark.webp');
+  --bg-surface: rgba(15, 23, 42, 0.5);
+  --text-primary: #F8FAFC; --text-secondary: #CBD5E1;
+  --accent-main: #10B981; --accent-muted: rgba(255, 255, 255, 0.1);
+  --glass: rgba(30, 41, 59, 0.6); --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  --overlay: rgba(15, 23, 42, 0.5); --modal-overlay: rgba(0, 0, 0, 0.7);
+  --list-hover: rgba(255, 255, 255, 0.05); --gold: #e6c068; --gold-soft: rgba(230,192,104,.15);
+  --danger: #f87171;
+  --play-glow: rgba(16, 185, 129, 0.5);
+  --dock-bg: rgba(22, 32, 50, 0.9);
+}
+[data-theme="sepia"] {
+  --bg-image: url('../images/background-sepia.webp');
+  --bg-surface: rgba(244, 236, 216, 0.55);
+  --text-primary: #3c2a18; --text-secondary: #7a6244;
+  --accent-main: #8a5a1c; --accent-muted: rgba(138, 90, 28, 0.12);
+  --glass: rgba(252, 247, 234, 0.65); --glass-border: rgba(244, 236, 216, 0.7);
+  --glass-shadow: 0 8px 32px 0 rgba(90, 60, 20, 0.1);
+  --overlay: rgba(244, 236, 216, 0.2); --modal-overlay: rgba(0, 0, 0, 0.3);
+  --list-hover: rgba(122, 84, 24, 0.06); --gold: #9a6b1f; --gold-soft: rgba(154,107,31,.12);
+  --danger: #c0392b;
+  --play-glow: rgba(138, 90, 28, 0.45);
+  --dock-bg: rgba(250, 244, 228, 0.92);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0; font-family: 'Tajawal', sans-serif;
+  background-color: var(--bg-surface); background-image: var(--bg-image);
+  background-size: cover; background-position: center; background-attachment: fixed;
+  color: var(--text-primary); display: flex; justify-content: center;
+  padding: calc(max(12px, env(safe-area-inset-top)) + 18px) 16px calc(var(--dock-h, 90px) + 24px);
+  min-height: 100dvh; transition: color 0.4s, background-image 0.4s;
+}
+body::before { content:''; position:fixed; inset:0; background:var(--overlay); z-index:-1; }
+
+.app { width:100%; max-width:480px; display:flex; flex-direction:column; gap:12px; }
+
+/* Header */
+.header {
+  display:flex; align-items:center; justify-content:space-between;
+  background:var(--glass); border:1px solid var(--glass-border);
+  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  box-shadow:var(--glass-shadow); border-radius:16px; padding:12px 16px;
+}
+.header-title { font-weight:bold; font-size:18px; }
+.icon-btn {
+  background:none; border:none; color:var(--text-primary); cursor:pointer;
+  padding:5px; display:flex; align-items:center; justify-content:center; transition:.2s;
+  font-size:18px;
+}
+.icon-btn:active { opacity:.7; transform:scale(.9); }
+
+/* Cards */
+.card {
+  background:var(--glass); border:1px solid var(--glass-border);
+  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  box-shadow:var(--glass-shadow); border-radius:20px; padding:15px;
+  display:flex; flex-direction:column; gap:8px;
+  transition: opacity .3s, border-color .3s, transform .25s, box-shadow .25s;
+}
+.card.disabled { opacity:.45; pointer-events:none; }
+@media (hover:hover) { .card:hover { transform:translateY(-2px); box-shadow:0 14px 38px rgba(31,38,135,.12); } }
+
+/* Staggered entrance on load */
+@keyframes riseIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+.app > * { animation:riseIn .55s cubic-bezier(.22,1,.36,1) backwards; }
+.app > *:nth-child(1){ animation-delay:.02s }
+.app > *:nth-child(2){ animation-delay:.07s }
+.app > *:nth-child(3){ animation-delay:.12s }
+.app > *:nth-child(4){ animation-delay:.17s }
+.app > *:nth-child(5){ animation-delay:.22s }
+.app > *:nth-child(6){ animation-delay:.27s }
+.app > *:nth-child(7){ animation-delay:.32s }
+.app > *:nth-child(8){ animation-delay:.37s }
+.app > *:nth-child(9){ animation-delay:.42s }
+.app > *:nth-child(10){ animation-delay:.47s }
+@media (prefers-reduced-motion:reduce) { .app > * { animation:none; } }
+label { font-size:14px; color:var(--accent-main); font-weight:bold; }
+
+/* Toggle Row */
+.toggle-row {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+.toggle-label { font-size:14px; font-weight:700; color:var(--text-primary); }
+.toggle-desc { font-size:11px; color:var(--text-secondary); margin-top:2px; }
+.switch {
+  position:relative; width:50px; height:28px; flex-shrink:0;
+  background:rgba(150,150,150,.3); border-radius:32px;
+  cursor:pointer; transition:.3s;
+}
+.switch.active { background:var(--accent-main); }
+.switch::after {
+  content:''; width:22px; height:22px; background:#fff; border-radius:50%;
+  position:absolute; top:3px; left:3px; transition:transform .3s;
+  box-shadow:0 1px 3px rgba(0,0,0,.3);
+}
+.switch.active::after { transform:translateX(22px); }
+
+/* Picker Button */
+.custom-select-btn {
+  padding:14px 16px; border-radius:12px; border:1px solid var(--glass-border);
+  background:var(--list-hover); color:var(--text-primary); font-size:15px;
+  font-family:inherit; cursor:pointer; display:flex; justify-content:space-between;
+  align-items:center; font-weight:500; transition:.3s; gap:10px;
+}
+.custom-select-btn span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.custom-select-btn:after { content:'\25BC'; font-size:12px; opacity:.6; flex-shrink:0; }
+.custom-select-btn.has-value { border-color:var(--accent-main); color:var(--accent-main); }
+
+/* Stepper */
+.stepper { display:flex; align-items:center; gap:20px; justify-content:center; }
+.stepper-btn {
+  width:44px; height:44px; border-radius:50%; background:var(--accent-muted);
+  border:1px solid var(--glass-border); color:var(--text-primary); font-size:22px; font-weight:700;
+  cursor:pointer; display:flex; align-items:center; justify-content:center; transition:.2s;
+}
+.stepper-btn:active { transform:scale(.88); background:var(--accent-main); color:#fff; }
+.stepper-val { font-size:28px; font-weight:800; min-width:50px; text-align:center; direction:ltr; font-variant-numeric:tabular-nums; }
+.stepper-lbl { font-size:12px; color:var(--text-secondary); text-align:center; margin-top:-4px; }
+
+/* Speed Presets */
+.speed-grid { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; justify-content:center; }
+.speed-chip {
+  padding:6px 14px; border-radius:20px; font-size:12px; font-weight:700;
+  background:var(--list-hover); border:1px solid var(--glass-border);
+  color:var(--text-secondary); cursor:pointer; transition:.2s;
+}
+.speed-chip:active { transform:scale(.92); }
+.speed-chip.active { background:var(--accent-main); color:#fff; border-color:var(--accent-main); }
+
+/* Ayah Text Display */
+.ayah-display {
+  background:var(--glass); border:1px solid var(--gold-soft);
+  backdrop-filter:blur(16px); border-radius:20px; padding:20px;
+  text-align:center; min-height:80px; display:none;
+  box-shadow:var(--glass-shadow);
+}
+.ayah-display.visible { display:block; animation:fadeIn .4s ease; }
+@keyframes fadeIn { from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+.ayah-arabic {
+  font-family:'Amiri', serif; font-size:var(--ayah-fs, 26px); line-height:2;
+  color:var(--text-primary); word-spacing:2px;
+}
+.ayah-ref {
+  font-size:12px; color:var(--gold); font-weight:700; margin-top:10px;
+  padding:4px 12px; border-radius:12px; background:var(--gold-soft); display:inline-block;
+}
+.ayah-loading { color:var(--text-secondary); font-size:14px; padding:20px; }
+/* Mushaf text: only when the QPC Hafs text is in use (see loadQuran). */
+.qpc .ayah-arabic, .qpc .unit-text, .qpc .opt-ayah { font-family:'MushafFont', 'Amiri', serif; }
+.qpc .ayah-arabic { line-height:2.1; word-spacing:0; }
+.ayah-arabic .ayah-num { font-family:'MushafFont', 'Amiri', serif; white-space:nowrap; margin-inline-start:6px; }
+
+/* ===== Player dock (fixed bottom, like the audio page's mini player) ===== */
+.dock {
+  position:fixed; bottom:0; left:50%; transform:translateX(-50%); z-index:50;
+  width:100%; max-width:480px;
+  background:var(--dock-bg); backdrop-filter:blur(28px); -webkit-backdrop-filter:blur(28px);
+  border:1px solid var(--glass-border); border-bottom:none; border-radius:24px 24px 0 0;
+  box-shadow:0 -6px 28px rgba(0,0,0,.14);
+  padding:10px 14px max(10px, env(safe-area-inset-bottom));
+  display:flex; flex-direction:column; gap:6px;
+}
+.dock-row { display:flex; align-items:center; gap:12px; }
+.dock-info { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+
+/* Status */
+.status-bar {
+  display:flex; align-items:center; gap:7px; min-width:0;
+  font-size:13px; font-weight:700; color:var(--text-secondary); transition:color .3s;
+}
+.status-bar #statusText { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.status-bar.playing { color:var(--accent-main); }
+.status-bar.error { color:var(--danger); }
+.status-dot { width:7px; height:7px; border-radius:50%; background:currentColor; flex-shrink:0; }
+.status-bar.playing .status-dot { animation:pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.3;} }
+.dock-sub { font-size:11.5px; color:var(--text-secondary); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* Progress */
+.progress-wrap { display:none; width:100%; }
+.progress-wrap.visible { display:block; }
+.progress-container { display:flex; align-items:center; gap:10px; width:100%; direction:ltr; }
+.time { font-size:11px; color:var(--text-secondary); width:36px; text-align:center; font-variant-numeric:tabular-nums; }
+.progress-bar { flex:1; height:22px; display:flex; align-items:center; position:relative; cursor:pointer; touch-action:none; }
+.progress-track { width:100%; height:5px; background:rgba(128,128,128,.25); border-radius:3px; overflow:hidden; }
+.progress-fill { height:100%; background:var(--accent-main); border-radius:3px; width:0%; transition:width .15s linear; }
+
+/* Play controls */
+.play-controls { display:flex; align-items:center; justify-content:center; gap:8px; flex-shrink:0; }
+/* prev/next glyphs are drawn for RTL; mirror them when the UI is LTR */
+[dir="ltr"] .nav-btn:not(.stop-btn) svg { transform:scaleX(-1); }
+.play-pause-btn {
+  width:58px; height:58px; border-radius:50%; background:var(--accent-main); color:#fff; border:none;
+  display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;
+  box-shadow:0 6px 20px var(--play-glow, rgba(16,185,129,.45)); transition:transform .2s, box-shadow .3s;
+}
+.play-pause-btn:active { transform:scale(.92); }
+.play-pause-btn svg { width:26px; height:26px; fill:currentColor; }
+.ctrl-btn {
+  width:38px; height:38px; border-radius:50%; background:var(--list-hover); flex-shrink:0;
+  border:1px solid var(--glass-border); color:var(--text-secondary);
+  display:none; align-items:center; justify-content:center; cursor:pointer;
+  transition:transform .25s cubic-bezier(.22,1,.36,1), background .25s, color .25s, border-color .25s;
+}
+.ctrl-btn.visible { display:flex; animation:fadeIn .3s ease; }
+.ctrl-btn svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.ctrl-btn:active { transform:scale(.88) !important; }
+.nav-btn:hover { background:var(--accent-muted); color:var(--accent-main); border-color:var(--accent-main); }
+.nav-btn:active { background:var(--accent-main) !important; color:#fff !important; }
+.stop-btn svg { fill:currentColor; stroke:none; }
+.spinner { width:26px; height:26px; border:3px solid rgba(255,255,255,.35); border-top-color:#fff; border-radius:50%; animation:spin .8s linear infinite; }
+@keyframes spin { to{ transform:rotate(360deg); } }
+
+/* Repeat Counter */
+.repeat-counter { display:none; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; }
+.repeat-counter.visible { display:flex; }
+.repeat-counter > span { display:contents; }
+.repeat-badge {
+  padding:2px 8px; border-radius:8px; font-size:11px; font-weight:700; white-space:nowrap;
+  background:var(--accent-muted); color:var(--accent-main);
+}
+.repeat-badge.gold { background:var(--gold-soft); color:var(--gold); }
+
+/* Toast */
+.toast {
+  position:fixed; top:20px; left:50%; transform:translate(-50%,-120px);
+  background:var(--accent-main); color:#fff; padding:12px 24px; border-radius:30px;
+  font-size:14px; font-weight:bold; z-index:100000; transition:.4s;
+  box-shadow:0 4px 15px rgba(0,0,0,.2); max-width:90vw; text-align:center;
+}
+.toast.show { transform:translate(-50%,0); }
+.toast.error { background:var(--danger); }
+
+/* Bottom Sheet */
+.sheet-overlay {
+  position:fixed; inset:0; background:var(--modal-overlay);
+  backdrop-filter:blur(8px); z-index:9998; opacity:0; pointer-events:none; transition:.3s;
+}
+.sheet-overlay.active { opacity:1; pointer-events:all; }
+.bottom-sheet {
+  position:fixed; bottom:var(--kb, 0px); left:50%; right:auto; width:100%; max-width:480px;
+  max-height:min(85vh, calc(var(--vvh, 100dvh) - 24px));
+  background:var(--glass); backdrop-filter:blur(35px); -webkit-backdrop-filter:blur(35px);
+  border-top:1px solid var(--glass-border); border-radius:30px 30px 0 0;
+  transform:translate(-50%,100%); transition:transform .4s cubic-bezier(.2,.9,.4,1.1);
+  z-index:10000; display:flex; flex-direction:column;
+  padding-bottom:env(safe-area-inset-bottom,20px); box-shadow:0 -10px 40px rgba(0,0,0,.2);
+}
+.bottom-sheet.active { transform:translate(-50%,0); }
+.drag-handle { width:40px; height:5px; background:rgba(150,150,150,.4); border-radius:10px; margin:12px auto; flex-shrink:0; }
+.sheet-header { display:flex; justify-content:space-between; align-items:center; padding:10px 20px 15px; border-bottom:1px solid var(--glass-border); flex-shrink:0; }
+.sheet-header h2 { font-size:1.4rem; margin:0; font-weight:800; }
+.sheet-content { padding:15px 20px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; flex:1; }
+.sheet-search {
+  width:100%; padding:14px; border-radius:14px; border:1px solid var(--glass-border);
+  background:var(--list-hover); color:var(--text-primary); font-family:inherit;
+  font-size:15px; outline:none; transition:.2s; margin-bottom:5px;
+}
+.sheet-search:focus { border-color:var(--accent-main); }
+.sheet-item {
+  padding:16px 15px; border-radius:16px; background:var(--list-hover);
+  border:1px solid var(--glass-border); color:var(--text-primary); font-size:16px;
+  font-weight:bold; cursor:pointer; transition:.2s; text-align:start;
+}
+.sheet-item:active { transform:scale(.98); }
+.sheet-item.selected { background:var(--accent-main); color:#fff; border-color:var(--accent-main); box-shadow:0 4px 15px rgba(16,185,129,.3); }
+
+/* ===== Ayah Range Picker ===== */
+.ayah-picker-inline { display:none; }
+.ayah-picker-inline.visible { display:flex; flex-direction:column; gap:13px; animation:fadeIn .35s ease; }
+
+/* Empty state — shown when no surah is chosen yet */
+.range-empty {
+  text-align:center; font-size:13px; color:var(--text-secondary); font-weight:600;
+  background:var(--list-hover); border:1px dashed var(--glass-border);
+  border-radius:14px; padding:18px 14px; line-height:1.7;
+}
+
+/* From / To endpoints — the active one shows where the next tap lands */
+.range-endpoints { display:flex; align-items:stretch; gap:10px; }
+.endpoint {
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:6px;
+  background:var(--list-hover); border:1.5px solid var(--glass-border);
+  border-radius:16px; padding:11px 8px;
+  transition:border-color .25s, background .25s, box-shadow .25s;
+}
+.endpoint.active { border-color:var(--accent-main); background:var(--accent-muted); box-shadow:0 0 0 3px var(--accent-muted); }
+.endpoint-lbl { font-size:11px; font-weight:700; color:var(--text-secondary); letter-spacing:.3px; }
+.endpoint.active .endpoint-lbl { color:var(--accent-main); }
+.ayah-num-input {
+  width:100%; max-width:84px; padding:5px 4px; border-radius:10px; border:1px solid var(--glass-border);
+  background:var(--bg-surface); color:var(--text-primary); font-size:23px; font-weight:800;
+  text-align:center; font-family:inherit; outline:none; transition:.2s; direction:ltr; font-variant-numeric:tabular-nums;
+}
+.ayah-num-input:focus { border-color:var(--accent-main); box-shadow:0 0 0 3px var(--accent-muted); }
+.range-connector { display:flex; align-items:center; color:var(--text-secondary); opacity:.5; }
+.range-connector svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:2.2; }
+
+/* Quick action + live hint */
+.range-actions-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.range-quick {
+  padding:7px 14px; border-radius:20px; font-size:12px; font-weight:700; font-family:inherit;
+  background:var(--gold-soft); color:var(--gold); border:1px solid transparent; cursor:pointer;
+  transition:.2s; display:inline-flex; align-items:center; gap:5px;
+}
+.range-quick:active { transform:scale(.93); }
+.range-hint { font-size:11.5px; font-weight:600; color:var(--text-secondary); transition:color .2s; }
+.range-hint.picking { color:var(--accent-main); }
+
+/* Number grid */
+.ayah-grid-unified {
+  display:grid; grid-template-columns:repeat(auto-fill, minmax(40px, 1fr)); gap:5px;
+  max-height:186px; overflow-y:auto; padding:3px; direction:ltr;
+  scrollbar-width:thin; scrollbar-color:var(--accent-main) transparent;
+}
+.ayah-grid-unified::-webkit-scrollbar { width:4px; }
+.ayah-grid-unified::-webkit-scrollbar-thumb { background:var(--accent-main); border-radius:4px; }
+.ayah-cell-unified {
+  aspect-ratio:1; display:flex; align-items:center; justify-content:center;
+  border-radius:9px; background:var(--list-hover); border:1px solid var(--glass-border);
+  color:var(--text-secondary); font-size:12.5px; font-weight:700; cursor:pointer;
+  transition:transform .12s ease, background .15s, color .15s, border-color .15s;
+  font-variant-numeric:tabular-nums;
+}
+.ayah-cell-unified:hover { background:var(--accent-muted); border-color:var(--accent-main); color:var(--accent-main); }
+.ayah-cell-unified:active { transform:scale(.86); }
+.ayah-cell-unified.in-range { background:var(--accent-muted); border-color:transparent; color:var(--accent-main); }
+.ayah-cell-unified.range-start, .ayah-cell-unified.range-end, .ayah-cell-unified.single {
+  background:var(--accent-main); color:#fff; border-color:var(--accent-main);
+  box-shadow:0 3px 10px var(--play-glow); transform:scale(1.05); position:relative; z-index:1;
+}
+
+/* Live summary */
+.range-summary {
+  display:flex; align-items:center; justify-content:center; gap:7px;
+  font-size:13px; font-weight:700; color:var(--accent-main);
+  background:var(--accent-muted); border:1px solid var(--glass-border);
+  border-radius:14px; padding:10px 14px; direction:rtl;
+}
+.range-summary b { font-variant-numeric:tabular-nums; }
+.range-summary svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2; flex-shrink:0; }
+
+/* Range stepper */
+.range-stepper-wrap {
+  display:flex; align-items:center; justify-content:space-between;
+  background:var(--list-hover); border-radius:16px; padding:10px 16px;
+  border:1px solid var(--glass-border);
+}
+.range-stepper-label { font-size:13px; color:var(--text-secondary); font-weight:600; display:flex; align-items:center; gap:6px; }
+.range-stepper-label svg { width:16px; height:16px; stroke:var(--accent-main); fill:none; stroke-width:2; }
+.range-stepper { display:flex; align-items:center; gap:16px; }
+.range-stepper-btn {
+  width:36px; height:36px; border-radius:50%; background:var(--glass);
+  border:1px solid var(--glass-border); color:var(--text-primary); font-size:18px; font-weight:700;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:all .2s ease; line-height:1;
+}
+.range-stepper-btn:active { transform:scale(.88); background:var(--accent-main); color:#fff; border-color:var(--accent-main); }
+.range-stepper-val { font-size:22px; font-weight:800; min-width:36px; text-align:center; direction:ltr; font-variant-numeric:tabular-nums; color:var(--text-primary); }
+
+/* Section Label */
+.section-label {
+  font-size:11px; font-weight:700; color:var(--text-secondary);
+  text-transform:uppercase; letter-spacing:1px; margin-top:4px;
+}
+
+/* ===== Scope type selector (سورة / جزء / حزب / ربع / صفحة) ===== */
+.type-seg {
+  display:flex; gap:4px; background:var(--list-hover);
+  border:1px solid var(--glass-border); border-radius:14px; padding:4px;
+}
+.type-seg-btn {
+  flex:1; padding:9px 2px; border:none; background:transparent; cursor:pointer;
+  font-family:inherit; font-size:13px; font-weight:700; color:var(--text-secondary);
+  border-radius:10px; transition:background .2s, color .2s, transform .12s;
+}
+.type-seg-btn.active { background:var(--accent-main); color:#fff; box-shadow:0 3px 10px var(--play-glow); }
+.type-seg-btn:not(.active):active { transform:scale(.94); }
+
+/* Resolved-scope readout chip */
+.scope-resolved {
+  display:none; align-items:center; gap:7px; margin-top:2px;
+  font-size:12.5px; font-weight:700; color:var(--gold);
+  background:var(--gold-soft); border-radius:12px; padding:9px 12px; line-height:1.5;
+}
+.scope-resolved svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2; flex-shrink:0; }
+.scope-resolved b { font-variant-numeric:tabular-nums; }
+
+/* Unit list rows inside the sheet */
+.sheet-item.unit-row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.unit-meta { font-size:12px; color:var(--text-secondary); font-weight:600; white-space:nowrap; }
+.sheet-item.selected .unit-meta { color:rgba(255,255,255,.85); }
+
+/* Range card note for non-surah units */
+.range-unit-note {
+  display:none; align-items:center; justify-content:center; gap:8px;
+  font-size:13px; font-weight:700; color:var(--accent-main);
+  background:var(--accent-muted); border:1px solid var(--glass-border);
+  border-radius:14px; padding:13px 14px; text-align:center; line-height:1.6;
+}
+.range-unit-note b { font-variant-numeric:tabular-nums; }
+.range-unit-note svg { width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:2; flex-shrink:0; }
+
+/* Card heading row: label on one side, a compact control or value on the other */
+.card-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.card-head-val { font-size:13px; font-weight:800; color:var(--text-secondary); direction:ltr; font-variant-numeric:tabular-nums; }
+
+/* ===== Reciter picker ===== */
+.reciter-btn { justify-content:flex-start; padding:10px 16px; min-height:58px; }
+.reciter-btn:after { margin-inline-start:auto; }
+.rc-text { display:flex; flex-direction:column; gap:3px; min-width:0; text-align:start; }
+.rc-name { font-size:15px; font-weight:700; color:var(--text-primary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rc-placeholder { font-size:15px; font-weight:500; color:var(--text-secondary); }
+.rc-style {
+  align-self:flex-start; font-size:10.5px; font-weight:700; padding:1px 8px; border-radius:8px;
+  background:var(--gold-soft); color:var(--gold);
+}
+.reciter-filter { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; flex-shrink:0; }
+.reciter-filter::-webkit-scrollbar { display:none; }
+.filter-chip {
+  padding:7px 14px; border-radius:20px; font-size:12.5px; font-weight:700; font-family:inherit; white-space:nowrap;
+  background:var(--list-hover); border:1px solid var(--glass-border); color:var(--text-secondary); cursor:pointer; transition:.2s;
+}
+.filter-chip.active { background:var(--accent-main); color:#fff; border-color:var(--accent-main); }
+.sheet-item.reciter-row { display:flex; align-items:center; gap:12px; padding:11px 14px; }
+.sheet-item.reciter-row .rc-name { font-size:15px; }
+.sheet-item.selected .rc-name { color:#fff; }
+.sheet-item.selected .rc-style { background:rgba(255,255,255,.2); color:#fff; }
+.sheet-empty { text-align:center; color:var(--text-secondary); padding:24px; font-weight:600; }
+
+/* ===== Infinite range loop toggle ===== */
+.inf-toggle {
+  margin-top:10px; width:100%; min-height:44px; display:flex; align-items:center; justify-content:center; gap:8px;
+  border-radius:14px; border:1.5px dashed var(--glass-border); background:transparent;
+  color:var(--text-secondary); font-family:inherit; font-size:13.5px; font-weight:700; cursor:pointer;
+  transition:background .2s, color .2s, border-color .2s, transform .12s;
+}
+.inf-toggle:active { transform:scale(.97); }
+.inf-sym { font-size:22px; line-height:1; font-weight:400; }
+.inf-toggle.active { border-style:solid; border-color:var(--accent-main); background:var(--accent-main); color:#fff; box-shadow:0 4px 14px var(--play-glow); }
+.range-stepper.off { opacity:.4; pointer-events:none; }
+
+/* Speed presets on one row */
+.speed-grid { display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; margin-top:2px; direction:ltr; }
+.speed-chip { padding:9px 0; text-align:center; min-height:38px; font-family:inherit; }
+.mini-stepper { display:flex; align-items:center; gap:8px; }
+.mini-stepper .range-stepper-btn { width:32px; height:32px; font-size:16px; }
+.mini-stepper .card-head-val { min-width:44px; text-align:center; color:var(--text-primary); font-size:16px; }
+
+/* Bigger touch targets on phones */
+.switch { width:52px; height:30px; }
+.switch::after { width:24px; height:24px; }
+.switch.active::after { transform:translateX(22px); }
+@media (max-width:380px) {
+  body { padding-left:12px; padding-right:12px; }
+  .card { padding:13px; border-radius:18px; }
+  .type-seg-btn { font-size:12.5px; }
+  .speed-chip { font-size:11px; }
+}
+/* While typing in a sheet's search box, let the sheet take the space above the keyboard */
+.bottom-sheet.searching { height:calc(var(--vvh, 100dvh) - 24px); }
+
+/* Unit rows: the opening words of the first ayah */
+.unit-text {
+  font-family:'Amiri', serif; font-size:16px; font-weight:400; color:var(--text-secondary);
+  direction:rtl; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; text-align:end;
+}
+.sheet-item.selected .unit-text { color:rgba(255,255,255,.9); }
+.unit-row > span:first-child { flex-shrink:0; }
+.item-num { color:var(--accent-main); font-weight:800; }
+.sheet-item.selected .item-num { color:#fff; }
+
+/* ===== Settings sheet (same pattern as the audio page) ===== */
+.settings-body { flex:1; overflow-y:auto; padding:6px 16px 28px; display:flex; flex-direction:column; gap:20px; scrollbar-width:none; }
+.settings-body::-webkit-scrollbar { display:none; }
+.settings-section { display:flex; flex-direction:column; gap:6px; }
+.settings-section-label { font-size:10.5px; font-weight:800; letter-spacing:.1em; color:var(--text-secondary); padding:0 4px 4px; opacity:.75; }
+.theme-pill-selector { display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; padding:5px; background:var(--list-hover); border-radius:18px; border:1px solid var(--glass-border); }
+.theme-pill {
+  display:flex; flex-direction:column; align-items:center; gap:5px; padding:12px 6px 10px; border-radius:14px;
+  border:none; background:transparent; color:var(--text-secondary); font-family:inherit; font-size:12px; font-weight:700;
+  cursor:pointer; transition:.25s cubic-bezier(.22,1,.36,1);
+}
+.theme-pill-icon { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--glass-border); transition:.25s; }
+.theme-pill-icon svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.theme-pill.active { color:var(--accent-main); }
+.theme-pill.active .theme-pill-icon { background:var(--accent-main); box-shadow:0 4px 14px var(--play-glow); }
+.theme-pill.active .theme-pill-icon svg { stroke:#fff; }
+.theme-pill:active { transform:scale(.93); }
+.settings-row {
+  display:flex; align-items:center; gap:13px; padding:12px; border-radius:16px;
+  background:var(--list-hover); border:1px solid var(--glass-border); cursor:pointer; transition:.2s;
+}
+.settings-row.stack { flex-direction:column; align-items:stretch; gap:10px; cursor:default; }
+.settings-row.stack > .settings-row-top { display:flex; align-items:center; gap:13px; }
+.settings-row:not(.stack):active { background:var(--accent-muted); transform:scale(.99); }
+.settings-row-icon { width:40px; height:40px; border-radius:12px; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:var(--accent-muted); color:var(--accent-main); }
+.settings-row-icon svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.settings-row-content { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.settings-row-title { font-size:14.5px; font-weight:700; color:var(--text-primary); line-height:1.3; }
+.settings-row-sub { font-size:11.5px; color:var(--text-secondary); font-weight:500; line-height:1.4; }
+.settings-chevron { width:18px; height:18px; stroke:var(--text-secondary); fill:none; stroke-width:2; opacity:.5; flex-shrink:0; }
+[dir="rtl"] .settings-chevron { transform:scaleX(-1); }
+.settings-row-danger .settings-row-title { color:var(--danger); }
+.settings-row-danger .settings-row-icon { background:rgba(239,68,68,.1); color:var(--danger); }
+/* Segmented choice inside a settings row */
+.opt-seg { display:flex; gap:4px; background:var(--bg-surface); border:1px solid var(--glass-border); border-radius:12px; padding:3px; }
+.opt-seg button {
+  flex:1; min-height:36px; padding:6px 4px; border:none; border-radius:9px; background:transparent; cursor:pointer;
+  font-family:inherit; font-size:12.5px; font-weight:700; color:var(--text-secondary); transition:background .2s, color .2s;
+}
+.opt-seg button.active { background:var(--accent-main); color:#fff; box-shadow:0 3px 10px var(--play-glow); }
+.opt-seg .opt-ayah { font-family:'Amiri', serif; font-size:14px; font-weight:400; }
+@keyframes settingsIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+.bottom-sheet.active .settings-section { animation:settingsIn .38s cubic-bezier(.22,1,.36,1) both; }
+.bottom-sheet.active .settings-section:nth-child(2) { animation-delay:.05s; }
+.bottom-sheet.active .settings-section:nth-child(3) { animation-delay:.1s; }
+.bottom-sheet.active .settings-section:nth-child(4) { animation-delay:.15s; }
+.bottom-sheet.active .settings-section:nth-child(5) { animation-delay:.2s; }
+
+/* Header action group */
+.header-actions { display:flex; align-items:center; gap:4px; }
+.header-actions .icon-btn { width:38px; height:38px; border-radius:12px; }
+.header-actions .icon-btn:active { background:var(--list-hover); }
+
+/* First-open preferences sheet */
+.welcome-intro { font-size:13px; color:var(--text-secondary); line-height:1.7; padding:0 4px; }
+.welcome-done {
+  min-height:50px; border:none; border-radius:16px; background:var(--accent-main); color:#fff; cursor:pointer;
+  font-family:inherit; font-size:15px; font-weight:800; box-shadow:0 6px 18px var(--play-glow);
+}
+.welcome-done:active { transform:scale(.97); }
+/* ===== Touch targets (P1-3) =====
+   Small controls get an invisible 44×44 px tap area from a pseudo-element:
+   nothing moves or changes size on screen. Taps on a pseudo-element go to its
+   element, so handlers see the same event target as before. A control that is
+   already 44 px or larger gets no extra area (the min() resolves to 0). */
+.icon-btn, .type-seg-btn, .range-stepper-btn, .speed-chip { position: relative; }
+.icon-btn::after, .type-seg-btn::after, .range-stepper-btn::after, .speed-chip::after { content: ""; position: absolute; top: min(0px, calc(50% - 22px)); bottom: min(0px, calc(50% - 22px)); left: min(0px, calc(50% - 22px)); right: min(0px, calc(50% - 22px)); }
+.switch::before { content: ""; position: absolute; top: min(0px, calc(50% - 22px)); bottom: min(0px, calc(50% - 22px)); left: min(0px, calc(50% - 22px)); right: min(0px, calc(50% - 22px)); }   /* ::after is the knob */
+
+</style>
+<link rel="stylesheet" href="../css/a11y.css">
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+<div class="sheet-overlay" id="sheetOverlay" onclick="closeSheet()"></div>
+
+<!-- Settings Sheet -->
+<div class="bottom-sheet" id="settingsSheet">
+  <div class="drag-handle"></div>
+  <div class="sheet-header"><h2 data-i18n="settings">الإعدادات</h2><button class="icon-btn" onclick="closeSheet()"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button></div>
+  <div class="settings-body">
+    <div class="settings-section">
+      <div class="settings-section-label" data-i18n="takrar_set_appearance">المظهر</div>
+      <div class="theme-pill-selector">
+        <button class="theme-pill" data-theme-swatch="light" onclick="setThemeMode('light')"><div class="theme-pill-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/></svg></div><span data-i18n="takrar_theme_light">فاتح</span></button>
+        <button class="theme-pill" data-theme-swatch="dark" onclick="setThemeMode('dark')"><div class="theme-pill-icon"><svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div><span data-i18n="takrar_theme_dark">داكن</span></button>
+        <button class="theme-pill" data-theme-swatch="sepia" onclick="setThemeMode('sepia')"><div class="theme-pill-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><span data-i18n="takrar_theme_sepia">بُنّي</span></button>
+      </div>
+      <div class="settings-row" onclick="openLanguage()">
+        <div class="settings-row-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+        <div class="settings-row-content"><div class="settings-row-title" data-i18n="nav_language">اللغة</div><div class="settings-row-sub" data-lang-label></div></div>
+        <svg class="settings-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-label" data-i18n="takrar_set_display">العرض</div>
+      <div class="settings-row stack" data-pref-group="unitLabel"></div>
+      <div class="settings-row" onclick="setPref('showAyah', !P.showAyah)">
+        <div class="settings-row-icon"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div class="settings-row-content"><div class="settings-row-title" data-i18n="takrar_show_ayah">إظهار نص الآية</div><div class="settings-row-sub" data-i18n="takrar_show_ayah_desc">عرض الآية أعلى الصفحة أثناء التلاوة</div></div>
+        <div class="switch" data-pref-switch="showAyah"></div>
+      </div>
+      <div class="settings-row stack" data-pref-group="fontSize"></div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-label" data-i18n="takrar_set_playback">التشغيل</div>
+      <div class="settings-row stack" data-pref-group="gap"></div>
+      <div class="settings-row" onclick="setPref('keepAwake', !P.keepAwake)">
+        <div class="settings-row-icon"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+        <div class="settings-row-content"><div class="settings-row-title" data-i18n="takrar_keep_awake">إبقاء الشاشة مضاءة</div><div class="settings-row-sub" data-i18n="takrar_keep_awake_desc">أثناء التشغيل فقط</div></div>
+        <div class="switch" data-pref-switch="keepAwake"></div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-row settings-row-danger" onclick="resetTakrar()">
+        <div class="settings-row-icon"><svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></div>
+        <div class="settings-row-content"><div class="settings-row-title" data-i18n="takrar_reset">استعادة الإعدادات الافتراضية</div><div class="settings-row-sub" data-i18n="takrar_reset_desc">مسح القارئ والمقطع والتفضيلات</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- First-open preferences sheet -->
+<div class="bottom-sheet" id="welcomeSheet">
+  <div class="drag-handle"></div>
+  <div class="sheet-header"><h2 data-i18n="takrar_welcome_title">تفضيلاتك</h2><button class="icon-btn" onclick="finishWelcome()"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button></div>
+  <div class="settings-body">
+    <div class="welcome-intro" data-i18n="takrar_welcome_desc">اختر ما يناسبك، ويمكنك تغييره لاحقاً من الإعدادات</div>
+    <div class="settings-section">
+      <div class="settings-row stack" data-pref-group="unitLabel"></div>
+      <div class="settings-row stack" data-pref-group="gap"></div>
+      <div class="settings-row" onclick="openLanguage()">
+        <div class="settings-row-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+        <div class="settings-row-content"><div class="settings-row-title" data-i18n="nav_language">اللغة</div><div class="settings-row-sub" data-lang-label></div></div>
+        <svg class="settings-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+    <button class="welcome-done" onclick="finishWelcome()" data-i18n="takrar_welcome_start">ابدأ</button>
+  </div>
+</div>
+
+<!-- Reciter Sheet -->
+<div class="bottom-sheet" id="reciterSheet">
+  <div class="drag-handle"></div>
+  <div class="sheet-header"><h2 data-i18n="takrar_choose_reciter">اختر القارئ</h2><button class="icon-btn" onclick="closeSheet()"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button></div>
+  <div class="sheet-content">
+    <input type="text" class="sheet-search" id="reciterSearch" placeholder="ابحث عن قارئ..." oninput="renderReciters()" data-i18n-placeholder="takrar_search_reciter">
+    <div class="reciter-filter" id="reciterFilter">
+      <button class="filter-chip" data-style="all" onclick="setReciterFilter('all')" data-i18n="takrar_style_all">الكل</button>
+      <button class="filter-chip" data-style="murattal" onclick="setReciterFilter('murattal')" data-i18n="takrar_style_murattal">مرتل</button>
+      <button class="filter-chip" data-style="mujawwad" onclick="setReciterFilter('mujawwad')" data-i18n="takrar_style_mujawwad">مجوّد</button>
+      <button class="filter-chip" data-style="muallim" onclick="setReciterFilter('muallim')" data-i18n="takrar_style_muallim">معلّم</button>
+      <button class="filter-chip" data-style="warsh" onclick="setReciterFilter('warsh')" data-i18n="takrar_style_warsh">ورش</button>
+    </div>
+    <div id="reciterList" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</div>
+
+<!-- Surah Sheet -->
+<div class="bottom-sheet" id="surahSheet">
+  <div class="drag-handle"></div>
+  <div class="sheet-header"><h2 data-i18n="takrar_choose_surah">اختر السورة</h2><button class="icon-btn" onclick="closeSheet()"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button></div>
+  <div class="sheet-content">
+    <input type="text" class="sheet-search" id="surahSearch" placeholder="ابحث عن سورة..." oninput="filterSurahs()" data-i18n-placeholder="takrar_search_surah">
+    <div id="surahList"></div>
+  </div>
+</div>
+
+<!-- Generic Unit Sheet (juz / hizb / rub / page) -->
+<div class="bottom-sheet" id="unitSheet">
+  <div class="drag-handle"></div>
+  <div class="sheet-header"><h2 id="unitSheetTitle" data-i18n="takrar_choose_unit">اختر الوحدة</h2><button class="icon-btn" onclick="closeSheet()"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button></div>
+  <div class="sheet-content">
+    <input type="text" class="sheet-search" id="unitSearch" inputmode="numeric" placeholder="ابحث بالرقم..." oninput="filterUnits()" data-i18n-placeholder="takrar_search_number">
+    <div id="unitList"></div>
+  </div>
+</div>
+
+<div class="app">
+  <!-- Header -->
+  <div class="header">
+    <a href="../index.html" class="icon-btn" title="الرئيسية" style="text-decoration:none;" data-i18n-title="home"><img src="../img/SVG/home.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></a>
+    <div class="header-title" style="position:absolute;left:50%;transform:translateX(-50%);" data-i18n="takrar_header">التكرار</div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="openLanguage()" title="اللغة" data-i18n-title="nav_language" aria-label="Language">
+        <svg class="action-icon" viewBox="0 0 24 24" style="width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      </button>
+      <button class="icon-btn" onclick="openSheet('settings')" title="الإعدادات" data-i18n-title="settings" aria-label="Settings"><img src="../img/SVG/settings.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;" alt=""></button>
+    </div>
+  </div>
+
+  <!-- Ayah Text Display (top while playing) -->
+  <div class="ayah-display" id="ayahDisplay">
+    <div class="ayah-arabic" id="ayahText"></div>
+    <div class="ayah-ref" id="ayahRef"></div>
+  </div>
+
+  <!-- Reciter -->
+  <div class="card">
+    <label data-i18n="takrar_reciter">القارئ</label>
+    <button class="custom-select-btn reciter-btn" id="reciterBtn" onclick="openSheet('reciter')">
+      <span class="rc-placeholder" data-i18n="takrar_select_reciter">اختر القارئ...</span>
+    </button>
+  </div>
+
+  <!-- Scope: surah / juz / hizb / rub / page -->
+  <div class="card">
+    <label data-i18n="takrar_section">المقطع</label>
+    <div class="type-seg" id="typeSeg">
+      <button class="type-seg-btn active" data-type="surah" onclick="setRangeType('surah')" data-i18n="takrar_scope_surah">سورة</button>
+      <button class="type-seg-btn" data-type="juz"  onclick="setRangeType('juz')" data-i18n="takrar_scope_juz">جزء</button>
+      <button class="type-seg-btn" data-type="hizb" onclick="setRangeType('hizb')" data-i18n="takrar_scope_hizb">حزب</button>
+      <button class="type-seg-btn" data-type="rub"  onclick="setRangeType('rub')" data-i18n="takrar_scope_rub">ربع</button>
+      <button class="type-seg-btn" data-type="page" onclick="setRangeType('page')" data-i18n="takrar_scope_page">صفحة</button>
+    </div>
+    <button class="custom-select-btn" id="unitBtn" onclick="openUnitSheet()">
+      <span data-i18n="takrar_select_surah">اختر السورة...</span>
+    </button>
+    <div class="scope-resolved" id="scopeResolved"></div>
+  </div>
+
+  <!-- ===== تكرار النطاق ===== -->
+  <div class="card" id="rangeCard">
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-label" data-i18n="takrar_range_repeat">تكرار النطاق</div>
+        <div class="toggle-desc" data-i18n="takrar_range_desc">تكرار المقطع المحدد (سورة/جزء/حزب/ربع/صفحة) عدة مرات</div>
+      </div>
+      <div class="switch" id="rangeSwitch" onclick="toggleRange()"></div>
+    </div>
+    <div id="rangeSettings" style="display:none;">
+      <!-- Shown until a surah is picked -->
+      <div class="range-empty" id="rangeEmpty">اختر سورة أولاً ↑<br>ثم حدّد آيات البداية والنهاية</div>
+
+      <!-- Range picker -->
+      <div class="ayah-picker-inline" id="ayahPickerInline">
+        <div class="range-endpoints">
+          <div class="endpoint" id="endpointFrom">
+            <span class="endpoint-lbl" data-i18n="takrar_from_verse">من آية</span>
+            <input type="number" class="ayah-num-input" id="ayahFromInput" min="1" value="1" inputmode="numeric" oninput="onAyahInput('from')">
+          </div>
+          <div class="range-connector" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 5 12 12 19"/></svg>
+          </div>
+          <div class="endpoint" id="endpointTo">
+            <span class="endpoint-lbl" data-i18n="takrar_to_verse">إلى آية</span>
+            <input type="number" class="ayah-num-input" id="ayahToInput" min="1" value="1" inputmode="numeric" oninput="onAyahInput('to')">
+          </div>
+        </div>
+
+        <div class="range-actions-row">
+          <button class="range-quick" onclick="selectWholeSurah()" data-i18n="takrar_full_surah">⤢ السورة كاملة</button>
+          <span class="range-hint" id="rangeHint" data-i18n="takrar_start_verse">اختر آية البداية</span>
+        </div>
+
+        <div class="ayah-grid-unified" id="ayahUnifiedGrid"></div>
+
+        <div class="range-summary" id="rangeSummary"></div>
+      </div>
+
+      <!-- Shown for juz/hizb/rub/page scopes (whole unit repeats) -->
+      <div class="range-unit-note" id="rangeUnitNote"></div>
+
+      <div class="range-stepper-wrap" style="margin-top:13px;">
+        <div class="range-stepper-label">
+          <svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          <span data-i18n="takrar_repeat_count">عدد مرات التكرار</span>
+        </div>
+        <div class="range-stepper" id="rangeStepper">
+          <button class="range-stepper-btn" data-hold="adjustRangeRepeat" data-step="-1" aria-label="−">−</button>
+          <div class="range-stepper-val" id="rangeRepeatVal">3</div>
+          <button class="range-stepper-btn" data-hold="adjustRangeRepeat" data-step="1" aria-label="+">+</button>
+        </div>
+      </div>
+      <button class="inf-toggle" id="rangeInfBtn" onclick="toggleRangeInfinite()" aria-pressed="false">
+        <span class="inf-sym">∞</span><span data-i18n="takrar_infinite_loop">تكرار بلا توقف</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== تكرار الآية ===== -->
+  <div class="card" id="ayahCard">
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-label" data-i18n="takrar_verse_repeat">تكرار الآية</div>
+        <div class="toggle-desc" data-i18n="takrar_verse_repeat_desc">تكرار كل آية عدة مرات قبل الانتقال للتالية</div>
+      </div>
+      <div class="switch" id="ayahSwitch" onclick="toggleAyahRepeat()"></div>
+    </div>
+    <div id="ayahSettings" style="display:none;">
+      <label data-i18n="takrar_verse_count">عدد تكرار الآية</label>
+      <div class="stepper">
+        <button class="stepper-btn" data-hold="adjustAyahRepeat" data-step="-1" aria-label="−">−</button>
+        <div><div class="stepper-val" id="ayahRepeatVal">3</div><div class="stepper-lbl" data-i18n="takrar_times">مرة</div></div>
+        <button class="stepper-btn" data-hold="adjustAyahRepeat" data-step="1" aria-label="+">+</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Speed -->
+  <div class="card">
+    <div class="card-head">
+      <label data-i18n="takrar_speed">سرعة التلاوة</label>
+      <div class="mini-stepper">
+        <button class="range-stepper-btn" data-hold="adjustSpeed" data-step="-0.1" aria-label="−">−</button>
+        <div class="card-head-val" id="speedVal">1.0x</div>
+        <button class="range-stepper-btn" data-hold="adjustSpeed" data-step="0.1" aria-label="+">+</button>
+      </div>
+    </div>
+    <div class="speed-grid" id="speedGrid">
+      <button class="speed-chip" data-speed="0.5" onclick="setSpeed(0.5)">0.5x</button>
+      <button class="speed-chip" data-speed="0.75" onclick="setSpeed(0.75)">0.75x</button>
+      <button class="speed-chip active" data-speed="1" onclick="setSpeed(1)">1x</button>
+      <button class="speed-chip" data-speed="1.25" onclick="setSpeed(1.25)">1.25x</button>
+      <button class="speed-chip" data-speed="1.5" onclick="setSpeed(1.5)">1.5x</button>
+      <button class="speed-chip" data-speed="2" onclick="setSpeed(2)">2x</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Player dock: always within thumb reach -->
+<div class="dock" id="dock">
+  <div class="repeat-counter" id="repeatCounter"><span id="repeatText"></span></div>
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-container">
+      <span class="time" id="curTime">0:00</span>
+      <div class="progress-bar" id="progressBar" onclick="seek(event)">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+      <span class="time" id="durTime">0:00</span>
+    </div>
+  </div>
+  <div class="dock-row">
+    <div class="dock-info">
+      <div class="status-bar" id="statusBar">
+        <span class="status-dot"></span>
+        <span id="statusText" data-i18n="takrar_ready">جاهز للتشغيل</span>
+      </div>
+      <div class="dock-sub" id="dockSub"></div>
+    </div>
+    <div class="play-controls">
+      <button class="ctrl-btn nav-btn" id="prevBtn" onclick="prevAyah()" title="الآية السابقة" data-i18n-title="previous">
+        <svg viewBox="0 0 24 24"><polyline points="11 18 17 12 11 6"/><line x1="6" y1="6" x2="6" y2="18"/></svg>
+      </button>
+      <button class="play-pause-btn" id="playBtn" onclick="togglePlay()" aria-label="تشغيل / إيقاف" data-i18n-aria="a11y_play_pause">
+        <svg id="iconPlay" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="iconPause" viewBox="0 0 24 24" style="display:none;"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        <span id="iconSpin" class="spinner" style="display:none;"></span>
+      </button>
+      <button class="ctrl-btn nav-btn" id="nextBtn" onclick="nextAyah()" title="الآية التالية" data-i18n-title="next">
+        <svg viewBox="0 0 24 24"><polyline points="13 18 7 12 13 6"/><line x1="18" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <button class="ctrl-btn nav-btn stop-btn" id="stopBtn" onclick="stopPlay()" title="إيقاف" data-i18n-title="takrar_stop">
+        <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<audio id="audio" preload="auto"></audio>
+
+<script src="../js/i18n.js"></script>
+<script src="../js/app-dialog.js"></script>
+<script src="../js/quran-structure.js"></script>
+<script src="../js/quran-text-source.js"></script>
+<script src="../js/theme-manager.js"></script>
+<script src="../js/back-close.js"></script>
+<script>
+// Per-ayah audio folders on everyayah.com. style: murattal | mujawwad | muallim | warsh
+const RECITERS = [
+  { id:'arabassy',  name:'عبد الباسط عبد الصمد', en:'Abdul Basit Abdul Samad', style:'murattal', folder:'Abdul_Basit_Murattal_192kbps' },
+  { id:'husary',    name:'محمود خليل الحصري',    en:'Mahmoud Khalil Al-Hussary', style:'murattal', folder:'Husary_128kbps' },
+  { id:'minshawi',  name:'محمد صديق المنشاوي',   en:'Mohamed Siddiq Al-Minshawi', style:'murattal', folder:'Minshawy_Murattal_128kbps' },
+  { id:'afasy',     name:'مشاري العفاسي',        en:'Mishary Alafasy', style:'murattal', folder:'Alafasy_128kbps' },
+  { id:'jibreel',   name:'محمد جبريل',           en:'Muhammad Jibreel', style:'murattal', folder:'Muhammad_Jibreel_128kbps' },
+  { id:'ayyoub',    name:'محمد أيوب',            en:'Muhammad Ayyoub', style:'murattal', folder:'Muhammad_Ayyoub_128kbps' },
+  { id:'shuraym',   name:'سعود الشريم',          en:'Saud Al-Shuraim', style:'murattal', folder:'Saood_ash-Shuraym_128kbps' },
+  { id:'sudais',    name:'عبد الرحمن السديس',    en:'Abdul Rahman Al-Sudais', style:'murattal', folder:'Abdurrahmaan_As-Sudais_192kbps' },
+  { id:'ghamdi',    name:'سعد الغامدي',          en:'Saad Al-Ghamdi', style:'murattal', folder:'Ghamadi_40kbps' },
+  { id:'ajamy',     name:'أحمد العجمي',          en:'Ahmed Al-Ajamy', style:'murattal', folder:'Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net' },
+  { id:'muaiqly',   name:'ماهر المعيقلي',        en:'Maher Al-Muaiqly', style:'murattal', folder:'MaherAlMuaiqly128kbps' },
+  { id:'dosary',    name:'ياسر الدوسري',         en:'Yasser Al-Dosari', style:'murattal', folder:'Yasser_Ad-Dussary_128kbps' },
+  { id:'shatiri',   name:'أبو بكر الشاطري',      en:'Abu Bakr Al-Shatri', style:'murattal', folder:'Abu_Bakr_Ash-Shaatree_128kbps' },
+  { id:'bukhatyr',  name:'صلاح بوخاطر',          en:'Salah Bukhatir', style:'murattal', folder:'Salaah_AbdulRahman_Bukhatir_128kbps' },
+  { id:'basfar',    name:'عبد الله بصفر',        en:'Abdullah Basfar', style:'murattal', folder:'Abdullah_Basfar_192kbps' },
+  { id:'qatami',    name:'ناصر القطامي',         en:'Nasser Al-Qatami', style:'murattal', folder:'Nasser_Alqatami_128kbps' },
+  { id:'hudhaify',  name:'علي الحذيفي',          en:'Ali Al-Hudhaify', style:'murattal', folder:'Hudhaify_128kbps' },
+  { id:'budair',    name:'صلاح البدير',          en:'Salah Al-Budair', style:'murattal', folder:'Salah_Al_Budair_128kbps' },
+  { id:'tablawi',   name:'محمد محمود الطبلاوي',  en:'Mohamed Al-Tablawi', style:'murattal', folder:'Mohammad_al_Tablaway_128kbps' },
+  { id:'banna',     name:'محمود علي البنا',      en:'Mahmoud Ali Al-Banna', style:'murattal', folder:'mahmoud_ali_al_banna_32kbps' },
+  { id:'rifai',     name:'هاني الرفاعي',         en:'Hani Ar-Rifai', style:'murattal', folder:'Hani_Rifai_192kbps' },
+  { id:'akhdar',    name:'إبراهيم الأخضر',       en:'Ibrahim Al-Akhdar', style:'murattal', folder:'Ibrahim_Akhdar_32kbps' },
+  { id:'qasim',     name:'محسن القاسم',          en:'Muhsin Al-Qasim', style:'murattal', folder:'Muhsin_Al_Qasim_192kbps' },
+  { id:'juhany',    name:'عبد الله عواد الجهني', en:'Abdullah Awad Al-Juhany', style:'murattal', folder:'Abdullaah_3awwaad_Al-Juhaynee_128kbps' },
+  { id:'matroud',   name:'عبد الله المطرود',     en:'Abdullah Al-Matroud', style:'murattal', folder:'Abdullah_Matroud_128kbps' },
+  { id:'neana',     name:'أحمد نعينع',           en:'Ahmed Neana', style:'murattal', folder:'Ahmed_Neana_128kbps' },
+  { id:'abdulkareem', name:'محمد عبد الكريم',    en:'Muhammad Abdul Kareem', style:'murattal', folder:'Muhammad_AbdulKareem_128kbps' },
+  { id:'tunaiji',   name:'خليفة الطنيجي',        en:'Khalifa Al-Tunaiji', style:'murattal', folder:'khalefa_al_tunaiji_64kbps' },
+  { id:'qahtani',   name:'خالد القحطاني',        en:'Khalid Al-Qahtani', style:'murattal', folder:'Khaalid_Abdullaah_al-Qahtaanee_192kbps' },
+  { id:'suesy',     name:'علي حجاج السويسي',     en:'Ali Hajjaj Al-Suesy', style:'murattal', folder:'Ali_Hajjaj_AlSuesy_128kbps' },
+  { id:'sahl',      name:'سهل ياسين',            en:'Sahl Yassin', style:'murattal', folder:'Sahl_Yassin_128kbps' },
+  { id:'alili',     name:'عزيز عليلي',           en:'Aziz Alili', style:'murattal', folder:'aziz_alili_128kbps' },
+  { id:'salamah',   name:'ياسر سلامة',           en:'Yaser Salamah', style:'murattal', folder:'Yaser_Salamah_128kbps' },
+  { id:'alaqimy',   name:'أكرم العلاقمي',        en:'Akram Al-Alaqimy', style:'murattal', folder:'Akram_AlAlaqimy_128kbps' },
+  { id:'alijaber',  name:'علي جابر',             en:'Ali Jaber', style:'murattal', folder:'Ali_Jaber_64kbps' },
+  { id:'fares',     name:'فارس عباد',            en:'Fares Abbad', style:'murattal', folder:'Fares_Abbad_64kbps' },
+  { id:'sowaid',    name:'أيمن سويد',            en:'Ayman Suwaid', style:'murattal', folder:'Ayman_Sowaid_64kbps' },
+  { id:'mansoori',  name:'كريم منصوري',          en:'Karim Mansoori', style:'murattal', folder:'Karim_Mansoori_40kbps' },
+  { id:'parhizgar', name:'شهريار برهيزكار',      en:'Shahriar Parhizgar', style:'murattal', folder:'Parhizgar_48kbps' },
+  { id:'basit_mujawwad',    name:'عبد الباسط عبد الصمد', en:'Abdul Basit Abdul Samad', style:'mujawwad', folder:'Abdul_Basit_Mujawwad_128kbps' },
+  { id:'husary_mujawwad',   name:'محمود خليل الحصري',    en:'Mahmoud Khalil Al-Hussary', style:'mujawwad', folder:'Husary_128kbps_Mujawwad' },
+  { id:'minshawi_mujawwad', name:'محمد صديق المنشاوي',   en:'Mohamed Siddiq Al-Minshawi', style:'mujawwad', folder:'Minshawy_Mujawwad_192kbps' },
+  { id:'husary_muallim',    name:'محمود خليل الحصري',    en:'Mahmoud Khalil Al-Hussary', style:'muallim', folder:'Husary_Muallim_128kbps' },
+  { id:'warsh_dosary',      name:'إبراهيم الدوسري',      en:'Ibrahim Al-Dosary', style:'warsh', folder:'warsh/warsh_ibrahim_aldosary_128kbps' },
+  { id:'warsh_jazaery',     name:'ياسين الجزائري',       en:'Yassin Al-Jazaery', style:'warsh', folder:'warsh/warsh_yassin_al_jazaery_64kbps' },
+  { id:'warsh_basit',       name:'عبد الباسط عبد الصمد', en:'Abdul Basit Abdul Samad', style:'warsh', folder:'warsh/warsh_Abdul_Basit_128kbps' },
+];
+const RECITER_STYLES = ['murattal', 'mujawwad', 'muallim', 'warsh'];
+
+const SURAH_NAMES = [
+  'الفاتحة','البقرة','آل عمران','النساء','المائدة','الأنعام','الأعراف','الأنفال','التوبة','يونس',
+  'هود','يوسف','الرعد','إبراهيم','الحجر','النحل','الإسراء','الكهف','مريم','طه',
+  'الأنبياء','الحج','المؤمنون','النور','الفرقان','الشعراء','النمل','القصص','العنكبوت','الروم',
+  'لقمان','السجدة','الأحزاب','سبأ','فاطر','يس','الصافات','ص','الزمر','غافر',
+  'فصلت','الشورى','الزخرف','الدخان','الجاثية','الأحقاف','محمد','الفتح','الحجرات','ق',
+  'الذاريات','الطور','النجم','القمر','الرحمن','الواقعة','الحديد','المجادلة','الحشر','الممتحنة',
+  'الصف','الجمعة','المنافقون','التغابن','الطلاق','التحريم','الملك','القلم','الحاقة','المعارج',
+  'نوح','الجن','المزمل','المدثر','القيامة','الإنسان','المرسلات','النبأ','النازعات','عبس',
+  'التكوير','الانفطار','المطففين','الانشقاق','البروج','الطارق','الأعلى','الغاشية','الفجر','البلد',
+  'الشمس','الليل','الضحى','الشرح','التين','العلق','القدر','البينة','الزلزلة','العاديات',
+  'القارعة','التكاثر','العصر','الهمزة','الفيل','قريش','الماعون','الكوثر','الكافرون','النصر',
+  'المسد','الإخلاص','الفلق','الناس'
+];
+
+const AYAH_COUNTS = [
+  7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,
+  112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,
+  54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,
+  14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,
+  29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,
+  11,8,3,9,5,4,7,3,6,3,5,4,5,6
+];
+
+/* ---------- State ---------- */
+let S = {
+  reciter: null,
+  rangeType: 'surah',        // 'surah' | 'juz' | 'hizb' | 'rub' | 'page'
+  surah: null,
+  ayahFrom: 1,
+  ayahTo: 1,
+  unitByType: {},            // { juz: n, hizb: n, rub: n, page: n } — last picked per type
+  rangeEnabled: false,
+  rangeRepeat: 3,
+  rangeInfinite: false,      // loop the range until stopped
+  reciterFilter: 'all',      // reciter sheet style filter
+  ayahRepeatEnabled: false,
+  ayahRepeat: 3,
+  speed: 1,
+  state: 'idle'
+};
+
+/* ---------- Quran structure metadata (pages / juz / hizb / rub) ---------- */
+const SURAH_OFFSET = (() => { const o = [0]; for (let i = 0; i < 114; i++) o[i + 1] = o[i] + AYAH_COUNTS[i]; return o; })();
+const TOTAL_AYAHS = SURAH_OFFSET[114];   // 6236
+const META = window.QURAN_META || { pages: [], juzs: [], rubs: [] };
+const UNIT_INFO = {
+  juz:  { count: 30,  name: 'الجزء'  },
+  hizb: { count: 60,  name: 'الحزب'  },
+  rub:  { count: 240, name: 'الربع'  },
+  page: { count: 604, name: 'الصفحة' }
+};
+function saToAbs(s, a) { return SURAH_OFFSET[s - 1] + a; }
+function absToSA(x) {
+  for (let s = 1; s <= 114; s++) if (x <= SURAH_OFFSET[s]) return { surah: s, ayah: x - SURAH_OFFSET[s - 1] };
+  return { surah: 114, ayah: AYAH_COUNTS[113] };
+}
+// Start [surah,ayah] list for a unit type. Hizb = every 4th hizb-quarter.
+function unitStarts(type) {
+  if (type === 'page') return META.pages;
+  if (type === 'juz')  return META.juzs;
+  if (type === 'rub')  return META.rubs;
+  if (type === 'hizb') return META.rubs.filter((_, i) => i % 4 === 0);
+  return [];
+}
+// [absStart, absEnd] for unit n (1-based)
+function unitSpan(type, n) {
+  const st = unitStarts(type);
+  const a0 = saToAbs(st[n - 1][0], st[n - 1][1]);
+  const a1 = (n < st.length) ? saToAbs(st[n][0], st[n][1]) - 1 : TOTAL_AYAHS;
+  return [a0, a1];
+}
+function unitAyahs(type, n) {
+  const [a0, a1] = unitSpan(type, n);
+  const L = []; for (let x = a0; x <= a1; x++) L.push(absToSA(x)); return L;
+}
+function unitRef(type, n) {
+  const [a0, a1] = unitSpan(type, n);
+  return { count: a1 - a0 + 1, start: absToSA(a0), end: absToSA(a1) };
+}
+function hasScopeSelection() {
+  return S.rangeType === 'surah' ? !!S.surah : !!S.unitByType[S.rangeType];
+}
+// The ordered ayah list the current scope resolves to (may cross surahs).
+function getSelectedAyahs() {
+  if (S.rangeType === 'surah') {
+    if (!S.surah) return [];
+    const cnt = AYAH_COUNTS[S.surah - 1];
+    const from = S.rangeEnabled ? S.ayahFrom : 1;
+    const to   = S.rangeEnabled ? S.ayahTo   : cnt;
+    const L = []; for (let a = from; a <= to; a++) L.push({ surah: S.surah, ayah: a }); return L;
+  }
+  const n = S.unitByType[S.rangeType];
+  return n ? unitAyahs(S.rangeType, n) : [];
+}
+// state: 'idle' | 'loading' | 'playing' | 'paused'
+let queue = [], qIdx = 0, errCount = 0, loopRound = 1;
+const audio = document.getElementById('audio');
+
+/* ---------- Persistence ---------- */
+function savePrefs() {
+  try {
+    localStorage.setItem('takrarPrefs', JSON.stringify({
+      reciter: S.reciter ? S.reciter.id : null,
+      rangeType: S.rangeType, surah: S.surah,
+      ayahFrom: S.ayahFrom, ayahTo: S.ayahTo, unitByType: S.unitByType,
+      rangeEnabled: S.rangeEnabled, rangeRepeat: S.rangeRepeat, rangeInfinite: S.rangeInfinite,
+      reciterFilter: S.reciterFilter,
+      ayahRepeatEnabled: S.ayahRepeatEnabled, ayahRepeat: S.ayahRepeat,
+      speed: S.speed
+    }));
+  } catch(e) {}
+}
+function loadPrefs() {
+  try {
+    const p = JSON.parse(localStorage.getItem('takrarPrefs') || '{}');
+    if (p.reciter) { const r = RECITERS.find(x => x.id === p.reciter); if (r) S.reciter = r; }
+    if (p.rangeType && ['surah','juz','hizb','rub','page'].includes(p.rangeType)) S.rangeType = p.rangeType;
+    if (p.surah) { S.surah = p.surah; S.ayahFrom = Math.max(1, p.ayahFrom || 1); S.ayahTo = Math.min(AYAH_COUNTS[p.surah - 1], p.ayahTo || AYAH_COUNTS[p.surah - 1]); }
+    if (p.unitByType && typeof p.unitByType === 'object') {
+      for (const t of ['juz','hizb','rub','page']) {
+        const n = p.unitByType[t];
+        if (Number.isInteger(n) && n >= 1 && n <= UNIT_INFO[t].count) S.unitByType[t] = n;
+      }
+    }
+    if (p.rangeRepeat) S.rangeRepeat = Math.max(1, Math.min(99, p.rangeRepeat));
+    if (p.ayahRepeat) S.ayahRepeat = Math.max(1, Math.min(99, p.ayahRepeat));
+    if (p.rangeEnabled !== undefined) S.rangeEnabled = !!p.rangeEnabled;
+    if (p.rangeInfinite !== undefined) S.rangeInfinite = !!p.rangeInfinite;
+    if (RECITER_STYLES.includes(p.reciterFilter)) S.reciterFilter = p.reciterFilter;
+    if (p.ayahRepeatEnabled !== undefined) S.ayahRepeatEnabled = !!p.ayahRepeatEnabled;
+    if (p.speed) S.speed = Math.max(0.5, Math.min(3, p.speed));
+  } catch(e) {}
+}
+
+/* ---------- Theme ---------- */
+ThemeManager.init();
+function setThemeMode(m) { ThemeManager.set(m); renderPrefs(); }
+
+/* ---------- Page settings (gear button) ----------
+   Kept apart from takrarPrefs (what to play) so "reset" and the first-open
+   sheet deal with display/playback preferences only. */
+const P_DEFAULTS = { unitLabel: 'text', showAyah: true, fontSize: 'm', gap: 0, keepAwake: false };
+const P = Object.assign({}, P_DEFAULTS);
+try { Object.assign(P, JSON.parse(localStorage.getItem('takrarSettings') || '{}')); } catch (e) {}
+const FONT_SIZES = { s: '22px', m: '26px', l: '32px' };
+const PREF_GROUPS = {
+  unitLabel: {
+    title: 'takrar_unit_label', desc: 'takrar_unit_label_desc',
+    icon: '<path d="M4 6h16M4 12h10M4 18h7"/>',
+    options: () => [['text', `<span class="opt-ayah">وَإِذِ ٱسۡتَسۡقَىٰ…</span>`], ['ref', t('takrar_unit_label_ref')]]
+  },
+  fontSize: {
+    title: 'takrar_font_size', icon: '<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>',
+    options: () => [['s', t('takrar_font_s')], ['m', t('takrar_font_m')], ['l', t('takrar_font_l')]]
+  },
+  gap: {
+    title: 'takrar_gap', desc: 'takrar_gap_desc',
+    icon: '<circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 14 15"/><line x1="10" y1="2" x2="14" y2="2"/>',
+    options: () => [[0, t('takrar_gap_off')], ...[1, 2, 3, 5].map(n => [n, t('takrar_seconds', {n})])]
+  }
+};
+function setPref(k, v) {
+  P[k] = v;
+  try { localStorage.setItem('takrarSettings', JSON.stringify(P)); } catch (e) {}
+  applyPrefs();
+  renderPrefs();
+}
+function applyPrefs() {
+  document.documentElement.style.setProperty('--ayah-fs', FONT_SIZES[P.fontSize] || FONT_SIZES.m);
+  if (!P.showAyah) document.getElementById('ayahDisplay').classList.remove('visible');
+  else if (S.state !== 'idle' && queue[qIdx]) showAyahText(queue[qIdx].surah, queue[qIdx].ayah);
+  if (curSheet === 'unit') renderUnitSheet(document.getElementById('unitSearch').value.trim());
+  syncWakeLock();
+}
+const LANG_LABELS = { ar: 'العربية', en: 'English', tr: 'Türkçe', ckb: 'کوردی', ur: 'اردو' };
+function renderPrefs() {
+  document.querySelectorAll('[data-pref-group]').forEach(row => {
+    const k = row.dataset.prefGroup, g = PREF_GROUPS[k];
+    row.innerHTML = `<div class="settings-row-top"><div class="settings-row-icon"><svg viewBox="0 0 24 24">${g.icon}</svg></div>`
+      + `<div class="settings-row-content"><div class="settings-row-title">${t(g.title)}</div>`
+      + (g.desc ? `<div class="settings-row-sub">${t(g.desc)}</div>` : '') + `</div></div>`
+      + `<div class="opt-seg">` + g.options().map(([v, lbl]) =>
+        `<button class="${P[k] === v ? 'active' : ''}" onclick='setPref("${k}", ${JSON.stringify(v)})'>${lbl}</button>`).join('') + `</div>`;
+  });
+  document.querySelectorAll('[data-pref-switch]').forEach(sw => sw.classList.toggle('active', !!P[sw.dataset.prefSwitch]));
+  const mode = ThemeManager.get();
+  document.querySelectorAll('.theme-pill').forEach(b => b.classList.toggle('active', b.dataset.themeSwatch === mode));
+  const lang = window.I18n ? I18n.getLang() : 'ar';
+  document.querySelectorAll('[data-lang-label]').forEach(el => { el.textContent = LANG_LABELS[lang] || lang; });
+}
+
+/* ---------- Language ---------- */
+function openLanguage() { if (window.I18n) I18n.openLangSheet(); }
+// Unit names follow the UI language; Quran text and surah names stay Arabic.
+const UNIT_NAMES_AR = { juz: 'الجزء', hizb: 'الحزب', rub: 'الربع', page: 'الصفحة' };
+function localizeUnitNames() {
+  const ar = !window.I18n || I18n.getLang() === 'ar';
+  for (const k in UNIT_NAMES_AR) UNIT_INFO[k].name = ar ? UNIT_NAMES_AR[k] : t('takrar_scope_' + k);
+}
+
+/* ---------- First open ---------- */
+function maybeShowWelcome() {
+  let seen = false;
+  try { seen = !!localStorage.getItem('takrarWelcomeSeen'); } catch (e) {}
+  if (!seen) openSheet('welcome');
+}
+function markWelcomeSeen() { try { localStorage.setItem('takrarWelcomeSeen', '1'); } catch (e) {} }
+function finishWelcome() { markWelcomeSeen(); closeSheet(); }
+
+async function resetTakrar() {
+  if (!await AppDialog.confirm(t('takrar_reset_confirm'), { icon: 'warn', danger: true })) return;
+  try { localStorage.removeItem('takrarPrefs'); localStorage.removeItem('takrarSettings'); } catch (e) {}
+  location.reload();
+}
+
+/* ---------- Local Quran text (precached data/quran.json + data/quran-qpc.json) ----------
+   The text is shown like the text mushaf: the mushaf font with the King Fahd
+   Complex "QPC Hafs" encoding it is made for (data/quran-qpc.json, built and
+   verified by scripts/build-quran-qpc.cjs). Each QPC ayah is used only if its
+   letters are exactly those of the checked data/quran.json; otherwise, or if the
+   file is missing, the page keeps the quran.json text in Amiri. */
+let QURAN = null, QPC = false, _quranLoading = null;
+function loadQuran() {
+  if (QURAN) return Promise.resolve(QURAN);
+  if (!_quranLoading) {
+    _quranLoading = fetch('../data/quran.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(async list => {
+      const m = new Map();
+      for (const x of list) m.set(x.surah * 1000 + x.ayah, x.text_uthmani);
+      QURAN = m;
+      try {
+        const L = window.QuranTextSource && QuranTextSource.letters;
+        const r = await fetch('../data/quran-qpc.json');
+        const qpc = r.ok && (await r.json()).surahs;
+        if (!L || !Array.isArray(qpc) || qpc.length !== 114) throw 0;
+        const q = new Map();
+        for (const x of list) {
+          const t = qpc[x.surah - 1] && qpc[x.surah - 1][x.ayah - 1];
+          if (typeof t !== 'string' || L(t) !== L(localAyah(x.surah, x.ayah))) throw 0;
+          q.set(x.surah * 1000 + x.ayah, t);
+        }
+        QURAN = q; QPC = true;
+        document.documentElement.classList.add('qpc');
+      } catch (e) { QURAN = m; QPC = false; }
+      return QURAN;
+    }).catch(e => { _quranLoading = null; throw e; });
+  }
+  return _quranLoading;
+}
+// Letters only: the data's diacritic order differs from a typed basmala.
+const bareLetters = w => w.replace(/[ً-ٰٟۖ-ۭ]/g, '').replace(/ٱ/g, 'ا');
+function localAyah(s, a) {
+  let x = QURAN && QURAN.get(s * 1000 + a);
+  if (!x) return '';
+  x = x.replace(/^﻿/, '');
+  if (QPC) return x; // the QPC text has no prefixed basmala
+  // The data prefixes ayah 1 of each surah (except al-Fatiha) with the basmala; drop it.
+  if (a === 1 && s !== 1) {
+    const w = x.split(/\s+/);
+    if (w.slice(0, 4).map(bareLetters).join(' ') === 'بسم الله الرحمن الرحيم') x = w.slice(4).join(' ');
+  }
+  return x;
+}
+function ayahOpening(s, a, words = 4) {
+  const w = localAyah(s, a).replace(/^۞\s*/, '').split(/\s+/).filter(Boolean);
+  if (!w.length) return '';
+  return '"' + w.slice(0, words).join(' ') + (w.length > words ? ' …' : '') + '"';
+}
+
+/* ---------- Keep the screen on while playing ---------- */
+let wakeLock = null;
+async function syncWakeLock() {
+  const want = P.keepAwake && S.state !== 'idle' && S.state !== 'paused' && document.visibilityState === 'visible';
+  try {
+    if (want && !wakeLock && 'wakeLock' in navigator) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    } else if (!want && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch (e) { wakeLock = null; }
+}
+document.addEventListener('visibilitychange', syncWakeLock);
+
+/* ---------- On-screen keyboard ----------
+   Keep bottom sheets above the keyboard and let a sheet grow while its
+   search box is focused, so results aren't hidden behind the keys. */
+function syncViewport() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+  document.documentElement.style.setProperty('--vvh', vv.height + 'px');
+  document.documentElement.style.setProperty('--kb', kb + 'px');
+}
+if (window.visualViewport) {
+  visualViewport.addEventListener('resize', syncViewport);
+  visualViewport.addEventListener('scroll', syncViewport);
+  syncViewport();
+}
+document.addEventListener('focusin', e => {
+  if (e.target.classList && e.target.classList.contains('sheet-search')) e.target.closest('.bottom-sheet').classList.add('searching');
+});
+document.addEventListener('focusout', e => {
+  if (e.target.classList && e.target.classList.contains('sheet-search')) {
+    const sheet = e.target.closest('.bottom-sheet');
+    setTimeout(() => { if (!sheet.contains(document.activeElement)) sheet.classList.remove('searching'); }, 150);
+  }
+});
+
+/* ---------- Helpers ---------- */
+function pad(n) { return String(n).padStart(3, '0'); }
+function fmtTime(s) { if (!isFinite(s)) return '0:00'; const m = Math.floor(s / 60); return m + ':' + String(Math.floor(s % 60)).padStart(2, '0'); }
+function showToast(m, isErr) { const t = document.getElementById('toast'); t.textContent = m; t.classList.toggle('error', !!isErr); t.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => t.classList.remove('show'), 3000); }
+
+/* ---------- Sheets ---------- */
+let curSheet = null;
+function openSheet(type) {
+  if (!curSheet && window.BackClose) BackClose.opened(closeSheet);
+  curSheet = type;
+  document.getElementById('sheetOverlay').classList.add('active');
+  document.getElementById(type + 'Sheet').classList.add('active');
+  if (type === 'reciter') {
+    document.getElementById('reciterSearch').value = '';
+    renderReciters();
+    const sel = document.querySelector('#reciterList .selected');
+    if (sel) sel.scrollIntoView({ block: 'center' });
+  }
+  else if (type === 'surah') { document.getElementById('surahSearch').value = ''; renderSurahs(); }
+  else if (type === 'unit') { document.getElementById('unitSearch').value = ''; renderUnitSheet(); }
+  else if (type === 'settings' || type === 'welcome') renderPrefs();
+}
+function closeSheet() {
+  if (window.BackClose) BackClose.closed();
+  document.getElementById('sheetOverlay').classList.remove('active');
+  if (curSheet) document.getElementById(curSheet + 'Sheet').classList.remove('active', 'searching');
+  if (curSheet === 'welcome') markWelcomeSeen();
+  curSheet = null;
+}
+
+/* ---------- Reciters ---------- */
+// Latin names for en/tr (the app's other Latin-script locales use them too).
+function reciterName(r) {
+  const lang = window.I18n ? I18n.getLang() : 'ar';
+  return (lang === 'en' || lang === 'tr') && r.en ? r.en : r.name;
+}
+function reciterStyleLabel(r) { return t('takrar_style_' + r.style); }
+function reciterRowHtml(r) {
+  return `<span class="rc-text"><span class="rc-name">${reciterName(r)}</span>`
+    + `<span class="rc-style">${reciterStyleLabel(r)}</span></span>`;
+}
+function renderReciters() {
+  const q = normalize(document.getElementById('reciterSearch').value.trim()).toLowerCase();
+  document.querySelectorAll('#reciterFilter .filter-chip').forEach(b => b.classList.toggle('active', b.dataset.style === S.reciterFilter));
+  const list = RECITERS.filter(r =>
+    (S.reciterFilter === 'all' || r.style === S.reciterFilter) &&
+    (!q || normalize(r.name).includes(q) || (r.en + ' ' + r.folder).toLowerCase().includes(q)));
+  document.getElementById('reciterList').innerHTML = list.map(r =>
+    `<div class="sheet-item reciter-row ${S.reciter && S.reciter.id === r.id ? 'selected' : ''}" onclick="pickReciter('${r.id}')">${reciterRowHtml(r)}</div>`
+  ).join('') || `<div class="sheet-empty">${t('takrar_no_results')}</div>`;
+}
+function setReciterFilter(style) {
+  S.reciterFilter = style;
+  renderReciters();
+  savePrefs();
+}
+function renderReciterBtn() {
+  const btn = document.getElementById('reciterBtn');
+  if (!S.reciter) return;
+  btn.classList.add('has-value');
+  btn.innerHTML = reciterRowHtml(S.reciter);
+}
+function pickReciter(id) {
+  if (S.state !== 'idle') stopPlay();
+  S.reciter = RECITERS.find(r => r.id === id);
+  renderReciterBtn();
+  renderDockSub();
+  savePrefs();
+  closeSheet();
+}
+
+/* ---------- Surahs ---------- */
+function normalize(t) { return (t || '').replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ـ/g, ''); }
+function renderSurahs(f = '') {
+  const n = normalize(f);
+  const num = parseInt(f);
+  document.getElementById('surahList').innerHTML = SURAH_NAMES
+    .map((nm, i) => ({ nm, num: i + 1 }))
+    .filter(s => !n || normalize(s.nm).includes(n) || s.num === num)
+    .map(s => `<div class="sheet-item ${S.surah === s.num ? 'selected' : ''}" onclick="pickSurah(${s.num})"><span class="item-num" style="margin-inline-start:6px;">${s.num}.</span>${s.nm}</div>`).join('');
+}
+function filterSurahs() { renderSurahs(document.getElementById('surahSearch').value); }
+function pickSurah(n) {
+  if (S.state !== 'idle') stopPlay();
+  S.surah = n;
+  S.ayahFrom = 1;
+  S.ayahTo = AYAH_COUNTS[n - 1];
+  updateUnitButton();
+  renderScopeResolved();
+  if (S.rangeEnabled) renderRangeCard();
+  savePrefs();
+  closeSheet();
+}
+
+/* ---------- Scope type + units (juz / hizb / rub / page) ---------- */
+function setRangeType(type) {
+  if (S.rangeType === type) return;
+  if (S.state !== 'idle') stopPlay();
+  S.rangeType = type;
+  document.querySelectorAll('.type-seg-btn').forEach(b => b.classList.toggle('active', b.dataset.type === type));
+  updateUnitButton();
+  renderScopeResolved();
+  if (S.rangeEnabled) renderRangeCard();
+  savePrefs();
+}
+function updateUnitButton() {
+  const btn = document.getElementById('unitBtn');
+  const span = btn.querySelector('span');
+  if (S.rangeType === 'surah') {
+    if (S.surah) { btn.classList.add('has-value'); span.textContent = `${S.surah}. ${SURAH_NAMES[S.surah - 1]}`; }
+    else { btn.classList.remove('has-value'); span.textContent = t('takrar_select_surah'); }
+  } else {
+    const info = UNIT_INFO[S.rangeType], n = S.unitByType[S.rangeType];
+    if (n) { btn.classList.add('has-value'); span.textContent = `${info.name} ${n}`; }
+    else { btn.classList.remove('has-value'); span.textContent = t('takrar_select_unit', {name: info.name}); }
+  }
+  renderDockSub();
+}
+// Idle subtitle in the player dock: what will play when ▶ is pressed.
+function renderDockSub() {
+  const parts = [];
+  if (S.reciter) parts.push(reciterName(S.reciter));
+  if (hasScopeSelection()) parts.push(document.querySelector('#unitBtn span').textContent);
+  document.getElementById('dockSub').textContent = parts.join(' · ');
+}
+function openUnitSheet() {
+  if (S.rangeType === 'surah') { openSheet('surah'); return; }
+  openSheet('unit');
+}
+function renderUnitSheet(filter = '') {
+  const type = S.rangeType, info = UNIT_INFO[type];
+  if (!info) return;
+  document.getElementById('unitSheetTitle').textContent = t('takrar_unit_title', {name: info.name});
+  const starts = unitStarts(type);
+  let html = '';
+  for (let n = 1; n <= info.count; n++) {
+    if (filter && !String(n).includes(filter)) continue;
+    const st = starts[n - 1];
+    const sel = S.unitByType[type] === n ? 'selected' : '';
+    const opening = P.unitLabel === 'text' ? ayahOpening(st[0], st[1]) : '';
+    html += `<div class="sheet-item unit-row ${sel}" onclick="pickUnit(${n})">`
+      + `<span class="item-num">${info.name} ${n}</span>`
+      + (opening
+        ? `<span class="unit-text" title="${SURAH_NAMES[st[0] - 1]} ${st[1]}">${opening}</span>`
+        : `<span class="unit-meta">${t('takrar_starts_at', {surah: SURAH_NAMES[st[0] - 1], ayah: st[1]})}</span>`)
+      + `</div>`;
+  }
+  // Text mode needs the local Quran text; render refs now and re-render once it loads.
+  if (P.unitLabel === 'text' && !QURAN) loadQuran().then(() => { if (curSheet === 'unit') renderUnitSheet(filter); });
+  document.getElementById('unitList').innerHTML = html
+    || `<div style="text-align:center;color:var(--text-secondary);padding:24px;">${t('takrar_no_results')}</div>`;
+}
+function filterUnits() { renderUnitSheet(document.getElementById('unitSearch').value.trim()); }
+function pickUnit(n) {
+  if (S.state !== 'idle') stopPlay();
+  S.unitByType[S.rangeType] = n;
+  updateUnitButton();
+  renderScopeResolved();
+  if (S.rangeEnabled) renderRangeCard();
+  savePrefs();
+  closeSheet();
+}
+const _bookmarkSvg = '<svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+function renderScopeResolved() {
+  const el = document.getElementById('scopeResolved');
+  if (S.rangeType === 'surah') {
+    if (!S.surah) { el.style.display = 'none'; return; }
+    el.style.display = 'flex';
+    el.innerHTML = `${_bookmarkSvg}<span>${t('takrar_scope_surah_label', {surah: SURAH_NAMES[S.surah - 1], count: AYAH_COUNTS[S.surah - 1]})}</span>`;
+    return;
+  }
+  const n = S.unitByType[S.rangeType];
+  if (!n) { el.style.display = 'none'; return; }
+  const info = UNIT_INFO[S.rangeType], r = unitRef(S.rangeType, n);
+  el.style.display = 'flex';
+  el.innerHTML = `${_bookmarkSvg}<span>${t('takrar_scope_unit_label', {name: info.name, n: n, start_surah: SURAH_NAMES[r.start.surah - 1], start_ayah: r.start.ayah, end_surah: SURAH_NAMES[r.end.surah - 1], end_ayah: r.end.ayah, count: r.count})}</span>`;
+}
+// Decide which sub-block of the range card to show for the current scope
+function renderRangeCard() {
+  const surahPicker = document.getElementById('ayahPickerInline');
+  const unitNote = document.getElementById('rangeUnitNote');
+  const empty = document.getElementById('rangeEmpty');
+  if (S.rangeType === 'surah') {
+    unitNote.style.display = 'none';
+    showInlinePicker();           // handles its own empty-state + ayah grid
+    return;
+  }
+  surahPicker.classList.remove('visible');
+  const info = UNIT_INFO[S.rangeType], n = S.unitByType[S.rangeType];
+  if (!n) {
+    empty.style.display = '';
+    empty.innerHTML = t('takrar_choose_unit_first', {name: info.name});
+    unitNote.style.display = 'none';
+    return;
+  }
+  empty.style.display = 'none';
+  unitNote.style.display = 'flex';
+  const r = unitRef(S.rangeType, n);
+  unitNote.innerHTML = `${_bookmarkSvg}<span>${t('takrar_will_repeat_unit', {name: info.name, n: n, count: ayahCountLabel(r.count)})}</span>`;
+}
+
+/* ---------- Range Toggle ---------- */
+function toggleRange() {
+  S.rangeEnabled = !S.rangeEnabled;
+  document.getElementById('rangeSwitch').classList.toggle('active', S.rangeEnabled);
+  document.getElementById('rangeSettings').style.display = S.rangeEnabled ? '' : 'none';
+  if (S.rangeEnabled) renderRangeCard();
+  savePrefs();
+}
+
+/* ---------- Ayah Repeat Toggle ---------- */
+function toggleAyahRepeat() {
+  S.ayahRepeatEnabled = !S.ayahRepeatEnabled;
+  document.getElementById('ayahSwitch').classList.toggle('active', S.ayahRepeatEnabled);
+  document.getElementById('ayahSettings').style.display = S.ayahRepeatEnabled ? '' : 'none';
+  savePrefs();
+}
+
+/* ---------- Inline Ayah Range Picker ----------
+   Two-tap model (like a date-range picker):
+   - 1st tap on the grid sets the START (anchor) and arms END selection.
+   - 2nd tap sets the END (auto-swapped if before the start), then disarms.
+   The active endpoint card + hint always show where the next tap will land.
+   Number inputs are an equivalent precise path and a manual edit ends selection. */
+function ayahCountLabel(n) {
+  if (n === 1) return t('takrar_verse_count_1');
+  if (n === 2) return t('takrar_verse_count_2');
+  if (n >= 3 && n <= 10) return t('takrar_verse_count_3_10', {n});
+  return t('takrar_verse_count_plural', {n});
+}
+function showInlinePicker() {
+  const empty = document.getElementById('rangeEmpty');
+  const picker = document.getElementById('ayahPickerInline');
+  if (!S.surah) {                       // no surah yet → guide the user
+    empty.style.display = '';
+    empty.innerHTML = t('takrar_pick_surah_guide');
+    picker.classList.remove('visible');
+    return;
+  }
+  empty.style.display = 'none';
+  const cnt = AYAH_COUNTS[S.surah - 1] || 1;
+  const fromIn = document.getElementById('ayahFromInput');
+  const toIn = document.getElementById('ayahToInput');
+  fromIn.max = cnt; toIn.max = cnt;
+  S._pickingEnd = false;
+  picker.classList.add('visible');
+  syncRangeInputs();
+  renderUnifiedGrid();
+  updateRangeUI();
+}
+function syncRangeInputs() {
+  document.getElementById('ayahFromInput').value = S.ayahFrom;
+  document.getElementById('ayahToInput').value = S.ayahTo;
+}
+function onAyahInput(which) {
+  if (!S.surah) return;
+  const cnt = AYAH_COUNTS[S.surah - 1] || 1;
+  const fromIn = document.getElementById('ayahFromInput');
+  const toIn = document.getElementById('ayahToInput');
+  let v = parseInt(which === 'from' ? fromIn.value : toIn.value) || 1;
+  v = Math.max(1, Math.min(cnt, v));
+  if (which === 'from') {
+    S.ayahFrom = v;
+    if (S.ayahTo < v) { S.ayahTo = v; toIn.value = v; }
+  } else {
+    S.ayahTo = v;
+    if (S.ayahFrom > v) { S.ayahFrom = v; fromIn.value = v; }
+  }
+  S._pickingEnd = false;               // a manual edit is an explicit, complete range
+  renderUnifiedGrid();
+  updateRangeUI();
+}
+function renderUnifiedGrid() {
+  if (!S.surah) return;
+  const cnt = AYAH_COUNTS[S.surah - 1] || 1;
+  const grid = document.getElementById('ayahUnifiedGrid');
+  grid.innerHTML = Array.from({ length: cnt }, (_, i) => {
+    const n = i + 1;
+    let cls = 'ayah-cell-unified';
+    if (n === S.ayahFrom && n === S.ayahTo) cls += ' single';
+    else if (n === S.ayahFrom) cls += ' range-start';
+    else if (n === S.ayahTo) cls += ' range-end';
+    else if (n > S.ayahFrom && n < S.ayahTo) cls += ' in-range';
+    return `<div class="${cls}" onclick="pickUnifiedAyah(${n})">${n}</div>`;
+  }).join('');
+}
+function pickUnifiedAyah(n) {
+  if (!S._pickingEnd) {                 // start a fresh range
+    S.ayahFrom = n; S.ayahTo = n;
+    S._pickingEnd = true;
+  } else {                             // complete it (auto-swap if needed)
+    if (n >= S.ayahFrom) { S.ayahTo = n; }
+    else { S.ayahTo = S.ayahFrom; S.ayahFrom = n; }
+    S._pickingEnd = false;
+  }
+  syncRangeInputs();
+  renderUnifiedGrid();
+  updateRangeUI();
+}
+function selectWholeSurah() {
+  if (!S.surah) return;
+  const cnt = AYAH_COUNTS[S.surah - 1] || 1;
+  S.ayahFrom = 1; S.ayahTo = cnt; S._pickingEnd = false;
+  syncRangeInputs();
+  renderUnifiedGrid();
+  updateRangeUI();
+  showToast(t('takrar_full_surah_toast', {count: ayahCountLabel(cnt)}));
+}
+function updateRangeUI() {
+  const count = S.ayahTo - S.ayahFrom + 1;
+  const summary = document.getElementById('rangeSummary');
+  if (summary) {
+    summary.innerHTML =
+      `<svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`
+      + t('takrar_range_label', {from: S.ayahFrom, to: S.ayahTo, count: ayahCountLabel(count)});
+  }
+  const hint = document.getElementById('rangeHint');
+  if (hint) {
+    hint.textContent = S._pickingEnd ? t('takrar_pick_end_verse') : t('takrar_pick_start_verse');
+    hint.classList.toggle('picking', !!S._pickingEnd);
+  }
+  document.getElementById('endpointFrom').classList.toggle('active', !S._pickingEnd);
+  document.getElementById('endpointTo').classList.toggle('active', !!S._pickingEnd);
+}
+
+/* ---------- Repeat Adjusters ---------- */
+function adjustRangeRepeat(d) {
+  if (S.rangeInfinite) return;
+  S.rangeRepeat = Math.max(1, Math.min(99, S.rangeRepeat + d));
+  renderRangeRepeat();
+  savePrefs();
+}
+function toggleRangeInfinite() {
+  S.rangeInfinite = !S.rangeInfinite;
+  renderRangeRepeat();
+  savePrefs();
+  // A running queue was built for the old mode; let the current pass finish
+  // and decide at its end (see playItem) rather than restarting playback.
+  if (S.state !== 'idle' && queue[qIdx]) updateRepeatDisplay(queue[qIdx]);
+}
+function renderRangeRepeat() {
+  document.getElementById('rangeRepeatVal').textContent = S.rangeInfinite ? '∞' : S.rangeRepeat;
+  document.getElementById('rangeStepper').classList.toggle('off', S.rangeInfinite);
+  const b = document.getElementById('rangeInfBtn');
+  b.classList.toggle('active', S.rangeInfinite);
+  b.setAttribute('aria-pressed', S.rangeInfinite);
+}
+
+/* Press-and-hold on +/− buttons keeps stepping (faster after a moment). */
+function bindHoldButtons() {
+  document.querySelectorAll('[data-hold]').forEach(btn => {
+    const step = () => window[btn.dataset.hold](parseFloat(btn.dataset.step));
+    let timer = null;
+    const stop = () => { clearTimeout(timer); timer = null; };
+    btn.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      step();
+      let delay = 380;
+      const tick = () => { step(); delay = Math.max(60, delay * 0.8); timer = setTimeout(tick, delay); };
+      timer = setTimeout(tick, delay);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
+    btn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+  });
+}
+function adjustAyahRepeat(d) {
+  S.ayahRepeat = Math.max(1, Math.min(99, S.ayahRepeat + d));
+  document.getElementById('ayahRepeatVal').textContent = S.ayahRepeat;
+  savePrefs();
+}
+
+/* ---------- Speed ---------- */
+function adjustSpeed(d) { S.speed = Math.max(0.5, Math.min(3, Math.round((S.speed + d) * 10) / 10)); audio.playbackRate = S.speed; updateSpeedUI(); savePrefs(); }
+function setSpeed(v) { S.speed = v; audio.playbackRate = v; updateSpeedUI(); savePrefs(); }
+function updateSpeedUI() {
+  document.getElementById('speedVal').textContent = S.speed.toFixed(1) + 'x';
+  document.querySelectorAll('.speed-chip').forEach(b => b.classList.toggle('active', parseFloat(b.dataset.speed) === S.speed));
+}
+
+/* ---------- Ayah Text ---------- */
+const ayahCache = {};
+async function fetchAyahText(surah, ayah) {
+  const key = surah + ':' + ayah;
+  if (ayahCache[key] !== undefined) return ayahCache[key];
+  try {
+    // Same encoding as the local text: QPC Hafs for the mushaf font, else Tanzil Uthmani for Amiri.
+    const field = QPC ? 'text_qpc_hafs' : 'text_uthmani';
+    const r = await fetch(`https://api.quran.com/api/v4/verses/by_key/${surah}:${ayah}?language=ar&fields=${field}`);
+    if (!r.ok) throw 0;
+    const d = await r.json();
+    const text = d.verse && d.verse[field] ? String(d.verse[field]).replace(/[\s\u00A0]*[\u0660-\u0669]+\s*$/, '') : '';
+    ayahCache[key] = text;
+    return text;
+  } catch(e) { return ''; }
+}
+async function showAyahText(surah, ayah) {
+  const disp = document.getElementById('ayahDisplay');
+  if (!P.showAyah) { disp.classList.remove('visible'); return; }
+  const txt = document.getElementById('ayahText');
+  const ref = document.getElementById('ayahRef');
+  disp.classList.add('visible');
+  txt.innerHTML = `<div class="ayah-loading">${t('takrar_loading_ayah')}</div>`;
+  ref.textContent = t('takrar_ayah_ref', {surah: SURAH_NAMES[surah - 1], ayah});
+  const myToken = ++showAyahText._t;
+  const text = (await loadQuran().catch(() => null) && localAyah(surah, ayah)) || await fetchAyahText(surah, ayah);
+  if (myToken !== showAyahText._t) return;
+  txt.textContent = text || t('takrar_ayah_load_error');
+  // The ayah medallion, drawn by the mushaf font from Arabic-Indic digits as in quran-text.html.
+  if (text && QPC) {
+    const num = document.createElement('span');
+    num.className = 'ayah-num';
+    num.textContent = String(ayah).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+    txt.appendChild(document.createTextNode('\u00A0'));
+    txt.appendChild(num);
+  }
+}
+showAyahText._t = 0;
+
+/* ---------- Queue / Playback ----------
+   The scope (surah ayah-range OR a juz/hizb/rub/page unit) resolves to an ordered
+   ayah list. Range-repeat loops the whole list; ayah-repeat loops each ayah. */
+function buildQueue() {
+  const L = getSelectedAyahs();
+  if (!L.length) return [];
+  // Infinite mode builds a single pass; playItem wraps it around forever.
+  const rangeReps = S.rangeEnabled && !S.rangeInfinite ? S.rangeRepeat : 1;
+  const ayahReps  = S.ayahRepeatEnabled ? S.ayahRepeat : 1;
+  const q = [];
+  for (let r = 0; r < rangeReps; r++) {
+    for (const it of L) {
+      for (let ar = 0; ar < ayahReps; ar++) {
+        q.push({
+          surah: it.surah, ayah: it.ayah,
+          round: rangeReps > 1 ? r + 1 : undefined,
+          ayahRound: ayahReps > 1 ? ar + 1 : undefined
+        });
+      }
+    }
+  }
+  return q;
+}
+
+function togglePlay() {
+  if (S.state === 'playing') {
+    if (gapTimer) { clearGap(); gapPending = true; }   // paused during the gap: advance on resume
+    audio.pause(); setState('paused');
+    setStatus(t('takrar_paused')); return;
+  }
+  if (S.state === 'paused') {
+    if (gapPending) { gapPending = false; qIdx++; playItem(); return; }
+    audio.play().then(() => setState('playing')).catch(() => showToast(t('takrar_tap_to_play_again')));
+    return;
+  }
+  // idle -> start
+  if (!S.reciter) { showToast(t('takrar_choose_reciter_first')); return; }
+  if (!hasScopeSelection()) {
+    const lbl = S.rangeType === 'surah' ? (I18n.getLang() === 'ar' ? 'السورة' : t('takrar_scope_surah')) : UNIT_INFO[S.rangeType].name;
+    showToast(t('takrar_choose_first', {label: lbl})); return;
+  }
+  errCount = 0; queue = buildQueue(); qIdx = 0; loopRound = 1;
+  if (queue.length === 0) { showToast(t('takrar_no_ayahs_in_range')); return; }
+  document.getElementById('progressWrap').classList.add('visible');
+  document.getElementById('repeatCounter').classList.add('visible');
+  document.getElementById('dockSub').style.display = 'none';
+  ['prevBtn', 'nextBtn', 'stopBtn'].forEach(id => document.getElementById(id).classList.add('visible'));
+  window.scrollTo({ top: 0, behavior: 'smooth' });   // bring the ayah card into view
+  playItem();
+}
+function isLooping() { return S.rangeEnabled && S.rangeInfinite; }
+
+function stopPlay() {
+  clearGap(); gapPending = false;
+  setState('idle'); audio.pause();
+  try { audio.removeAttribute('src'); audio.load(); } catch(e) {}
+  queue = []; qIdx = 0;
+  document.getElementById('progressWrap').classList.remove('visible');
+  document.getElementById('repeatCounter').classList.remove('visible');
+  document.getElementById('dockSub').style.display = '';
+  ['prevBtn', 'nextBtn', 'stopBtn'].forEach(id => document.getElementById(id).classList.remove('visible'));
+  document.getElementById('ayahDisplay').classList.remove('visible');
+  document.getElementById('progressFill').style.width = '0%';
+  document.getElementById('curTime').textContent = '0:00';
+  document.getElementById('durTime').textContent = '0:00';
+  setStatus(t('takrar_ready'));
+}
+
+function updateRepeatDisplay(item) {
+  let parts = [];
+  if (isLooping())    parts.push(`<span class="repeat-badge gold">${t('takrar_loop_badge', {current: loopRound})}</span>`);
+  else if (item.round) parts.push(`<span class="repeat-badge">${t('takrar_range_repeat_badge', {current: item.round, total: S.rangeRepeat})}</span>`);
+  if (item.ayahRound) parts.push(`<span class="repeat-badge">${t('takrar_ayah_repeat_badge', {current: item.ayahRound, total: S.ayahRepeat})}</span>`);
+  if (parts.length === 0) parts.push(`<span>${qIdx + 1} / ${queue.length}</span>`);
+  document.getElementById('repeatText').innerHTML = parts.join('');
+}
+
+function playItem() {
+  clearGap(); gapPending = false;
+  if (qIdx >= queue.length) {
+    if (isLooping()) {
+      // Rebuild in case the scope was a finite multi-pass queue before ∞ was turned on.
+      queue = buildQueue(); qIdx = 0; loopRound++;
+    } else {
+      stopPlay(); showToast(t('takrar_recitation_ended')); return;
+    }
+  }
+  const item = queue[qIdx];
+  updateRepeatDisplay(item);
+  setState('loading');
+  setStatus(t('takrar_surah_ayah', {surah: SURAH_NAMES[item.surah - 1], ayah: item.ayah}));
+  audio.src = `https://everyayah.com/data/${S.reciter.folder}/${pad(item.surah)}${pad(item.ayah)}.mp3`;
+  audio.playbackRate = S.speed;
+  audio.play().catch(() => {
+    setState('paused');
+    setStatus(t('takrar_press_to_play'));
+  });
+  showAyahText(item.surah, item.ayah);
+  updateMediaSession(item);
+}
+
+function prevAyah() {
+  if (S.state === 'idle' || queue.length === 0) return;
+  if (qIdx > 0) { qIdx--; playItem(); }
+  else if (isLooping() && loopRound > 1) { loopRound--; qIdx = queue.length - 1; playItem(); }
+  else showToast(t('takrar_first_ayah'));
+}
+function nextAyah() {
+  if (S.state === 'idle' || queue.length === 0) return;
+  if (qIdx < queue.length - 1 || isLooping()) { qIdx++; playItem(); }
+  else showToast(t('takrar_last_ayah'));
+}
+
+/* ---------- Audio events ---------- */
+audio.addEventListener('playing', () => { if (S.state !== 'idle') { setState('playing'); const it = queue[qIdx]; if (it) setStatus(t('takrar_surah_ayah', {surah: SURAH_NAMES[it.surah - 1], ayah: it.ayah})); } });
+audio.addEventListener('waiting', () => { if (S.state === 'playing') setState('loading'); });
+// Optional pause after each ayah so the listener can recite it back.
+let gapTimer = null, gapPending = false;
+function clearGap() { clearTimeout(gapTimer); gapTimer = null; }
+audio.addEventListener('ended', () => {
+  if (S.state === 'idle') return;
+  errCount = 0;
+  if (P.gap > 0) {
+    setStatus(t('takrar_gap_wait'));
+    gapTimer = setTimeout(() => { gapTimer = null; qIdx++; playItem(); }, P.gap * 1000);
+    return;
+  }
+  qIdx++; playItem();
+});
+audio.addEventListener('error', () => {
+  if (S.state === 'idle' || !audio.src) return;
+  errCount++;
+  if (errCount >= 3) {
+    stopPlay();
+    setStatus(t('takrar_error_load_audio'), true);
+    showToast(t('takrar_error_load_reciter'), true);
+    return;
+  }
+  qIdx++; playItem();
+});
+audio.addEventListener('timeupdate', () => {
+  if (!audio.duration) return;
+  document.getElementById('progressFill').style.width = (audio.currentTime / audio.duration * 100) + '%';
+  document.getElementById('curTime').textContent = fmtTime(audio.currentTime);
+  document.getElementById('durTime').textContent = fmtTime(audio.duration);
+});
+
+function seek(e) {
+  if (!audio.duration) return;
+  const r = document.getElementById('progressBar').getBoundingClientRect();
+  const ratio = (e.clientX - r.left) / r.width;
+  audio.currentTime = Math.max(0, Math.min(1, ratio)) * audio.duration;
+}
+
+/* ---------- UI state ---------- */
+function setState(s) {
+  S.state = s;
+  syncWakeLock();
+  const p = document.getElementById('iconPlay');
+  const pa = document.getElementById('iconPause');
+  const sp = document.getElementById('iconSpin');
+  const bar = document.getElementById('statusBar');
+  p.style.display = pa.style.display = sp.style.display = 'none';
+  bar.classList.remove('playing', 'error');
+  if (s === 'loading') { sp.style.display = 'block'; }
+  else if (s === 'playing') { pa.style.display = 'block'; bar.classList.add('playing'); }
+  else { p.style.display = 'block'; }
+}
+function setStatus(t, isErr) {
+  document.getElementById('statusText').textContent = t;
+  const bar = document.getElementById('statusBar');
+  if (isErr) bar.classList.add('error');
+}
+
+/* ---------- Media Session ---------- */
+function updateMediaSession(item) {
+  if (!('mediaSession' in navigator)) return;
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: t('takrar_surah_ayah', {surah: SURAH_NAMES[item.surah - 1], ayah: item.ayah}),
+      artist: S.reciter ? reciterName(S.reciter) : '',
+      album: 'التكرار — زاد المسلم'
+    });
+    navigator.mediaSession.setActionHandler('play', () => togglePlay());
+    navigator.mediaSession.setActionHandler('pause', () => togglePlay());
+    navigator.mediaSession.setActionHandler('stop', () => stopPlay());
+    navigator.mediaSession.setActionHandler('nexttrack', () => { if (S.state !== 'idle') { qIdx++; playItem(); } });
+    navigator.mediaSession.setActionHandler('previoustrack', () => { if (S.state !== 'idle' && qIdx > 0) { qIdx--; playItem(); } });
+  } catch(e) {}
+}
+
+/* ---------- Init ---------- */
+// The dock grows while playing (badges + progress); keep content clear of it.
+if ('ResizeObserver' in window) {
+  new ResizeObserver(([e]) => document.body.style.setProperty('--dock-h', e.target.offsetHeight + 'px'))
+    .observe(document.getElementById('dock'));
+}
+loadPrefs();
+applyPrefs();
+updateSpeedUI();
+
+// Restore reciter
+renderReciterBtn();
+
+// Restore scope (type + selection)
+document.querySelectorAll('.type-seg-btn').forEach(b => b.classList.toggle('active', b.dataset.type === S.rangeType));
+updateUnitButton();
+
+// Restore toggle states
+if (S.rangeEnabled) {
+  document.getElementById('rangeSwitch').classList.add('active');
+  document.getElementById('rangeSettings').style.display = '';
+  renderRangeCard();
+}
+renderRangeRepeat();
+bindHoldButtons();
+
+if (S.ayahRepeatEnabled) {
+  document.getElementById('ayahSwitch').classList.add('active');
+  document.getElementById('ayahSettings').style.display = '';
+}
+document.getElementById('ayahRepeatVal').textContent = S.ayahRepeat;
+
+// Init i18n then render (async — must await dictionary load)
+(async () => {
+  if (window.I18n) await I18n.init();
+  localizeUnitNames();
+  renderReciterBtn();
+  updateUnitButton();
+  renderScopeResolved();
+  if (S.rangeEnabled) renderRangeCard();
+  renderPrefs();
+  maybeShowWelcome();
+})();
+
+// Re-render translated elements on language change
+window.addEventListener('langchange', () => {
+  localizeUnitNames();
+  renderPrefs();
+  if (curSheet === 'unit') renderUnitSheet();
+  renderReciterBtn();
+  updateUnitButton();
+  if (curSheet === 'reciter') renderReciters();
+  renderScopeResolved();
+  if (S.rangeEnabled) renderRangeCard();
+});
+</script>
+  <script src="../js/svg-injector.js"></script>
+<script src="../js/net-status.js"></script>
+<script src="../js/tap-a11y.js"></script>
+</body>
+</html>
