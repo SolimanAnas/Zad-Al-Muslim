@@ -3,3 +3,11 @@
 ![Zad Al-Muslim banner with the app icon and a preview of its Quran and daily tools](www/images/Featured.webp)
 
 Android project for Zad Al-Muslim. Capacitor packages the web app in [`www/`](www/) into the native project in [`android/`](android/).
+
+### Android prayer-times widget
+
+After installing the Capacitor Android build, open Zad and set a prayer location. Add **Prayer times / مواقيت الصلاة** from the Android launcher’s widget picker. The wide 4×2 card leaves the area outside the gold frame transparent, shows the five prayers and sunrise, highlights the next prayer, and opens Zad’s prayer-times panel when tapped.
+
+The Android widget uses two weeks of times calculated by Zad with the existing prayer method and Asr setting. Only display values and event times are copied to app-private storage; no coordinates are copied and no new permissions are requested. The widget shows the next scheduled time, not a continuously updating seconds counter. Android can delay background refreshes. Reopen Zad after a timezone change or after the stored schedule expires.
+
+Local schedule and bridge tests: `node tests/native-prayer-widget.test.cjs`. Android release checks: install the build, pin and resize the widget on a launcher, verify transparency, compare all six times in Zad, and test taps both with Zad closed and from a different section. Confirm the no-location and offline states.
