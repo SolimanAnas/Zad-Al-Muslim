@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zad_tasbih_widget_name">المسبحة</string>
+    <string name="zad_tasbih_today">اليوم: %1$s</string>
+    <string name="zad_tasbih_increment">سبحان الله +١</string>
+    <string name="zad_tasbih_open">افتح المسبحة في زاد</string>
+</resources>

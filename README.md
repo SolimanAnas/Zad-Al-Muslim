@@ -22,3 +22,13 @@ in the same reader. Without reading history it opens the standard Quran choice.
 Build with the paired Tasbee7 Quran bridge in the bundled `www/` before syncing
 Capacitor. Test both reader modes, taps while Zad is open and closed, and widget
 resizing on a physical launcher. The widget never requests extra permissions.
+
+### Small Android widgets
+
+- **Today’s adhkar / أذكار اليوم** is a small launcher shortcut to morning,
+  evening, or bedtime adhkar according to the device time. After a list has
+  opened in Zad, it shows completed reminders for that day. Android can delay
+  periodic refreshes.
+- **Tasbih / المسبحة** increments «سبحان الله» directly from the launcher.
+  The bundled reader bridge reconciles taps into Zad's existing local totals,
+  including taps from prior days, without changing the selected dhikr.

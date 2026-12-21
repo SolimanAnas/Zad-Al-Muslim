@@ -1,0 +1,20 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:padding="2dp">
+    <LinearLayout android:id="@+id/zad_adhkar_root" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:background="@drawable/zad_adhkar_surface"
+        android:orientation="vertical" android:gravity="center_vertical" android:paddingHorizontal="10dp"
+        android:paddingVertical="8dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/zad_adhkar_label" android:textColor="#E7BB66" android:textSize="11sp"
+            android:maxLines="1" android:ellipsize="end"/>
+        <TextView android:id="@+id/zad_adhkar_period" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textStyle="bold"
+            android:textSize="15sp" android:maxLines="1" android:ellipsize="end"/>
+        <TextView android:id="@+id/zad_adhkar_status" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textColor="#DEEBFA" android:textSize="11sp"
+            android:maxLines="1" android:ellipsize="end"/>
+        <ProgressBar android:id="@+id/zad_adhkar_progress" style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="5dp"
+            android:progressTint="#E7BB66" android:visibility="gone"/>
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zad_tasbih_widget_name">Tasbih</string>
+    <string name="zad_tasbih_today">Today: %1$s</string>
+    <string name="zad_tasbih_increment">Subhan Allah +1</string>
+    <string name="zad_tasbih_open">Open tasbih in Zad</string>
+</resources>
