@@ -1,0 +1,8 @@
+<resources>
+    <string name="zad_adhkar_label">Today’s adhkar</string>
+    <string name="zad_adhkar_morning">Morning adhkar</string>
+    <string name="zad_adhkar_evening">Evening adhkar</string>
+    <string name="zad_adhkar_bedtime">Bedtime adhkar</string>
+    <string name="zad_adhkar_start">Open Zad</string>
+    <string name="zad_adhkar_completed">%1$d/%2$d complete</string>
+</resources>
