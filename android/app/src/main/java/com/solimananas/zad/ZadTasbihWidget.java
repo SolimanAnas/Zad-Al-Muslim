@@ -10,6 +10,9 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.widget.RemoteViews;
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
@@ -22,6 +25,7 @@ import org.json.JSONObject;
 
 public class ZadTasbihWidget extends AppWidgetProvider {
     static final String OPEN_KEY = "zad.openTasbihWidget";
+    private static final String RESET = "com.solimananas.zad.WIDGET_TASBIH_RESET";
     private static final String INCREMENT = "com.solimananas.zad.WIDGET_TASBIH_INCREMENT";
     private static final String ROLLOVER = "com.solimananas.zad.WIDGET_TASBIH_ROLLOVER";
     private static final String PREFS = "zad_tasbih_widget";
@@ -122,11 +126,22 @@ public class ZadTasbihWidget extends AppWidgetProvider {
     @Override public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
         String action = intent.getAction();
-        if (INCREMENT.equals(action)) {
+        if (INCREMENT.equals(action) || RESET.equals(action)) {
             AppWidgetManager manager = AppWidgetManager.getInstance(context);
             if (manager.getAppWidgetIds(new ComponentName(context, ZadTasbihWidget.class)).length == 0) return;
             try {
-                increment(context);
+                if (RESET.equals(action)) {
+                    // A session offset never changes the app snapshot or pending batches.
+                    synchronized (LOCK) {
+                        String day = dayKey();
+                        JSONObject state = read(context);
+                        state.put("sessionDay", day).put("baseline", total(context, day));
+                        save(context, state);
+                    }
+                    refresh(context);
+                } else {
+                    increment(context);
+                }
             } catch (JSONException ignored) {
                 // Do not show an increment that was not durably saved.
             }
@@ -149,6 +164,29 @@ public class ZadTasbihWidget extends AppWidgetProvider {
         if (alarms != null) alarms.cancel(receiver(context, ROLLOVER, 2662));
     }
 
+    // A small transparent seven-segment strip, scaled by the launcher ImageView.
+    private static Bitmap digits(long number) {
+        String text = Long.toString(number);
+        Bitmap image = Bitmap.createBitmap(text.length() * 48, 78, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(image);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(0xFFF8FCFF);
+        paint.setStrokeWidth(7);
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        int[] masks = {63, 6, 91, 79, 102, 109, 125, 7, 127, 111};
+        int[][] bars = {{10,6,38,6}, {41,11,41,34}, {41,44,41,67}, {10,72,38,72},
+            {7,44,7,67}, {7,11,7,34}, {10,39,38,39}};
+        for (int i = 0; i < text.length(); i++) {
+            int mask = masks[text.charAt(i) - '0'];
+            for (int j = 0; j < bars.length; j++) {
+                int[] b = bars[j];
+                if ((mask & (1 << j)) != 0) canvas.drawLine(b[0], b[1], b[2], b[3], paint);
+            }
+            canvas.translate(48, 0);
+        }
+        return image;
+    }
+
     private static void refresh(Context context) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         int[] ids = manager.getAppWidgetIds(new ComponentName(context, ZadTasbihWidget.class));
@@ -160,7 +198,15 @@ public class ZadTasbihWidget extends AppWidgetProvider {
         Configuration config = new Configuration(context.getResources().getConfiguration());
         config.setLocale(widgetLocale);
         Context localized = context.createConfigurationContext(config);
-        String count = NumberFormat.getIntegerInstance(widgetLocale).format(total(context, dayKey()));
+        String day = dayKey();
+        JSONObject state = read(context);
+        boolean session = day.equals(state.optString("sessionDay"));
+        long today = total(context, day);
+        long shown = session ? Math.max(0L, today - state.optLong("baseline")) : today;
+        Bitmap display = digits(shown);
+        String label = localized.getString(session ? R.string.zad_session : R.string.zad_today);
+        String description = localized.getString(R.string.zad_tasbih_today,
+            NumberFormat.getIntegerInstance(widgetLocale).format(today));
         Intent launch = new Intent(context, MainActivity.class)
             .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP)
             .putExtra(OPEN_KEY, true);
@@ -168,10 +214,15 @@ public class ZadTasbihWidget extends AppWidgetProvider {
         PendingIntent add = receiver(context, INCREMENT, 2661);
         for (int id : ids) {
             RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.zad_tasbih_widget);
-            views.setTextViewText(R.id.zad_tasbih_open, localized.getString(R.string.zad_tasbih_widget_name));
-            views.setTextViewText(R.id.zad_tasbih_count, localized.getString(R.string.zad_tasbih_today, count));
-            views.setTextViewText(R.id.zad_tasbih_increment, localized.getString(R.string.zad_tasbih_increment));
+            views.setTextViewText(R.id.zad_tasbih_open, label);
+            views.setImageViewBitmap(R.id.zad_tasbih_count, display);
+            views.setTextViewText(R.id.zad_tasbih_phrase, localized.getString(R.string.zad_subhan));
             views.setContentDescription(R.id.zad_tasbih_open, localized.getString(R.string.zad_tasbih_open));
+            views.setContentDescription(R.id.zad_tasbih_count, session ? label + " " + shown + ", " + description : description);
+            views.setContentDescription(R.id.zad_tasbih_increment, localized.getString(R.string.zad_tasbih_increment));
+            views.setContentDescription(R.id.zad_tasbih_reset, localized.getString(R.string.zad_reset_session));
+            views.setOnClickPendingIntent(R.id.zad_tasbih_reset, receiver(context, RESET, 2664));
+            views.setOnClickPendingIntent(R.id.zad_tasbih_phrase, add);
             views.setOnClickPendingIntent(R.id.zad_tasbih_open, open);
             views.setOnClickPendingIntent(R.id.zad_tasbih_count, open);
             views.setOnClickPendingIntent(R.id.zad_tasbih_increment, add);
