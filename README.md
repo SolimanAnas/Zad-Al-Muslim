@@ -32,3 +32,12 @@ resizing on a physical launcher. The widget never requests extra permissions.
 - **Tasbih / المسبحة** increments «سبحان الله» directly from the launcher.
   The bundled reader bridge reconciles taps into Zad's existing local totals,
   including taps from prior days, without changing the selected dhikr.
+
+### Native release preflight
+
+- Sync the latest Tasbee7 web release into `www/`, including its `js/native-back.js` and `js/native-notifications.js`. Run `npx cap sync android` and rebuild; the repository's older bundled web files are not a substitute.
+- The complete adhan is packaged at `android/app/src/main/res/raw/azan.mp3` (identical to the web asset). On a real device, enable notifications and Alarms & reminders, choose a location, then verify a scheduled adhan with the app closed. Android retains existing channel settings across updates; if an earlier build created an adhan channel without the sound, inspect the channel's sound in Android Settings and test a fresh install separately without wiping production data.
+- Verify the launcher icon under circular and rounded-square masks, and microphone permission allow/deny for Tasmee and recording. The app should request microphone access only when recording is requested.
+- Before a Play update, confirm the existing package ID, signing identity and greater version code; this change does not alter those values.
+
+Run `node tests/native-release-resources.test.cjs` to check the packaged audio, permissions and icon dimensions before building.
